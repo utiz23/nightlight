@@ -22,6 +22,7 @@ import {
   type PlayerProfile,
   type ProfileGame,
   type SkillProfileDetail,
+  type OverallNumbers,
   type PlayerOverall,
   type PositionGroup,
   type ReferenceGroup,
@@ -843,6 +844,35 @@ export async function replaceProfiles(
       await tx.insert(skillProfiles).values(rows.slice(i, i + 500))
     }
   })
+}
+
+/** The stored profiles of the titles released before this one; newest title first. */
+export function pastOverallsQuery(conn: SkillDb, gameTitleId: number) {
+  return conn
+    .select({ playerId: skillProfiles.playerId, detail: skillProfiles.detail })
+    .from(skillProfiles)
+    .innerJoin(skillVersions, eq(skillVersions.id, skillProfiles.versionId))
+    .innerJoin(gameTitles, eq(gameTitles.id, skillProfiles.gameTitleId))
+    .where(
+      and(
+        eq(skillVersions.isActive, true),
+        sql`${gameTitles.releaseOrder} < (select g.release_order from game_titles g where g.id = ${gameTitleId})`,
+      ),
+    )
+    .orderBy(desc(gameTitles.releaseOrder), desc(skillProfiles.updatedAt))
+}
+
+/** Each player's number in his last earlier title: his Overall, or his starting one (under 20 games). */
+export async function listPastOveralls(
+  gameTitleId: number,
+  conn: SkillDb = db,
+): Promise<Map<number, OverallNumbers>> {
+  const out = new Map<number, OverallNumbers>()
+  for (const r of await pastOverallsQuery(conn, gameTitleId)) {
+    const n = r.detail.overall ?? r.detail.start ?? null
+    if (n !== null && !out.has(r.playerId)) out.set(r.playerId, n)
+  }
+  return out
 }
 
 export interface TitleProfile {

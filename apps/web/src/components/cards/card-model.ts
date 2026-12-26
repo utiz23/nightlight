@@ -18,8 +18,10 @@ export interface CardOverall {
   /** Counted games, and how many the Overall needs. */
   games: number
   minGames: number
-  /** null under `minGames`: the front counts down instead. */
+  /** Under `minGames` a starting number (`start`), or null: the front counts down instead. */
   numbers: { overall: number; offence: number; defence: number; possession: number } | null
+  /** A starting number: from an earlier title or 70, moved by the games so far. It has no rank. */
+  start: boolean
   /** "2ND" or "1ST, SHARED". */
   rankText: string | null
   positions: { position: 'C' | 'W' | 'D'; overall: number | null }[]

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { RECIPE_V1, type Ingredient, type Part, type PositionGroup } from './recipe.js'
 import { buildReference, gameParts, positionGroup, type SkaterLine } from './parts.js'
-import { computeOveralls } from './overall.js'
+import { computeOveralls, startOverall } from './overall.js'
 import {
   buildProfiles,
   edmontonDate,
@@ -510,4 +510,20 @@ void test('points add up over random players (property)', () => {
       assert.equal(findNonFinite(p.detail), null)
     }
   }
+})
+
+void test('a start only under 20 games, from his own games and his own past', () => {
+  const t = title([
+    { id: 1, positions: times('W', 25) },
+    { id: 2, positions: times('D', 8) },
+    { id: 3, positions: times('C', 3) },
+  ])
+  const old = { overall: 85, offence: 90, defence: 75, possession: 80 }
+  const list = buildProfiles({ recipe: RECIPE_V1, reference: REF, ...t, past: new Map([[2, old]]) })
+  const mine = (id: number) => t.games.filter((g) => g.playerId === id)
+  assert.equal(byId(list, 1).detail.start, null)
+  assert.deepEqual(byId(list, 2).detail.start, startOverall(mine(2), old, RECIPE_V1))
+  assert.deepEqual(byId(list, 3).detail.start, startOverall(mine(3), null, RECIPE_V1))
+  assert.deepEqual([byId(list, 2).detail.overall, byId(list, 2).detail.rank], [null, null])
+  assert.equal(byId(list, 1).detail.rankedPlayers, 1)
 })

@@ -4,7 +4,7 @@
 // only reads it. Spec: docs/superpowers/specs/2026-12-21-overall-player-section-design.md.
 import type { Ingredient, Part, PositionGroup, SkillRecipe } from './recipe.js'
 import { gameParts, positionGroup, type ReferenceGroup, type SkaterLine } from './parts.js'
-import { computeOveralls, type CountedGame, type OverallNumbers } from './overall.js'
+import { computeOveralls, startOverall, type CountedGame, type OverallNumbers } from './overall.js'
 
 export const FORM_GAMES = 20
 export const FORM_MIN_GAMES = 40
@@ -72,6 +72,8 @@ export interface PointsRow {
 
 export interface SkillProfileDetail {
   overall: OverallNumbers | null
+  /** Under recipe.minGames.main only: the starting Overall (`startOverall`). Older rows do not have it. */
+  start?: OverallNumbers | null
   rank: number | null
   /** Players with a main Overall in the title ("of 7"). */
   rankedPlayers: number
@@ -362,6 +364,8 @@ export function buildProfiles(input: {
   reference: ReferenceGroup
   games: readonly ProfileGame[]
   lines: readonly ProfileLine[]
+  /** Each player's last Overall in an earlier title, for the starting number. */
+  past?: ReadonlyMap<number, OverallNumbers>
 }): PlayerProfile[] {
   const { recipe, reference } = input
   // The same games the Overall uses (computeOveralls leaves out a game whose part is not a number).
@@ -442,6 +446,8 @@ export function buildProfiles(input: {
 
     const detail: SkillProfileDetail = {
       overall: o.main,
+      start:
+        o.main === null ? startOverall(mine, input.past?.get(o.playerId) ?? null, recipe) : null,
       rank: o.rank,
       rankedPlayers,
       positions: o.positions.map((p) => ({

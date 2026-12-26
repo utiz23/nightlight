@@ -23,6 +23,7 @@ import {
   type ProfileGame,
   type ProfileLine,
   type ReferenceGroup,
+  type OverallNumbers,
   type SkaterLine,
   type SkillRecipe,
 } from '@eanhl/db/skill'
@@ -55,6 +56,8 @@ export interface SkillDeps {
   listPlayerGamertags(playerIds: readonly number[]): Promise<Map<number, string>>
   /** Profiles (migration 0098; task skill-profiles). */
   listProfileGames(versionId: number, gameTitleId: number): Promise<ProfileGame[]>
+  /** Last Overalls in earlier titles, for the starting numbers. */
+  listPastOveralls(gameTitleId: number): Promise<Map<number, OverallNumbers>>
   countProfiles(versionId: number, gameTitleId: number): Promise<number>
   replaceProfiles(
     versionId: number,
@@ -80,6 +83,7 @@ async function realDeps(): Promise<SkillDeps> {
     insertOveralls: (v, t, after, list) => q.insertOveralls(v, t, after, list),
     listPlayerGamertags: (ids) => q.listPlayerGamertags(ids),
     listProfileGames: (v, t) => q.listProfileGames(v, t),
+    listPastOveralls: (t) => q.listPastOveralls(t),
     countProfiles: (v, t) => q.countProfiles(v, t),
     replaceProfiles: (v, t, after, list) => q.replaceProfiles(v, t, after, list),
   }
@@ -210,6 +214,7 @@ export async function updateProfiles(
     reference: version.reference,
     games,
     lines,
+    past: await d.listPastOveralls(gameTitleId),
   })
   await d.replaceProfiles(version.id, gameTitleId, last.matchId, profiles)
   return profiles.length

@@ -334,12 +334,23 @@ function OverallPanel({
           fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {(['W', 'C', 'D'] as const).map((p) => (
-          <span key={p} style={{ color: POSITION_COLOR[p] }}>
-            {p} <span style={{ color: ink, fontSize: '14px' }}>{at(p) ?? '–'}</span>
-          </span>
-        ))}
-        {overall.rankText !== null && <span>{overall.rankText}</span>}
+        {overall.start ? (
+          <>
+            <span>STARTING OVERALL</span>
+            <span>
+              {overall.games} / {overall.minGames} GAMES
+            </span>
+          </>
+        ) : (
+          <>
+            {(['W', 'C', 'D'] as const).map((p) => (
+              <span key={p} style={{ color: POSITION_COLOR[p] }}>
+                {p} <span style={{ color: ink, fontSize: '14px' }}>{at(p) ?? '–'}</span>
+              </span>
+            ))}
+            {overall.rankText !== null && <span>{overall.rankText}</span>}
+          </>
+        )}
       </div>
     </div>
   )

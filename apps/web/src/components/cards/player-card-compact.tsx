@@ -112,7 +112,7 @@ export function PlayerCardCompact({ card, size, href }: PlayerCardCompactProps) 
     <span className="pcc-num" style={{ color: th.num, textShadow: th.numGlow ?? 'none' }}>
       {ovr !== undefined && (
         <span className="pcc-ovr" style={{ color: th.tk.rec }}>
-          OVR
+          {card.overall?.start ? 'START' : 'OVR'}
         </span>
       )}
       {ovr ?? card.jersey}

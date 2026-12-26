@@ -19,6 +19,7 @@ import {
   type ProfileGame,
   type ReferenceGroup,
   type SkaterLine,
+  startOverall,
 } from '@eanhl/db/skill'
 import type { MatchSkaters, NewSkillGameScore, SkillVersion, TitleSkater } from '@eanhl/db/queries'
 import {
@@ -204,6 +205,10 @@ function fake(
     listProfileGames: () => {
       skillRead('listProfileGames')
       return Promise.resolve(over.profileGames ?? [])
+    },
+    listPastOveralls: () => {
+      skillRead('listPastOveralls')
+      return Promise.resolve(new Map())
     },
     countProfiles: () => {
       skillRead('countProfiles')
@@ -620,6 +625,23 @@ void test('updateOveralls writes profiles after a new game', async () => {
   assert.ok(p.list.every((x) => x.detail.overall !== null))
   // After the Overalls of the game are saved.
   assert.ok(f.calls.indexOf('insertOveralls 42') < f.calls.indexOf('replaceProfiles 42'))
+})
+
+void test('updateOveralls stores a start from the earlier title for a player under 20 games', async () => {
+  const old = { overall: 85, offence: 90, defence: 75, possession: 80 }
+  const f = fake({
+    withoutOverall: [8],
+    counted: [counted(8)],
+    profileGames: profileGames(8),
+    listPastOveralls: () => Promise.resolve(new Map([[2, old]])),
+  })
+  await updateOveralls(3, f.deps)
+  const list = f.profiles[0]?.list ?? []
+  const mine = profileGames(8).filter((g) => g.playerId === 2)
+  assert.deepEqual(
+    list.find((x) => x.playerId === 2)?.detail.start,
+    startOverall(mine, old, RECIPE_V1),
+  )
 })
 
 void test('updateOveralls skips profiles when nothing changed', async () => {

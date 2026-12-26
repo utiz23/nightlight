@@ -122,6 +122,35 @@ function mainValue(
   return sum / n
 }
 
+/**
+ * The number of a player under `minGames.main`: the same mix, but the pretend games are played at his
+ * last Overall in an earlier title (`past`), not at the average opponent. No past: the average (70).
+ * It has no rank. `games` are one player's counted games of the title, or none.
+ */
+export function startOverall(
+  games: readonly CountedGame[],
+  past: OverallNumbers | null,
+  recipe: SkillRecipe,
+): OverallNumbers {
+  const p = prepare(games, recipe)[0]
+  // The share of the pretend games in the main value.
+  let pretend = 1
+  if (p !== undefined) {
+    pretend = 0
+    for (const pos of POSITIONS) {
+      const w = p.byPosition[pos].reduce((sum, g) => sum + g.w, 0)
+      pretend +=
+        (p.byPosition[pos].length / p.games) * (recipe.priorGames / (w + recipe.priorGames))
+    }
+  }
+  const value = {} as Record<Metric, number>
+  for (const m of METRICS) {
+    const from = past === null ? 0 : (past[m] - recipe.scale.centre) / recipe.scale.perStep
+    value[m] = (p === undefined ? 0 : mainValue(p.byPosition, m, recipe)) + pretend * from
+  }
+  return numbers(value, recipe)
+}
+
 /** Each ranked player's main value, re-drawn `rank.draws` times from his own games. */
 function draws(p: Prepared, recipe: SkillRecipe): Float64Array {
   const rand = seeded((recipe.rank.seed ^ Math.imul(p.playerId, 0x9e3779b1)) >>> 0)

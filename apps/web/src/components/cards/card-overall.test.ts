@@ -33,6 +33,7 @@ void test('whole numbers, the shared rank and the positions come from the stored
     games: 100,
     minGames: 20,
     numbers: { overall: 87, offence: 88, defence: 76, possession: 95 },
+    start: false,
     rankText: '1ST, SHARED',
     positions: [
       { position: 'C', overall: 82 },
@@ -47,6 +48,19 @@ void test('under the minimum: games so far, no numbers; no profile: no entry', (
   const m = cardOveralls([profile(1, null, null, 8)])
   assert.deepEqual([m.get(1)?.numbers, m.get(1)?.games, m.get(1)?.rankText], [null, 8, null])
   assert.equal(m.get(2), undefined)
+})
+
+void test('a stored start is shown as a start; a newcomer starts at his past Overall or 70', () => {
+  const p = profile(1, null, null, 8)
+  p.detail.start = { overall: 74.6, offence: 76, defence: 70.4, possession: 80 }
+  const past = new Map([[3, { overall: 84.4, offence: 90, defence: 75, possession: 80 }]])
+  const m = cardOveralls([p, profile(4, 90, 1)], { playerIds: [1, 2, 3, 4], past })
+  const show = (id: number) => [m.get(id)?.numbers?.overall, m.get(id)?.start, m.get(id)?.games]
+  assert.deepEqual(show(1), [75, true, 8])
+  assert.deepEqual(show(2), [70, true, 0])
+  assert.deepEqual(show(3), [84, true, 0])
+  assert.deepEqual(show(4), [90, false, 100])
+  assert.equal(m.get(1)?.rankText, null)
 })
 
 const row: CardRosterRow = {

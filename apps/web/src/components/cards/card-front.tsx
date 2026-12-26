@@ -164,12 +164,13 @@ export function CardFront({
               style={{
                 fontSize: '11px',
                 fontWeight: 800,
-                letterSpacing: '0.18em',
+                letterSpacing: card.overall?.start ? '0.03em' : '0.18em',
                 lineHeight: 1,
+                whiteSpace: 'nowrap',
                 color: tk.rec,
               }}
             >
-              OVR
+              {card.overall?.start ? 'START OVR' : 'OVR'}
             </span>
             <span style={{ ...cornerNumber, fontSize: '48px', lineHeight: 0.85 }}>
               {ovr.overall}
@@ -202,10 +203,14 @@ export function CardFront({
             {card.contract && (
               <span style={{ ...cornerFact, marginTop: '3px' }}>{card.contract.tagText}</span>
             )}
-            <span style={{ ...cornerFact, marginTop: card.contract ? '-2px' : '3px' }}>
-              {card.winPct.replace(/ Win$/, '')}{' '}
-              <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em' }}>WIN</span>
-            </span>
+            {!card.winPct.startsWith('—') && (
+              <span style={{ ...cornerFact, marginTop: card.contract ? '-2px' : '3px' }}>
+                {card.winPct.replace(/ Win$/, '')}{' '}
+                <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em' }}>
+                  WIN
+                </span>
+              </span>
+            )}
           </>
         ) : countdown !== null ? (
           <span

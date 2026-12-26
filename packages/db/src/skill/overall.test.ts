@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { RECIPE_V1, type PositionGroup } from './recipe.js'
-import { computeOveralls, type CountedGame } from './overall.js'
+import { computeOveralls, startOverall, type CountedGame } from './overall.js'
 
 /** Version 1 has no recency weight; the rule itself stays available. */
 const HALF_60 = { ...RECIPE_V1, halfWeightGames: 60 }
@@ -66,6 +66,25 @@ void test('minimums', () => {
   assert.equal(byPosition.C?.games, 12)
   assert.equal(byPosition.W?.numbers, null)
   assert.equal(byPosition.W?.games, 8)
+})
+
+void test('the starting Overall: 70 or the last Overall, moved by the games so far', () => {
+  const past = { overall: 85, offence: 90, defence: 75, possession: 80 }
+  assert.equal(startOverall([], null, RECIPE_V1).overall, 70)
+  assert.deepEqual(startOverall([], past, RECIPE_V1), past)
+  // 5 games of 1.0 (a steady 95) with 15 pretend games: (5 x 95 + 15 x 70) / 20 and the same from 85.
+  const five = run(repeat(1, 5))
+  assert.equal(startOverall(five, null, RECIPE_V1).overall, 76.25)
+  assert.equal(startOverall(five, past, RECIPE_V1).overall, 87.5)
+  // Two positions, weighted by games: 5 at C give 87.5, 15 at W give 90.
+  const two = [...run(repeat(1, 5), 'C'), ...run(repeat(1, 15), 'W')]
+  assert.equal(startOverall(two, past, RECIPE_V1).overall, 89.38)
+})
+
+void test('with no past, the start is what the normal Overall gives without the minimum: no jump at 20', () => {
+  const games = run([0.4, -0.2, 1.3, 0.8, 0.1, -0.6], 'D')
+  const noMinimum = { ...RECIPE_V1, minGames: { ...RECIPE_V1.minGames, main: 1 } }
+  assert.deepEqual(startOverall(games, null, RECIPE_V1), computeOveralls(games, noMinimum)[0]?.main)
 })
 
 void test('limits', () => {

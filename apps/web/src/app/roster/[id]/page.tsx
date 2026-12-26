@@ -20,6 +20,7 @@ import {
   getClubSeasonLines,
   getPlayerPartners,
   getTitleProfiles,
+  getActiveGameTitleId,
 } from '@eanhl/db/queries'
 import { MemberLinks } from '@/components/ui/member-links'
 import { getMemberGamertags } from '@/lib/member-gamertags'
@@ -49,7 +50,7 @@ import { LazyMount } from '@/components/ui/lazy-mount'
 import { HeroCard } from '@/components/cards/hero-card'
 import { buildLockerView } from '@/components/cards/locker-model'
 import { cardFromProfile } from '@/components/cards/card-adapters'
-import { cardOveralls } from '@/components/cards/card-overall'
+import { loadCardOveralls } from '@/lib/overall/load-card-overalls'
 import { Panel } from '@/components/ui/panel'
 import { PlayerRail, type RailSheet } from '@/components/roster/player-rail'
 import { formatDataDay } from '@/lib/format'
@@ -299,6 +300,19 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   } catch {
     profiles = []
   }
+  // The card's number: his own, or a starting one in the current title.
+  const cardOverall =
+    selectedRole === 'skater' && focalEaRow !== undefined
+      ? (
+          await loadCardOveralls(
+            {
+              id: focalEaRow.gameTitleId,
+              isActive: (await getActiveGameTitleId().catch(() => null)) === focalEaRow.gameTitleId,
+            },
+            [id],
+          )
+        ).get(id)
+      : undefined
   const showOverall = profiles.some((p) => p.playerId === id)
 
   // Pretend contract (task contracts-a): only an approved deal of a member (not an AI goalie).
@@ -312,7 +326,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     career: careerSeasons,
     role: selectedRole,
     progress: cardProgress,
-    overall: cardOveralls(profiles).get(id) ?? null,
+    overall: cardOverall ?? null,
     contract: contract.kind === 'deal' ? contract.view : null,
   })
 

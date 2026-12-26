@@ -29,7 +29,6 @@ import {
   getPlayerGameLog,
   getPlayersStatsMeta,
   getCardProgressForPlayers,
-  getTitleProfiles,
   getPositionSkaterStats,
   getAllTimePositionSkaterStats,
   listAiRoster,
@@ -46,12 +45,12 @@ import { positionPlayerIds, withTableNames } from '@/components/stats/load-site-
 import type { PositionData } from '@/components/stats/stats-table/position-adapters'
 import { GoalieStatsTable } from '@/components/stats/goalie-stats-table'
 import { TitleSelector, ModeFilter, EmptyState } from '@/components/title-selector'
-import { cardOveralls } from '@/components/cards/card-overall'
 import { CapBlock } from '@/components/contracts/cap-block'
 import { CapStrip } from '@/components/contracts/cap-strip'
 import { loadCapSummary, loadPublicContracts } from '@/lib/contracts/load'
 import { toTableContracts } from '@/lib/contracts/view'
 import { deriveRosterSections, loadRosterData, settle } from '@/lib/roster-load'
+import { loadCardOveralls } from '@/lib/overall/load-card-overalls'
 import { liveSource, careerSource, ARCHIVE_CLUB_MEMBER_SOURCE } from '@/lib/stats-sources'
 import { resolveTitleFromSlug } from '@/lib/title-resolver'
 import type { BuiltDepthChart, ChartSlot } from '@/lib/depth-chart-build'
@@ -232,7 +231,7 @@ async function ActiveRoster({
   // open, and only to name the AI skaters whose deal gives the slot's
   // position; a failed read leaves the cards generic.
   const hasOpenSlot = depth !== null && openSkaterSlotCount(depth.chart) > 0
-  const [cardSummaries, aiRoster, profiles, contracts] = await Promise.all([
+  const [cardSummaries, aiRoster, overalls, contracts] = await Promise.all([
     builtChart === null
       ? new Map<number, never>()
       : getCardProgressForPlayers(
@@ -240,10 +239,14 @@ async function ActiveRoster({
           cardTitleId,
         ).catch(() => new Map<number, never>()),
     hasOpenSlot ? settle('listAiRoster', () => listAiRoster(gameTitle.id)) : null,
-    builtChart === null ? [] : getTitleProfiles(gameTitle.id).catch(() => []),
+    builtChart === null
+      ? new Map<number, never>()
+      : loadCardOveralls(
+          gameTitle,
+          chartRows.map((r) => r.playerId),
+        ),
     loadPublicContracts(),
   ])
-  const overalls = cardOveralls(profiles)
   // The deals are about now: an earlier title's cards show no cap hit.
   const deals = contracts.clock?.currentTitleId === gameTitle.id ? contracts.views : []
   const aiFills =

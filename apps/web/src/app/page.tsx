@@ -15,7 +15,6 @@ import {
   getEARoster,
   getRosterCarryOvers,
   getCardProgressForPlayers,
-  getTitleProfiles,
   getClubMemberIds,
   getHistoricalClubTeamStatsBatch,
   getEnginePeriodStrips,
@@ -29,7 +28,7 @@ import { currentStreak } from '@/lib/streak'
 import { RecentGamesStrip } from '@/components/home/recent-games-strip'
 import { TitleRecordsTable } from '@/components/home/title-records-table'
 import { cardFromRosterRow } from '@/components/cards/card-adapters'
-import { cardOveralls } from '@/components/cards/card-overall'
+import { loadCardOveralls } from '@/lib/overall/load-card-overalls'
 import { loadPublicContracts } from '@/lib/contracts/load'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Panel } from '@/components/ui/panel'
@@ -183,14 +182,16 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   // Player cards (tier, theme, featured badge). A failure only drops the
   // progression: every card then shows tier 1, as for a player not yet computed.
   // The Overall and the cap hit fail soft too: the card then keeps the jersey corner.
-  const [cardSummaries, profiles, contracts] = await Promise.all([
+  const [cardSummaries, overalls, contracts] = await Promise.all([
     getCardProgressForPlayers(featuredPlayers.map((p) => p.playerId)).catch(
       () => new Map<number, never>(),
     ),
-    getTitleProfiles(gameTitle.id).catch(() => []),
+    loadCardOveralls(
+      gameTitle,
+      featuredPlayers.map((p) => p.playerId),
+    ),
     loadPublicContracts(),
   ])
-  const overalls = cardOveralls(profiles)
   // The deals are about now: an earlier title's cards show no cap hit.
   const deals = contracts.clock?.currentTitleId === gameTitle.id ? contracts.views : []
   const featuredCards = featuredPlayers.map((p) =>

@@ -185,6 +185,11 @@ const QUESTIONS: readonly Question[] = [
           twice that, so nobody is judged on a few nights.
         </p>
         <p>
+          Until then you have a <strong>starting Overall</strong>, marked &ldquo;START&rdquo; on the
+          card. It begins at your last Overall in an earlier title. If you have none, it begins at{' '}
+          {R.scale.centre}, the average opponent. Every counted game moves it. It has no rank.
+        </p>
+        <p>
           The Overall also moves slowly on purpose. At each position, your games are averaged
           together with {R.priorGames} pretend games of an average opponent. After {R.priorGames}{' '}
           games at a position, your own games and the pretend games weigh the same. The more you

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import type { TitleProfile } from '@eanhl/db/queries'
 import { RECIPE_V1 } from '@eanhl/db/skill'
-import { defaultCompareTarget } from '@/lib/overall/section-model'
+import { defaultCompareTarget, wholeNumber } from '@/lib/overall/section-model'
 import { OverviewTab } from './overview-tab'
 import { BreakdownTab } from './breakdown-tab'
 import { PositionsTab } from './positions-tab'
@@ -64,8 +64,9 @@ export function OverallSection({
       {me.detail.overall === null ? (
         <div className="ovr-body">
           <p className="ovr-empty">
-            {me.games} counted {me.games === 1 ? 'game' : 'games'}. The Overall starts at{' '}
-            {RECIPE_V1.minGames.main}.
+            {me.detail.start && <>Starting Overall: {wholeNumber(me.detail.start.overall)}. </>}
+            {me.games} counted {me.games === 1 ? 'game' : 'games'}. The normal Overall and the rank
+            start at {RECIPE_V1.minGames.main}.
           </p>
         </div>
       ) : (

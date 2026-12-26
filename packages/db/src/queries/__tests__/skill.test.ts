@@ -262,3 +262,39 @@ void test('countProfiles: one version and one title', () => {
   assert.ok(text.includes('"skill_profiles"."game_title_id" = $2'))
   assert.deepEqual(params, [7, 2])
 })
+
+void test('listPastOveralls: active versions of earlier titles only, newest first', () => {
+  const { text, params } = sqlOf(q.pastOverallsQuery(db, 7))
+  assert.ok(text.includes('"skill_versions"."is_active" = $1'))
+  assert.ok(
+    text.includes(
+      '"game_titles"."release_order" < (select g.release_order from game_titles g where g.id = $2)',
+    ),
+    text,
+  )
+  assert.ok(text.includes('order by "game_titles"."release_order" desc'))
+  assert.deepEqual(params, [true, 7])
+})
+
+void test('listPastOveralls: the newest title wins; a start counts, a profile without numbers does not', async () => {
+  const n = (overall: number) => ({ overall, offence: 70, defence: 70, possession: 70 })
+  const rows = [
+    { playerId: 1, detail: { overall: n(80) } },
+    { playerId: 2, detail: { overall: null, start: n(71) } },
+    { playerId: 3, detail: { overall: null } },
+    { playerId: 1, detail: { overall: n(60) } },
+    { playerId: 3, detail: { overall: n(65) } },
+  ]
+  const chain: Record<string, unknown> = {}
+  for (const k of ['select', 'from', 'innerJoin', 'where']) chain[k] = () => chain
+  chain.orderBy = () => Promise.resolve(rows)
+  const past = await q.listPastOveralls(7, chain as unknown as SkillDb)
+  assert.deepEqual(
+    [...past].map(([id, x]) => [id, x.overall]),
+    [
+      [1, 80],
+      [2, 71],
+      [3, 65],
+    ],
+  )
+})
