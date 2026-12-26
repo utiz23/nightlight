@@ -1,6 +1,6 @@
 # Task: The full player card on phones (pop-up on the player page)
 
-- **State:** Verify
+- **State:** Deployed 12-26 17:21 (`web`)
 - **Lane:** Web
 - **Risk:** low (web only; reads nothing new, writes nothing)
 - **Slug:** card-popup (branch `work/card-popup`, worktree `.claude/worktrees/card-popup`)
@@ -33,6 +33,8 @@ keeps going to the player page.
 - 2026-12-26 Lead6: found while testing: in WebKit a turn starts with the new side mirrored for a moment (also in the live
   card). Paths widened for the fix: the sides swap when the card is edge-on.
 - 2026-12-26 Lead6: built and checked. State Verify.
+- 2026-12-26 Lead6: merged `dff4c219`, `web` deployed 17:21. Rollback `:rollback-he-2026-12-26-pre-card-popup`. The same tap checks on the live site: 62 of 62 in
+  WebKit and in Chromium; 9 pages 200; no mirrored side.
 
 ## Report
 

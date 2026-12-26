@@ -1,7 +1,7 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-26 16:59** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-26 17:22** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
@@ -30,7 +30,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 | Cast v2 (new reporter voices)                 | LIVE 12-24 01:54 (`press` + `news`). Not seen on a real game yet: no game since 12-22                                                                                                                                                                                                                                                                                                                                                                           |
 | Overtime flag fix                             | LIVE 12-24 (`web`). Games 3550 and 3538 no longer say "overtime"                                                                                                                                                                                                                                                                                                                                                                                                |
 | Card A + game-day questions                   | Built, parked. The code is only in `_local/branch-archive/2026-12-25-old-branches.bundle` (main PC)                                                                                                                                                                                                                                                                                                                                                             |
-| Web on Hotel-Echo                             | `53f8402c` (the Overall on the player card). Rollback `web:rollback-he-2026-12-26-pre-overall-card`                                                                                                                                                                                                                                                                                                                                                             |
+| Web on Hotel-Echo                             | `dff4c219` (the full card on phones). Rollback `web:rollback-he-2026-12-26-pre-card-popup`                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## 3. Your to-dos (only you can do these)
 
@@ -71,6 +71,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-26 17:21 · (voice) "On the carousel, it takes me to the player page, which I feel like is probably what should it do. But on the player page, it does nothing when you tap it." + "Sure." → [the full card on phones](tasks/2026-12-26-web-card-popup.md) LIVE (`web`); the carousel stays as it is.
 - 2026-12-26 16:57 · (voice) "Yes, go ahead." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) merged and LIVE (`web`; rollback `:rollback-he-2026-12-26-pre-overall-card`).
 - 2026-12-26 16:43 · (voice) "Yeah, deploy the card design. And then we'll test the story editor when able." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) started; you see pictures before it goes live. Story editor: after the next game night.
 - 2026-12-24 18:19 · (voice, via the engine Lead) "Let's go with your suggestion" + here "All 4 games" → [quit-game score](tasks/2026-12-24-worker-quit-game-score.md) LIVE: 971, 3397, 3444 now 4-2, 3464 now 3-5; 2684 and the 48 forfeits unchanged; no other score changed.
