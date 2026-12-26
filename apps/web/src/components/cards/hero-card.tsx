@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useRef, useState } from 'react'
 import { Pencil } from 'lucide-react'
+import { CardPopup } from './card-popup'
 import { PlayerCard } from './player-card'
 import { PlayerCardCompact } from './player-card-compact'
 import type { CardViewModel } from './card-model'
@@ -68,20 +69,37 @@ export function HeroCard({
   initialFace?: 'front' | 'back'
 }) {
   const [open, setOpen] = useState(false)
+  const [popup, setPopup] = useState(false)
   const editRef = useRef<HTMLButtonElement>(null)
   const close = useCallback(() => {
     setOpen(false)
     editRef.current?.focus()
   }, [])
+  const closePopup = useCallback(() => {
+    setPopup(false)
+  }, [])
+  const popupButton = (
+    <button
+      type="button"
+      className="clk-pop-open"
+      aria-haspopup="dialog"
+      aria-label={`Open the full ${card.front.name} card`}
+      onClick={() => {
+        setPopup(true)
+      }}
+    />
+  )
   return (
     <div className="clk-hero">
       <PlayerCard card={card} context="hero" initialFace={initialFace ?? 'front'} />
-      {/* Phone tiers show the compact card instead (card-locker.css). */}
+      {/* Phone tiers show the compact card instead (card-locker.css); a tap opens the full one. */}
       <div className="clk-compact clk-compact-s">
         <PlayerCardCompact card={card.front} size="small" />
+        {popupButton}
       </div>
       <div className="clk-compact clk-compact-xs">
         <PlayerCardCompact card={card.front} size="micro" />
+        {popupButton}
       </div>
       <button
         ref={editRef}
@@ -97,6 +115,7 @@ export function HeroCard({
         <Pencil size={14} aria-hidden />
         EDIT
       </button>
+      {popup && <CardPopup card={card} onClose={closePopup} />}
       {open && <CardLocker card={card} view={locker} onClose={close} />}
     </div>
   )

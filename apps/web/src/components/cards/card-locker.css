@@ -43,6 +43,21 @@
    compact card (115 / 67px, no flip), and the EDIT button tightens with it. */
 .clk-compact {
   display: none;
+  position: relative;
+}
+/* Covers the small card, so a tap anywhere on it opens the full card. */
+.clk-pop-open {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.clk-pop-open:focus-visible {
+  outline: 2px solid #ef6a5e;
+  outline-offset: 2px;
 }
 @media (max-width: 1100px) {
   .clk-hero {
@@ -97,6 +112,72 @@
   .clk-edit svg {
     width: 11px;
     height: 11px;
+  }
+}
+
+/* ── Full card pop-up (phones) ───────────────────────────────────────── */
+.clk-pop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  border: none;
+  background: transparent;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.clk-pop:focus-visible {
+  outline: none;
+}
+.clk-pop[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 14px;
+}
+.clk-pop::backdrop {
+  background: rgba(9, 9, 11, 0.88);
+}
+.clk-pop > * {
+  flex: none;
+}
+.clk-pop-x {
+  width: 44px;
+  height: 44px;
+  background: #1a1819;
+  color: #fafafa;
+}
+.clk-pop-hint {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #a1a1aa;
+  pointer-events: none;
+}
+@media (min-width: 360px) and (min-height: 640px) {
+  .clk-pop .pcard {
+    zoom: 1.2;
+  }
+}
+/* A phone on its side: the whole card stays on the screen, the X beside it. */
+@media (max-height: 520px) {
+  .clk-pop .pcard {
+    zoom: 0.75;
+  }
+  .clk-pop-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+  .clk-pop-hint {
+    display: none;
   }
 }
 

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import type { TitleProfile } from '@eanhl/db/queries'
 import { cardFromRosterRow, type CardRosterRow } from './card-adapters.ts'
 import { cardOveralls } from './card-overall.ts'
-import { faceTurn } from './card-turn.ts'
+import { EDGE_ON_MS, faceTurn, TURN_EASE, TURN_MS } from './card-turn.ts'
 
 function profile(playerId: number, overall: number | null, rank: number | null, games = 100) {
   return {
@@ -94,4 +94,13 @@ void test('three faces on a two-sided flip: the shown face and the next one are 
     }
     assert.equal(shown.turned, turn % 2 === 1)
   }
+})
+
+void test('the faces swap when the card is edge-on (90°), so none is ever seen from behind', () => {
+  const [x1, y1, x2, y2] = TURN_EASE
+  const at = (t: number, a: number, b: number) =>
+    3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3
+  let t = 0
+  while (at(t, y1, y2) < 0.5) t += 0.0001
+  assert.ok(Math.abs(at(t, x1, x2) * TURN_MS - EDGE_ON_MS) < 2)
 })

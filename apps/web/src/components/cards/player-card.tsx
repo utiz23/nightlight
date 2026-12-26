@@ -1,14 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { useReducedMotion } from '@/components/matches/motion'
 import { CARD_THEMES } from './card-themes'
 import { cardLook, resolveFx } from './card-style'
 import type { CardViewModel } from './card-model'
 import { CardFront } from './card-front'
 import { CardBack } from './card-back'
-import { CARD_FACES, faceTurn } from './card-turn'
+import { CARD_FACES, faceTurn, TURN_EASE, TURN_MS } from './card-turn'
 import { useInView } from './use-in-view'
 import { useStormStrike } from './fx/use-storm-strike'
 import './card-fx.css'
@@ -121,10 +128,15 @@ export function PlayerCard({
         <div
           className="pcard-flip"
           data-face={face}
-          style={{
-            transform: `rotateY(${String(turn * 180)}deg)`,
-            transition: reduced ? 'none' : 'transform 650ms cubic-bezier(.3,.7,.3,1)',
-          }}
+          style={
+            {
+              transform: `rotateY(${String(turn * 180)}deg)`,
+              transition: reduced
+                ? 'none'
+                : `transform ${String(TURN_MS)}ms cubic-bezier(${TURN_EASE.join(',')})`,
+              ...(reduced && { '--pcard-swap': '0s' }),
+            } as CSSProperties
+          }
         >
           <CardFront
             card={card.front}

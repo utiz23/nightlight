@@ -3,6 +3,7 @@ import type { CardBack as CardBackModel, CardContract, CardFront } from './card-
 import type { CardLook } from './card-style'
 import type { CardTheme } from './card-theme-types'
 import { CardBadge } from './card-badge'
+import { FACE_SWAP } from './card-turn'
 import { MeanderBand } from './fx/olympus'
 
 /** State colour on the contract panel: amber in a contract year, red for a free agent. */
@@ -55,7 +56,7 @@ export function CardBack({
         color: tk.ink,
         transform: turned ? 'rotateY(180deg)' : 'rotateY(0deg)',
         visibility: hidden ? 'hidden' : 'visible',
-        transition: `visibility 0s linear ${hidden ? '325ms' : '0s'}`,
+        transition: FACE_SWAP,
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
         display: 'flex',

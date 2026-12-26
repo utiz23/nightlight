@@ -4,6 +4,7 @@ import { hasFlag, type CardFront as CardFrontModel } from './card-model'
 import type { CardLook, resolveFx } from './card-style'
 import type { CardTheme } from './card-theme-types'
 import { CardBadge } from './card-badge'
+import { FACE_SWAP } from './card-turn'
 import { HardlightOverlay, HardlightPortrait } from './fx/hardlight'
 import { FrostOverlay, FrostRim, IcePanel, StatGem } from './fx/frozen'
 import { MeanderBand, OlympusOverlay, OlympusPortrait } from './fx/olympus'
@@ -106,7 +107,7 @@ export function CardFront({
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
         visibility: hidden ? 'hidden' : 'visible',
-        transition: `border-color 240ms ease, box-shadow 240ms ease, visibility 0s linear ${hidden ? '325ms' : '0s'}`,
+        transition: `border-color 240ms ease, box-shadow 240ms ease, ${FACE_SWAP}`,
       }}
     >
       <div
