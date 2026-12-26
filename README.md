@@ -1,4 +1,4 @@
-# EANHL Team Stats
+# Nightlight (EANHL Team Stats)
 
 Stats and analytics website for EASHL club **The Boogeymen** (#19224, platform: common-gen5).
 

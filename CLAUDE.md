@@ -1,6 +1,8 @@
-# CLAUDE.md
+# CLAUDE.md (Nightlight)
 
 ## Project
+
+**Nightlight** (renamed 2026-12-26). Folder `~/projects/nightlight`, GitHub `utiz23/nightlight`. The old folder name `~/projects/eanhl-team-website` is a link to it. On Hotel-Echo the folder, containers and database storage keep the name `eanhl-team-website`: never rename them, or Docker starts with an empty database.
 
 EASHL team stats website for club #19224 (platform: common-gen5). Monorepo that ingests data from EA's undocumented Pro Clubs API, archives it, and serves a stats/analytics frontend.
 
