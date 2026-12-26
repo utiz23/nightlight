@@ -49,6 +49,7 @@ import { LazyMount } from '@/components/ui/lazy-mount'
 import { HeroCard } from '@/components/cards/hero-card'
 import { buildLockerView } from '@/components/cards/locker-model'
 import { cardFromProfile } from '@/components/cards/card-adapters'
+import { cardOveralls } from '@/components/cards/card-overall'
 import { Panel } from '@/components/ui/panel'
 import { PlayerRail, type RailSheet } from '@/components/roster/player-rail'
 import { formatDataDay } from '@/lib/format'
@@ -311,6 +312,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     career: careerSeasons,
     role: selectedRole,
     progress: cardProgress,
+    overall: cardOveralls(profiles).get(id) ?? null,
     contract: contract.kind === 'deal' ? contract.view : null,
   })
 

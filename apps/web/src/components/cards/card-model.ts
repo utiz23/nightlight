@@ -13,6 +13,18 @@ export interface CardStat {
   value: string
 }
 
+/** The player's Overall as the card shows it: whole numbers from the stored profile. */
+export interface CardOverall {
+  /** Counted games, and how many the Overall needs. */
+  games: number
+  minGames: number
+  /** null under `minGames`: the front counts down instead. */
+  numbers: { overall: number; offence: number; defence: number; possession: number } | null
+  /** "2ND" or "1ST, SHARED". */
+  rankText: string | null
+  positions: { position: 'C' | 'W' | 'D'; overall: number | null }[]
+}
+
 export interface CardFront {
   playerId: number
   name: string
@@ -32,27 +44,33 @@ export interface CardFront {
   /** Featured badge (footer slot), or null when none is earned. */
   badge: BadgeLevelRef | null
   /**
+   * Skaters only. With numbers the corner shows the Overall and the jersey number takes the badge
+   * slot; under the minimum it counts down; absent (goalies, Discord pictures) keeps the jersey corner.
+   */
+  overall?: CardOverall | null
+  /**
    * The member's approved pretend contract (task contracts-a), or null / absent when there is no
-   * approved deal: then the front has no tag and the back has no panel. Only the player page's
-   * hero card carries it.
+   * approved deal: then the front has no cap hit and the back has no panel.
    */
   contract?: CardContract | null
 }
 
-/** Where a deal stands: drives the tag colour (grey, amber in a contract year, red for a free agent). */
+/** Where a deal stands: drives the state colour on the back (amber in a contract year, red for a free agent). */
 export type CardContractState = 'active' | 'contract-year' | 'free-agent'
 
-/** What the approved deal looks like on the card (C1a front tag, C2a back panel). */
+/** What the approved deal looks like on the card (cap hit on the front, panel on the second back). */
 export interface CardContract {
   state: CardContractState
-  /** Front tag: "$850K · CY", "$1.2M", or "FA" for a free agent. */
+  /** Front: "$850K", or "FA" for a free agent. */
   tagText: string
   capText: string
-  /** "2-way deal" (sentence case; the card makes it capitals). */
+  /** "2-way" (sentence case; the card makes it capitals). */
   typeText: string
   termText: string
-  /** Back panel footer: "Contract year · signed S2 NHL 27". */
-  noteText: string
+  /** Back panel, top right: "Contract year", "3 seasons left" or "Free agent". */
+  stateText: string
+  /** Back panel footer: "Signed S2 NHL 27". */
+  signedText: string
 }
 
 /** The fields of a contract view the card reads (structural, so this file stays client-safe). */
@@ -70,13 +88,7 @@ export interface CardContractInput {
 
 /** Builds the card's contract fields from an approved deal. */
 export function cardContract(deal: CardContractInput): CardContract {
-  const tagText =
-    deal.state === 'free-agent'
-      ? 'FA'
-      : deal.state === 'contract-year'
-        ? `${deal.capText} · CY`
-        : deal.capText
-  const lead =
+  const stateText =
     deal.state === 'free-agent'
       ? 'Free agent'
       : deal.state === 'contract-year'
@@ -84,24 +96,13 @@ export function cardContract(deal: CardContractInput): CardContract {
         : `${String(deal.yearsLeft)} seasons left`
   return {
     state: deal.state,
-    tagText,
+    tagText: deal.state === 'free-agent' ? 'FA' : deal.capText,
     capText: deal.capText,
-    typeText: deal.typeText,
+    typeText: deal.typeText.replace(/ deal$/i, ''),
     termText: deal.termCompact ?? deal.termText,
-    noteText: `${lead} · signed ${deal.signedShort}`,
+    stateText,
+    signedText: `Signed ${deal.signedShort}`,
   }
-}
-
-/**
- * The size of the back-of-card CONTRACT panel. The card is a fixed size and the panel sits in the
- * gap between the season ledger and BADGES (about 85 px on a skater card with the usual three
- * ledger rows). `full` is the 3-row panel; `compact` is 2 lines and is used whenever the gap is
- * not known to fit it (a goalie ledger, or a ledger with more than three rows). Nothing else on the
- * card is ever cut.
- */
-export function contractPanelMode(ledger: Pick<CardLedger, 'head' | 'rows'>): 'full' | 'compact' {
-  const goalie = ledger.head.length === 6
-  return goalie || ledger.rows.length > 3 ? 'compact' : 'full'
 }
 
 export interface CardLedger {
@@ -317,7 +318,7 @@ export function buildLedger(
   return { head: ['', 'GP', 'G', 'A', 'PTS'], leadCol: 4, rows }
 }
 
-/** Back-of-card badges: earned count and the top 4, within the role's pool. */
+/** Second back: earned count and the top 8 (two rows of four), within the role's pool. */
 export function buildBadgeShowcase(
   badges: readonly BadgeLevelRef[],
   role: CardRole,
@@ -326,5 +327,5 @@ export function buildBadgeShowcase(
     BADGE_FAMILIES.some((f) => f.id === id && (f.group === 'goalie') === (role === 'goalie'))
   const pool = BADGE_FAMILIES.filter((f) => (f.group === 'goalie') === (role === 'goalie')).length
   const own = badges.filter((b) => inPool(b.familyId))
-  return { earned: own.filter((b) => b.level > 0).length, pool, top: topBadges(own) }
+  return { earned: own.filter((b) => b.level > 0).length, pool, top: topBadges(own, 8) }
 }

@@ -13,6 +13,7 @@ export function CardBadge({
   labelSize,
   labelColor,
   labelTracking = '0.16em',
+  stacked = false,
 }: {
   badge: BadgeLevelRef
   size: number
@@ -20,6 +21,8 @@ export function CardBadge({
   labelColor?: string | undefined
   /** Label letter-spacing; the back face uses the prototype's tighter 0.06em so names fit. */
   labelTracking?: string
+  /** The level on its own line under the name, so long names are not cut. */
+  stacked?: boolean
 }) {
   const family = BADGE_FAMILIES.find((f) => f.id === badge.familyId)
   if (family === undefined) return null
@@ -51,8 +54,21 @@ export function CardBadge({
           textOverflow: 'ellipsis',
         }}
       >
-        {badgeCaption(family.short, badge.level)}
+        {stacked ? family.short : badgeCaption(family.short, badge.level)}
       </span>
+      {stacked && (
+        <span
+          style={{
+            fontSize: '11px',
+            fontWeight: 900,
+            lineHeight: 1,
+            marginTop: '-1px',
+            color: labelColor,
+          }}
+        >
+          {badge.level}
+        </span>
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { NationalityFlag, PlatformIcon } from '@/components/player-meta-icons'
-import { hasFlag, type CardContractState, type CardFront as CardFrontModel } from './card-model'
+import { hasFlag, type CardFront as CardFrontModel } from './card-model'
 import type { CardLook, resolveFx } from './card-style'
 import type { CardTheme } from './card-theme-types'
 import { CardBadge } from './card-badge'
@@ -12,15 +12,6 @@ import { InfernoBg, InfernoOverlay, InfernoPortrait } from './fx/inferno'
 import { ArcFoot, ArcFrame, ArcStats, StormBg, StormOverlay } from './fx/storm'
 
 type CardFx = ReturnType<typeof resolveFx>
-
-/** C1a cap-hit tag colours: grey, amber in a contract year, red for a free agent. */
-const CONTRACT_TAG: Readonly<
-  Record<CardContractState, { color: string; border: string; background: string }>
-> = {
-  active: { color: '#c9c6c7', border: '#6f6a6c', background: 'rgba(26,24,25,0.85)' },
-  'contract-year': { color: '#f59e0b', border: '#f59e0b', background: 'rgba(26,24,25,0.88)' },
-  'free-agent': { color: '#ef6a5e', border: '#c2321f', background: 'rgba(26,24,25,0.88)' },
-}
 
 const GLOSS =
   'linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 36%, transparent 36.4%), linear-gradient(100deg, transparent 60%, rgba(255,255,255,0.05) 72%, transparent 80%)'
@@ -35,6 +26,7 @@ export function CardFront({
   hover,
   strike,
   hidden = false,
+  turned = false,
 }: {
   card: CardFrontModel
   theme: CardTheme
@@ -46,9 +38,35 @@ export function CardFront({
   strike: boolean
   /** The back face is showing: hide this face from the flip's midpoint. */
   hidden?: boolean
+  /** The card has made an odd number of half turns: this face lies on the far side. */
+  turned?: boolean
 }) {
   const tk = th.tk
   const on = fx.themeFx
+  const ovr = card.overall?.numbers ?? null
+  const countdown =
+    card.overall && ovr === null
+      ? {
+          games: card.overall.games,
+          need: card.overall.minGames,
+          left: Math.max(1, card.overall.minGames - card.overall.games),
+        }
+      : null
+  const cornerNumber = {
+    fontWeight: 900,
+    color: th.num,
+    fontVariantNumeric: 'tabular-nums',
+    letterSpacing: '-0.03em',
+    textShadow: look.numShadow,
+  } as const
+  const cornerFact = {
+    fontSize: '15px',
+    fontWeight: 900,
+    lineHeight: 1.1,
+    color: tk.pct,
+    whiteSpace: 'nowrap',
+    fontVariantNumeric: 'tabular-nums',
+  } as const
   const plate = {
     display: 'flex',
     alignItems: 'center',
@@ -84,6 +102,7 @@ export function CardFront({
         boxShadow: look.shadow,
         color: '#ebebeb',
         isolation: 'isolate',
+        transform: turned ? 'rotateY(180deg)' : undefined,
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
         visibility: hidden ? 'hidden' : 'visible',
@@ -138,19 +157,26 @@ export function CardFront({
           gap: '7px',
         }}
       >
-        <span
-          style={{
-            fontSize: '40px',
-            fontWeight: 900,
-            lineHeight: 0.9,
-            color: th.num,
-            fontVariantNumeric: 'tabular-nums',
-            letterSpacing: '-0.03em',
-            textShadow: look.numShadow,
-          }}
-        >
-          {card.jersey}
-        </span>
+        {ovr !== null ? (
+          <span style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 800,
+                letterSpacing: '0.18em',
+                lineHeight: 1,
+                color: tk.rec,
+              }}
+            >
+              OVR
+            </span>
+            <span style={{ ...cornerNumber, fontSize: '48px', lineHeight: 0.85 }}>
+              {ovr.overall}
+            </span>
+          </span>
+        ) : (
+          <span style={{ ...cornerNumber, fontSize: '40px', lineHeight: 0.9 }}>{card.jersey}</span>
+        )}
         {card.position !== null && (
           <span
             style={{
@@ -170,21 +196,51 @@ export function CardFront({
             {card.position}
           </span>
         )}
-        <span
-          style={{
-            marginTop: '6px',
-            fontSize: '13px',
-            fontWeight: 600,
-            lineHeight: 1.3,
-            color: tk.rec,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {card.record}
-        </span>
-        <span style={{ fontSize: '14px', color: tk.pct, fontWeight: 700, lineHeight: 1.3 }}>
-          {card.winPct}
-        </span>
+        {ovr !== null ? (
+          <>
+            {card.contract && (
+              <span style={{ ...cornerFact, marginTop: '3px' }}>{card.contract.tagText}</span>
+            )}
+            <span style={{ ...cornerFact, marginTop: card.contract ? '-2px' : '3px' }}>
+              {card.winPct.replace(/ Win$/, '')}{' '}
+              <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em' }}>WIN</span>
+            </span>
+          </>
+        ) : countdown !== null ? (
+          <span
+            style={{
+              marginTop: '6px',
+              fontSize: '12px',
+              fontWeight: 800,
+              letterSpacing: '0.02em',
+              lineHeight: 1.25,
+              whiteSpace: 'nowrap',
+              color: tk.rec,
+            }}
+          >
+            OVR IN
+            <br />
+            {countdown.left} {countdown.left === 1 ? 'GAME' : 'GAMES'}
+          </span>
+        ) : (
+          <>
+            <span
+              style={{
+                marginTop: '6px',
+                fontSize: '13px',
+                fontWeight: 600,
+                lineHeight: 1.3,
+                color: tk.rec,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {card.record}
+            </span>
+            <span style={{ fontSize: '14px', color: tk.pct, fontWeight: 700, lineHeight: 1.3 }}>
+              {card.winPct}
+            </span>
+          </>
+        )}
       </div>
 
       <div
@@ -257,7 +313,7 @@ export function CardFront({
         >
           {look.chipText}
         </span>
-        {card.contract !== undefined && card.contract !== null && (
+        {ovr === null && card.contract && (
           <span
             style={{
               position: 'absolute',
@@ -269,9 +325,9 @@ export function CardFront({
               textTransform: 'uppercase',
               padding: '3px 7px',
               borderRadius: '3px',
-              border: `1px solid ${CONTRACT_TAG[card.contract.state].border}`,
-              background: CONTRACT_TAG[card.contract.state].background,
-              color: CONTRACT_TAG[card.contract.state].color,
+              border: '1px solid #6f6a6c',
+              background: 'rgba(26,24,25,0.85)',
+              color: '#c9c6c7',
               lineHeight: 1.2,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -437,7 +493,41 @@ export function CardFront({
           </div>
           <div style={plate}>
             {footSep}
-            {card.badge !== null && (
+            {ovr !== null ? (
+              <span
+                aria-label={`Number ${card.jersey}`}
+                style={{
+                  fontSize: '46px',
+                  fontWeight: 900,
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1,
+                  color: tk.ink,
+                  textShadow: look.nameShadow,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {card.jersey}
+              </span>
+            ) : countdown !== null ? (
+              <span
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '5px',
+                  color: tk.ink,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span style={{ fontSize: '24px', fontWeight: 900 }}>
+                  {countdown.games} / {countdown.need}
+                </span>
+                <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em' }}>
+                  GAMES
+                </span>
+              </span>
+            ) : card.badge !== null ? (
               <CardBadge
                 badge={card.badge}
                 size={34}
@@ -445,7 +535,7 @@ export function CardFront({
                 labelColor={tk.badgeLabel}
                 labelTracking="0.08em"
               />
-            )}
+            ) : null}
           </div>
         </div>
       </div>

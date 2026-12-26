@@ -202,7 +202,7 @@ void test('goalie ledger: LAST 10 and current title (GP REC SV% GAA SO)', () => 
   )
 })
 
-void test('badge showcase: earned count and top 4 within the role pool', () => {
+void test('badge showcase: earned count and top 8 within the role pool', () => {
   const badges = [
     { familyId: 'pgoals' as const, level: 15 },
     { familyId: 'phits' as const, level: 14 },
@@ -217,7 +217,7 @@ void test('badge showcase: earned count and top 4 within the role pool', () => {
   assert.equal(skater.pool, 15)
   assert.deepEqual(
     skater.top.map((b) => b.familyId),
-    ['pwins', 'pgoals', 'phits', 'pasts'],
+    ['pwins', 'pgoals', 'phits', 'pasts', 'pblk'],
   )
   const goalie = buildBadgeShowcase(badges, 'goalie')
   assert.deepEqual([goalie.earned, goalie.pool, goalie.top.length], [1, 6, 1])

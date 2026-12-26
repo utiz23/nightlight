@@ -3,7 +3,11 @@ import type { getEARoster } from '@eanhl/db/queries'
 import { playerPath } from '@eanhl/db/lib/player-slug'
 import { PlayerCard } from '@/components/cards/player-card'
 import { PlayerCardCompact } from '@/components/cards/player-card-compact'
-import { cardFromRosterRow, type CardSummaryInput } from '@/components/cards/card-adapters'
+import {
+  cardFromRosterRow,
+  type CardExtras,
+  type CardSummaryInput,
+} from '@/components/cards/card-adapters'
 import type { AiFill } from '@/lib/depth-chart-ai-fill'
 import './depth-chart.css'
 
@@ -19,6 +23,8 @@ export interface DepthSlot {
   isDepth: boolean
   /** Card tier/theme/featured badge; absent = tier 1 (not computed yet). */
   card?: CardSummaryInput | undefined
+  /** The Overall and the cap hit, when the player has them. */
+  extras?: CardExtras | undefined
 }
 
 /**
@@ -241,7 +247,7 @@ function RowRail({ label, num, className }: { label: string; num: string; classN
 function SlotCell({ slot, positionLabel }: { slot: SkaterCell; positionLabel: string }) {
   if (slot === null) return <OpenSlot positionLabel={positionLabel} />
   if (isAiFill(slot)) return <AiFillCard fill={slot} />
-  const card = cardFromRosterRow(slot.player, slot.card, positionLabel)
+  const card = cardFromRosterRow(slot.player, slot.card, positionLabel, slot.extras)
   const href = playerPath({ id: slot.player.playerId, gamertag: slot.player.gamertag })
   // Full card on desktop; the compact sizes take over per tier (depth-chart.css
   // shows exactly one of the four — no JS, so the server renders them all).

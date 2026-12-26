@@ -8,10 +8,17 @@ import { cardLook, resolveFx } from './card-style'
 import type { CardViewModel } from './card-model'
 import { CardFront } from './card-front'
 import { CardBack } from './card-back'
+import { CARD_FACES, faceTurn } from './card-turn'
 import { useInView } from './use-in-view'
 import { useStormStrike } from './fx/use-storm-strike'
 import './card-fx.css'
 import './player-card.css'
+
+const FACE_LABEL = {
+  front: 'front',
+  skill: 'skill and stats',
+  deal: 'contract and badges',
+} as const
 
 interface PlayerCardProps {
   card: CardViewModel
@@ -26,7 +33,7 @@ interface PlayerCardProps {
 }
 
 /**
- * The collectible player card (PlayerCard.dc.html port): 264px, front/back,
+ * The collectible player card (PlayerCard.dc.html port): 264px, a front and two backs,
  * themed by tier. Effects run only while motion is allowed: not reduced, on
  * screen, and (in lists) only on the hovered or active card.
  */
@@ -41,7 +48,10 @@ export function PlayerCard({
   const tiltRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState(false)
   const flippable = context === 'hero' && card.back !== null
-  const [face, setFace] = useState<'front' | 'back'>(flippable ? initialFace : 'front')
+  // Half turns made: front, skill, deal, front… (card-turn.ts).
+  const [turn, setTurn] = useState(flippable && initialFace === 'back' ? 1 : 0)
+  const shown = CARD_FACES[turn % CARD_FACES.length] ?? 'front'
+  const face = shown === 'front' ? 'front' : 'back'
   const reduced = useReducedMotion()
   const inView = useInView(rootRef)
   const uid = `pc${useId().replace(/[^\w-]/g, '')}`
@@ -73,7 +83,7 @@ export function PlayerCard({
     el.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) scale(1.02)`
   }
   const flip = () => {
-    if (flippable) setFace((f) => (f === 'front' ? 'back' : 'front'))
+    if (flippable) setTurn((t) => t + 1)
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!flippable || (e.key !== 'Enter' && e.key !== ' ')) return
@@ -103,21 +113,23 @@ export function PlayerCard({
       onKeyDown={flippable ? onKeyDown : undefined}
       role={flippable ? 'button' : undefined}
       tabIndex={flippable ? 0 : undefined}
-      aria-label={flippable ? `${card.front.name} card — press to flip` : undefined}
-      aria-pressed={flippable ? face === 'back' : undefined}
+      aria-label={
+        flippable ? `${card.front.name} card, ${FACE_LABEL[shown]}. Press to turn.` : undefined
+      }
     >
       <div ref={tiltRef} className="pcard-tilt">
         <div
           className="pcard-flip"
           data-face={face}
           style={{
-            transform: face === 'back' ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            transform: `rotateY(${String(turn * 180)}deg)`,
             transition: reduced ? 'none' : 'transform 650ms cubic-bezier(.3,.7,.3,1)',
           }}
         >
           <CardFront
             card={card.front}
             hidden={!faceFront}
+            turned={faceTurn(0, turn).turned}
             theme={theme}
             look={look}
             fx={fx}
@@ -125,15 +137,23 @@ export function PlayerCard({
             hover={hover}
             strike={strike}
           />
-          {flippable && card.back !== null && (
-            <CardBack
-              front={card.front}
-              hidden={faceFront}
-              back={card.back}
-              theme={theme}
-              look={look}
-            />
-          )}
+          {flippable &&
+            card.back !== null &&
+            (['skill', 'deal'] as const).map((page, i) => {
+              const at = faceTurn(i + 1, turn)
+              return card.back === null ? null : (
+                <CardBack
+                  key={page}
+                  page={page}
+                  front={card.front}
+                  hidden={!at.shown}
+                  turned={at.turned}
+                  back={card.back}
+                  theme={theme}
+                  look={look}
+                />
+              )
+            })}
         </div>
       </div>
     </div>

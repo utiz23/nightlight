@@ -1,6 +1,6 @@
 # Task: The Overall on the player card (front A1, two backs K3)
 
-- **State:** Running
+- **State:** Verify (built; the operator looks at the pictures)
 - **Lane:** Web
 - **Risk:** low (web only; reads stored numbers, writes nothing)
 - **Slug:** overall-on-card (branch `work/overall-on-card`, worktree `.claude/worktrees/overall-on-card`)
@@ -19,7 +19,7 @@ tap goes to the front. Under 20 counted games: the corner keeps the jersey numbe
 
 - **May edit:** `apps/web/src/components/cards/`, `apps/web/src/app/page.tsx`, `apps/web/src/app/roster/page.tsx`,
   `apps/web/src/app/roster/[id]/page.tsx`, `apps/web/src/components/roster/depth-chart.tsx`,
-  `apps/web/src/components/roster/depth-chart-model.ts`, this task file
+  this task file
 - **Must not touch:** Discord pictures (unlock, lineup, pregame) and the three stars: they pass no Overall and keep
   today's card ("Discord posts about the Overall" are out of scope in the spec)
 
@@ -42,3 +42,16 @@ tap goes to the front. Under 20 counted games: the corner keeps the jersey numbe
 ## Log
 
 - 2026-12-26 Lead6: task written, branch started.
+- 2026-12-26 Lead6: built and checked. State Verify.
+
+## Report
+
+- **What changed:** the front (Overall, cap hit, win %, jersey number in the badge slot), two backs with a third tap to the
+  front, the countdown under 20 games, and "OVR" on the small phone cards. On the player page, the home carousel and the depth
+  chart. Goalies keep the jersey corner; their table on the back no longer overlaps. The front shows no "CY".
+- **How it was checked:** web typecheck, unit tests 1369/1369, prettier, production build. Pictures from the live database through
+  a read-only link: 5 members, all 10 themes, a made-up goalie card, phone and desktop. The card and the Overall section read the same stored
+  profile (Silky: 82, 3rd shared, 84/74/88 in both).
+- **Not done:** no real goalie card was photographed (made-up numbers only); no iPhone (WebKit) check; no Verifier.
+- **Changed for users:** the featured badge is no longer on the front of cards with an Overall (picked design); on phones the
+  small card shows the Overall in place of the jersey number.

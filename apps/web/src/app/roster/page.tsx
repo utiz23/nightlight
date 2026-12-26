@@ -28,6 +28,7 @@ import {
   getPlayerGameLog,
   getPlayersStatsMeta,
   getCardProgressForPlayers,
+  getTitleProfiles,
   getPositionSkaterStats,
   getAllTimePositionSkaterStats,
   listAiRoster,
@@ -44,6 +45,7 @@ import { positionPlayerIds, withTableNames } from '@/components/stats/load-site-
 import type { PositionData } from '@/components/stats/stats-table/position-adapters'
 import { GoalieStatsTable } from '@/components/stats/goalie-stats-table'
 import { TitleSelector, ModeFilter, EmptyState } from '@/components/title-selector'
+import { cardOveralls } from '@/components/cards/card-overall'
 import { CapBlock } from '@/components/contracts/cap-block'
 import { CapStrip } from '@/components/contracts/cap-strip'
 import { loadCapSummary, loadPublicContracts } from '@/lib/contracts/load'
@@ -229,7 +231,7 @@ async function ActiveRoster({
   // open, and only to name the AI skaters whose deal gives the slot's
   // position; a failed read leaves the cards generic.
   const hasOpenSlot = depth !== null && openSkaterSlotCount(depth.chart) > 0
-  const [cardSummaries, aiRoster] = await Promise.all([
+  const [cardSummaries, aiRoster, profiles, contracts] = await Promise.all([
     builtChart === null
       ? new Map<number, never>()
       : getCardProgressForPlayers(
@@ -237,7 +239,12 @@ async function ActiveRoster({
           cardTitleId,
         ).catch(() => new Map<number, never>()),
     hasOpenSlot ? settle('listAiRoster', () => listAiRoster(gameTitle.id)) : null,
+    builtChart === null ? [] : getTitleProfiles(gameTitle.id).catch(() => []),
+    loadPublicContracts(),
   ])
+  const overalls = cardOveralls(profiles)
+  // The deals are about now: an earlier title's cards show no cap hit.
+  const deals = contracts.clock?.currentTitleId === gameTitle.id ? contracts.views : []
   const aiFills =
     depth === null
       ? null
@@ -251,7 +258,16 @@ async function ActiveRoster({
             : [],
         )
   const withCard = (slot: DepthSlot | null): DepthSlot | null =>
-    slot === null ? null : { ...slot, card: cardSummaries.get(slot.player.playerId) }
+    slot === null
+      ? null
+      : {
+          ...slot,
+          card: cardSummaries.get(slot.player.playerId),
+          extras: {
+            overall: overalls.get(slot.player.playerId),
+            contract: deals.find((d) => d.playerId === slot.player.playerId),
+          },
+        }
   const chart: DepthChartProps | null =
     builtChart === null
       ? null
@@ -394,7 +410,7 @@ async function ActiveRoster({
 
   // Approved pretend deals for the skater table's CONTRACTS tab (task contracts-a). A failed read
   // or an empty table simply leaves the tab out.
-  const { views: contractViews, clock: contractClock } = await loadPublicContracts()
+  const { views: contractViews, clock: contractClock } = contracts
   // The cap summary adds positions and points; a failed read leaves the strip out.
   const capSummary =
     contractClock === null

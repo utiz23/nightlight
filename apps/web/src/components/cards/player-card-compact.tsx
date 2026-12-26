@@ -106,9 +106,16 @@ export function PlayerCardCompact({ card, size, href }: PlayerCardCompactProps) 
     th.clip
       ? `polygon(0 0, 100% 0, 100% calc(100% - ${String(cut)}px), calc(100% - ${String(cut)}px) 100%, 0 100%)`
       : 'none'
+  // With an Overall the corner shows it under a small "OVR"; otherwise the jersey number.
+  const ovr = card.overall?.numbers?.overall
   const num = (
     <span className="pcc-num" style={{ color: th.num, textShadow: th.numGlow ?? 'none' }}>
-      {card.jersey}
+      {ovr !== undefined && (
+        <span className="pcc-ovr" style={{ color: th.tk.rec }}>
+          OVR
+        </span>
+      )}
+      {ovr ?? card.jersey}
     </span>
   )
   const meander =

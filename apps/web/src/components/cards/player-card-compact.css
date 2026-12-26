@@ -90,6 +90,15 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
+.pcc-ovr {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-shadow: none;
+}
 .pcc-pos {
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -404,6 +413,16 @@
   display: block;
   font-size: 38px;
   line-height: 0.85;
+}
+/* An Overall: a little smaller, with "OVR" under it (the DEPTH pill covers the card's top edge). */
+.pcc[data-size='micro'] .pcc-num:has(.pcc-ovr) {
+  display: flex;
+  flex-direction: column-reverse;
+  font-size: 32px;
+}
+.pcc[data-size='micro'] .pcc-ovr {
+  margin: 4px 0 0;
+  font-size: 8px;
 }
 .pcc[data-size='micro'] .pcc-pos {
   margin: 7px 4px 0 0;

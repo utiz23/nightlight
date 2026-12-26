@@ -17,7 +17,9 @@ import {
   positionTag,
   type CardCareerRow,
   type CardContractInput,
+  type CardFront,
   type CardGame,
+  type CardOverall,
   type CardRole,
   type CardViewModel,
 } from './card-model.ts'
@@ -56,6 +58,20 @@ export interface CardSummaryInput {
   bestBadge: { familyId: BadgeFamilyId; level: number } | null
 }
 
+/** What the site's own cards add to a roster row; the Discord pictures pass nothing. */
+export interface CardExtras {
+  overall?: CardOverall | null | undefined
+  contract?: CardContractInput | null | undefined
+}
+
+/** The Overall is a skater's number: a goalie card never carries it. */
+function extraFields(role: CardRole, x: CardExtras): Pick<CardFront, 'overall' | 'contract'> {
+  return {
+    ...(role === 'skater' && x.overall ? { overall: x.overall } : {}),
+    ...(x.contract ? { contract: cardContract(x.contract) } : {}),
+  }
+}
+
 const jersey = (n: number | null) => (n === null ? '##' : String(n))
 
 /**
@@ -67,6 +83,7 @@ export function cardFromRosterRow(
   row: CardRosterRow,
   summary?: CardSummaryInput,
   slotPosition?: string,
+  extras: CardExtras = {},
 ): CardViewModel {
   const effective = row.preferredPosition ?? row.favoritePosition ?? row.position
   const role: CardRole =
@@ -97,6 +114,7 @@ export function cardFromRosterRow(
       level: summary?.level ?? 1,
       theme: summary?.theme ?? 'away',
       badge: summary?.bestBadge ?? null,
+      ...extraFields(role, extras),
     },
     back: null,
   }
@@ -147,7 +165,9 @@ export interface CardProfileInput {
     } | null
     badges: readonly { familyId: BadgeFamilyId; value: number; level: number; featured?: boolean }[]
   } | null
-  /** The member's approved pretend deal; null or absent = no tag and no panel. */
+  /** The stored Overall (skater view); null or absent = the jersey corner. */
+  overall?: CardOverall | null
+  /** The member's approved pretend deal; null or absent = no cap hit and no panel. */
   contract?: CardContractInput | null
 }
 
@@ -206,9 +226,7 @@ export function cardFromProfile(input: CardProfileInput): CardViewModel {
         featured === undefined
           ? pickBestBadge(badges)
           : { familyId: featured.familyId, level: featured.level },
-      ...(input.contract !== undefined && input.contract !== null
-        ? { contract: cardContract(input.contract) }
-        : {}),
+      ...extraFields(role, { overall: input.overall, contract: input.contract }),
     },
     back: {
       ledger: buildLedger(
