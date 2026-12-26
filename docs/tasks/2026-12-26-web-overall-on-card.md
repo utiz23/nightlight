@@ -1,6 +1,6 @@
 # Task: The Overall on the player card (front A1, two backs K3)
 
-- **State:** Verify (built; the operator looks at the pictures)
+- **State:** Deployed 12-26 16:57 (`web`)
 - **Lane:** Web
 - **Risk:** low (web only; reads stored numbers, writes nothing)
 - **Slug:** overall-on-card (branch `work/overall-on-card`, worktree `.claude/worktrees/overall-on-card`)
@@ -43,6 +43,7 @@ tap goes to the front. Under 20 counted games: the corner keeps the jersey numbe
 
 - 2026-12-26 Lead6: task written, branch started.
 - 2026-12-26 Lead6: built and checked. State Verify.
+- 2026-12-26 Lead6: operator OK by voice ("Yes, go ahead"). Merged `53f8402c`, `web` deployed 16:57. Rollback `:rollback-he-2026-12-26-pre-overall-card`.
 
 ## Report
 
@@ -52,6 +53,8 @@ tap goes to the front. Under 20 counted games: the corner keeps the jersey numbe
 - **How it was checked:** web typecheck, unit tests 1369/1369, prettier, production build. Pictures from the live database through
   a read-only link: 5 members, all 10 themes, a made-up goalie card, phone and desktop. The card and the Overall section read the same stored
   profile (Silky: 82, 3rd shared, 84/74/88 in both).
-- **Not done:** no real goalie card was photographed (made-up numbers only); no iPhone (WebKit) check; no Verifier.
+- **After the deploy:** 9 live pages answer 200. A real skater card and a real goalie card turn through all sides in Chromium and in
+  WebKit (the iPhone engine), with no page errors; pictures looked at.
+- **Not done:** no check on a real iPhone; no Verifier.
 - **Changed for users:** the featured badge is no longer on the front of cards with an Overall (picked design); on phones the
   small card shows the Overall in place of the jersey number.

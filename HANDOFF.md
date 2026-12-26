@@ -144,9 +144,8 @@ Lead: **Lead6** since 12-26 (`docs/board.md` first line). Open questions: `docs/
 
 1. **Media scenes LIVE since 12-18.** Off = `FO_MEDIA_MODE=off` + recreate `frontoffice`.
 2. **LIVE 12-23:** `web` (Overall section, phone lineup fix, /overall page) and the story editor in `log` (0099;
-   `news`/`press`/`frontoffice`; reads #chel, posts nothing). After one game night the operator reads its list on
-   `/admin/press-box/memory` and decides `on`. Credit cycle resets
-   about the 16th; about $70 left to 01-16 (no spare).
+   `news`/`press`/`frontoffice`; reads #chel, posts nothing). Credit cycle resets about the 16th; about $70 left
+   to 01-16 (no spare). **LIVE 12-26:** the Overall on the player card (`web`).
 3. **LIVE 12-24:** cast v2, overtime fix, home card fix, quit-game scores (971, 3397, 3444, 3464), new news API key
    (old one refused 401), rewrite-one-post + angle rule (news + press, rules 2026-12-25.1). Story editor in log
    mode; Barlow Server Members Intent on. Watch the next game night.
