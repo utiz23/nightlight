@@ -150,4 +150,6 @@ Lead: **Lead5** since 12-21 23:30; the next Lead updates the `docs/board.md` fir
 3. **LIVE 12-24:** cast v2, overtime fix, home card fix, quit-game scores (971, 3397, 3444, 3464), new news API key
    (old one refused 401), rewrite-one-post + angle rule (news + press, rules 2026-12-25.1). Story editor in log
    mode; Barlow Server Members Intent on. Watch the next game night.
-4. **Lead next:** Card A + game-day questions (real-model run, then deploy OK).
+4. **Lead next:** after the first game night: check the posts (new key, cast v2, angle rule, rewrite-one), and
+   ask the operator about the story editor (`/admin/press-box/memory`, log → on). Card A + game-day code is parked
+   in `_local/branch-archive/2026-12-25-old-branches.bundle` (main PC only).
