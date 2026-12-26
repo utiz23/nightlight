@@ -1,7 +1,7 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-26 16:28** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-26 16:39** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
@@ -43,6 +43,9 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 | --------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Story editor limit with a cheaper model | tiny  | The $0.50 night limit prices the model the editor asks for. If `STORY_EDITOR_MODEL` is set to a cheaper model and the server answers with a dearer one, a night can pass $0.50. Safe with the default (Opus). Fix: price the call at the dearest model the server can fall back to, or refuse a cheaper `STORY_EDITOR_MODEL`. Before anyone changes that setting. |
 | Contribution Wheel hydration warning    | small | Old warning in the browser console; no visible fault.                                                                                                                                                                                                                                                                                                             |
+| Goals by period: 7 waiting games        | small | Gantry has files for 7 games of 11-14 (3443-3447, 3449, 3450); none has period data on the site. Lead and LEAD12 advise: wait for the new format (v2), after Gantry's T is accepted (target mid-January).                                                                                                                                                         |
+| Live game events: real sending          | small | The sender is installed in OBS in log-only mode. It needs its secrets file on the main PC and one signed test event. No hurry.                                                                                                                                                                                                                                    |
+| Late quit games stored as 3-0 / 0-3     | small | Your 12-24 rule keeps EA's official 3-0. In 3445 the real goals were 3-1 (quit at about 54 of 60 minutes), in 3324 3-2 for us (we have 0-3, about 47 minutes). Keep, or show the real goals on the game page?                                                                                                                                                     |
 | Prettier red on 8 old files             | tiny  | `pnpm format:check` fails on old docs and 2 code files; no effect on the site.                                                                                                                                                                                                                                                                                    |
 
 ## 5. Watch (no action now)
