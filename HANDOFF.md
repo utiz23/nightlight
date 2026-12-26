@@ -40,7 +40,7 @@ tunnel. **The launch plan is closed** (all 8 items ✅ 2026-10-09; four green
 unattended backup nights 10-06 → 10-09). Next: post-launch polish.
 **All OCR work is in the sister repo** `eanhl-live-engine` (operator, 10-21).
 
-**Member logins are live** (2026-10-09, `7b76804`): Discord-only, invite-only sign-in; the operator (Silky, player 2) is the one admin and invites teammates on `/admin/accounts`. **Live for members:** Card Locker EQUIP (own card; admin any), Discord picture in the nav, and **EDIT PROFILE** on the player page (`7aa6599`: member edits name, jersey, nationality, bio; admin also position, archetype, club role, on any player). **Admin tools are live** (`/admin`, [plan](docs/superpowers/plans/2026-10-09-admin-tools.md)): accounts, roster pins, sign-everyone-out, titles (view only), mythic cards, and the trophy case editor — **trophies/banners now live in the database** (migration 0066), not `club-awards.ts`.
+**Member logins are live** (2026-10-09, `7b76804`): Discord-only, invite-only; the operator (Silky, player 2) is the one admin and invites on `/admin/accounts`. Members: Card Locker EQUIP, Discord picture, **EDIT PROFILE** (`7aa6599`). **Admin tools** (`/admin`, [plan](docs/superpowers/plans/2026-10-09-admin-tools.md)): accounts, roster pins, sign-out-all, titles, mythic cards, trophy case (trophies/banners in the database, 0066).
 
 **Discord poster: live to the real channel** (2026-10-24, `c41b915`): game posts + one message per card unlock (migration 0069). New-card pings live (migration 0070; IDs on `/admin` → Discord pings). Deploy `web` before `discord`; roll back both together (`:rollback-he-2026-10-24-pre-unlocks`). Off = `docker compose stop discord`. [Journal](docs/journal/2026-10.md).
 
