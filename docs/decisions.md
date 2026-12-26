@@ -71,6 +71,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-26 16:43 · (voice) "Yeah, deploy the card design. And then we'll test the story editor when able." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) started; you see pictures before it goes live. Story editor: after the next game night.
 - 2026-12-24 18:19 · (voice, via the engine Lead) "Let's go with your suggestion" + here "All 4 games" → [quit-game score](tasks/2026-12-24-worker-quit-game-score.md) LIVE: 971, 3397, 3444 now 4-2, 3464 now 3-5; 2684 and the 48 forfeits unchanged; no other score changed.
 - 2026-12-24 22:55 · "Merge and deploy" + "Keep today's rule" → [rewrite-one-post](tasks/2026-12-24-discord-press-rewrite-one-post.md) and the [angle rule](tasks/2026-12-24-discord-press-angle-rule.md) LIVE (news + press, rules 2026-12-25.1; rollback `:rollback-he-2026-12-25-pre-rewrite-one`). Samples 18 of 18 on the first try, $3.72 of $5; Verifier PASS WITH NOTES; Lead fixed note (a), the post-number reader. A post that still fails after its last rewrite still fails the game.
 - 2026-12-24 22:20 · "approved" → new API key (operator made it 22:18) put in Hotel-Echo `.env` (old file backed up to `~/eanhl-backups/manual/env-pre-key-2026-12-24`); news, press, frontoffice recreated, all 3 run with the new key, free test call 200. Rewrite-one-post resumed. Same night: Server Members Intent on for Barlow (member list 200, 111 members).
