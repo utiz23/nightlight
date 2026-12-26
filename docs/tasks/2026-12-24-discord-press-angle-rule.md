@@ -1,6 +1,6 @@
 # Task: Two reporters must not make the same point about one game
 
-- **State:** Merged (2026-12-24; deploy news + press)
+- **State:** Deployed 2026-12-24 22:55 (`news` + `press`)
 - **Lane:** Discord news (`apps/discord/src/news/`)
 - **Risk:** medium (changes what the 8 game posts say; paid samples needed to judge)
 - **Slug:** press-angle-rule (branch `work/press-angle-rule`, worktree `.claude/worktrees/press-angle-rule`)

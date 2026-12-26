@@ -1,6 +1,6 @@
 # Task: When the review rejects one game post, rewrite only that post
 
-- **State:** Merged (2026-12-24; deploy news + press)
+- **State:** Deployed 2026-12-24 22:55 (`news` + `press`)
 - **Lane:** Discord news (`apps/discord/src/news/`)
 - **Risk:** medium (changes how the 8 game posts pass review; a fault can mean a game night with no reporter posts)
 - **Slug:** press-rewrite-one (branch `work/press-rewrite-one`, worktree `.claude/worktrees/press-rewrite-one`)
