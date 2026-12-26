@@ -1,15 +1,16 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-26 17:22** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-26 17:33** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question | My advice | Without an answer |
-| --- | -------- | --------- | ----------------- |
+| ID  | Question                                                                                        | My advice                                | Without an answer            |
+| --- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------- |
+| Q20 | Starting Overall: deploy `worker` + `web` and refresh the stored profiles of NHL 26 and NHL 27? | Yes: no existing Overall or rank changes | Cards keep "OVR IN 12 GAMES" |
 
 ## 2. Right now
 
@@ -71,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-26 17:33 · "ok if no overall is available then give a default starting overall to players or go off their games from past seasons" → both: the last number from an earlier title, or 70 if there is none, moving with each game. Built on `work/start-overall`, waits for Q20.
 - 2026-12-26 17:21 · (voice) "On the carousel, it takes me to the player page, which I feel like is probably what should it do. But on the player page, it does nothing when you tap it." + "Sure." → [the full card on phones](tasks/2026-12-26-web-card-popup.md) LIVE (`web`); the carousel stays as it is.
 - 2026-12-26 16:57 · (voice) "Yes, go ahead." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) merged and LIVE (`web`; rollback `:rollback-he-2026-12-26-pre-overall-card`).
 - 2026-12-26 16:43 · (voice) "Yeah, deploy the card design. And then we'll test the story editor when able." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) started; you see pictures before it goes live. Story editor: after the next game night.
