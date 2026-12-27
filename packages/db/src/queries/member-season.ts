@@ -113,7 +113,13 @@ const count = (own: Src, col: PgColumn) =>
 /** A value that may be missing. */
 const maybe = <T>(own: Src, col: PgColumn) =>
   sql<T | null>`case when ${isClub} then ${own} else ${col} end`.as(`ms_${col.name}`)
-/** A stat only EA counts, drop-ins included: null for a club-only title, never mixed in. */
+/**
+ * A stat the game files do not have, so a club-only title still shows EA's own count, drop-ins
+ * included (operator, 2026-12-27: until our own count from `ea_member_total_readings` replaces it).
+ * Label it, and divide it by `eaGames`, never by the club games.
+ */
+const eaCounted = <T>(col: PgColumn) => sql<T | null>`${col}`.as(`ms_${col.name}`)
+/** An EA-only value a club-only title does not show. */
 const eaOnly = <T>(col: PgColumn) =>
   sql<T | null>`case when ${isClub} then null else ${col} end`.as(`ms_${col.name}`)
 /** `num / den`, two decimals, null without a denominator. */
@@ -149,6 +155,8 @@ export const memberSeasonStats = db
     playerQuitDisc: eaOnly<number>(ea.playerQuitDisc),
 
     skaterGp: count(pg.skaterGp, ea.skaterGp),
+    /** EA's skater games behind the `eaCounted` stats; null when the whole row is EA's. */
+    eaGames: sql<number | null>`case when ${isClub} then ${ea.skaterGp} end`.as('ms_ea_games'),
     lwGp: count(asSkater.lwGp, ea.lwGp),
     rwGp: count(asSkater.rwGp, ea.rwGp),
     cGp: count(asSkater.cGp, ea.cGp),
@@ -182,31 +190,31 @@ export const memberSeasonStats = db
     shotsPerGame: maybe<string>(ratio(pg.shots, pg.skaterGp), ea.shotsPerGame),
     shotAttempts: count(pg.shotAttempts, ea.shotAttempts),
     shotOnNetPct: maybe<string>(ratio(pg.shots, pg.shotAttempts, 100), ea.shotOnNetPct),
-    breakaways: eaOnly<number>(ea.breakaways),
-    breakawayGoals: eaOnly<number>(ea.breakawayGoals),
-    breakawayPct: eaOnly<string>(ea.breakawayPct),
+    breakaways: eaCounted<number>(ea.breakaways),
+    breakawayGoals: eaCounted<number>(ea.breakawayGoals),
+    breakawayPct: eaCounted<string>(ea.breakawayPct),
 
     passes: count(asSkater.passCompletions, ea.passes),
     passAttempts: count(asSkater.passAttempts, ea.passAttempts),
     passPct: maybe<string>(pg.passPct, ea.passPct),
     interceptions: count(asSkater.interceptions, ea.interceptions),
-    dekes: eaOnly<number>(ea.dekes),
-    dekesMade: eaOnly<number>(ea.dekesMade),
+    dekes: eaCounted<number>(ea.dekes),
+    dekesMade: eaCounted<number>(ea.dekesMade),
     deflections: count(asSkater.deflections, ea.deflections),
     saucerPasses: count(asSkater.saucerPasses, ea.saucerPasses),
-    screenChances: eaOnly<number>(ea.screenChances),
-    screenGoals: eaOnly<number>(ea.screenGoals),
+    screenChances: eaCounted<number>(ea.screenChances),
+    screenGoals: eaCounted<number>(ea.screenGoals),
     possessionSeconds: count(asSkater.possessionSeconds, ea.possessionSeconds),
     xfactorZoneUsed: eaOnly<number>(ea.xfactorZoneUsed),
 
     hits: count(pg.hits, ea.hits),
     hitsPerGame: maybe<string>(ratio(pg.hits, pg.skaterGp), ea.hitsPerGame),
-    fights: eaOnly<number>(ea.fights),
-    fightsWon: eaOnly<number>(ea.fightsWon),
+    fights: eaCounted<number>(ea.fights),
+    fightsWon: eaCounted<number>(ea.fightsWon),
     blockedShots: count(asSkater.blockedShots, ea.blockedShots),
     pkClearZone: count(inSkates.pkClearZone, ea.pkClearZone),
-    offsides: eaOnly<number>(ea.offsides),
-    offsidesPerGame: eaOnly<string>(ea.offsidesPerGame),
+    offsides: eaCounted<number>(ea.offsides),
+    offsidesPerGame: eaCounted<string>(ea.offsidesPerGame),
     penaltiesDrawn: count(asSkater.penaltiesDrawn, ea.penaltiesDrawn),
     takeaways: count(pg.takeaways, ea.takeaways),
     giveaways: count(pg.giveaways, ea.giveaways),
@@ -218,9 +226,9 @@ export const memberSeasonStats = db
     faceoffWins: count(asSkater.faceoffWins, ea.faceoffWins),
     faceoffLosses: count(asSkater.faceoffLosses, ea.faceoffLosses),
     faceoffPct: maybe<string>(pg.faceoffPct, ea.faceoffPct),
-    penaltyShotAttempts: eaOnly<number>(ea.penaltyShotAttempts),
-    penaltyShotGoals: eaOnly<number>(ea.penaltyShotGoals),
-    penaltyShotPct: eaOnly<string>(ea.penaltyShotPct),
+    penaltyShotAttempts: eaCounted<number>(ea.penaltyShotAttempts),
+    penaltyShotGoals: eaCounted<number>(ea.penaltyShotGoals),
+    penaltyShotPct: eaCounted<string>(ea.penaltyShotPct),
     toiSeconds: maybe<number>(pg.skaterToiSeconds, ea.toiSeconds),
 
     goalieGp: count(pg.goalieGp, ea.goalieGp),

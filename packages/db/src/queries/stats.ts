@@ -229,6 +229,7 @@ export async function getEASkaterExpandedStats(gameTitleId: number) {
       passAttempts: memberSeasonStats.passAttempts,
       saucerPasses: memberSeasonStats.saucerPasses,
       possessionSeconds: memberSeasonStats.possessionSeconds,
+      eaGames: memberSeasonStats.eaGames,
       dekes: memberSeasonStats.dekes,
       dekesMade: memberSeasonStats.dekesMade,
       deflections: memberSeasonStats.deflections,

@@ -28,6 +28,7 @@ import {
 } from '@eanhl/db'
 import { eq } from 'drizzle-orm'
 import { fetchMemberStats, fetchSeasonalStats, throttle } from '@eanhl/ea-client'
+import { saveMemberReadings } from './member-readings.js'
 import { transformMemberStats } from './transform-members.js'
 
 // ─── Public entry point ───────────────────────────────────────────────────────
@@ -72,6 +73,14 @@ export async function fetchAndStoreMemberStats(title: GameTitle): Promise<void> 
 
   const now = new Date()
   let upserted = 0
+
+  // Non-fatal: the season totals below do not depend on the readings.
+  try {
+    const saved = await saveMemberReadings(title.id, members, now)
+    if (saved > 0) console.log(`[members] ${title.slug}: ${String(saved)} changed totals saved`)
+  } catch (err) {
+    console.error(`[members] Saving the changed totals failed (${title.slug}):`, err)
+  }
 
   for (const member of members) {
     if (!member.name) {

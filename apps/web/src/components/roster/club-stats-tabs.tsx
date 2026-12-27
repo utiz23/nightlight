@@ -57,6 +57,8 @@ interface SeasonRow {
   passAttempts: number
   passPct: string | null
   interceptions: number
+  /** EA's skater games behind the † cells; null when the whole season is EA's. */
+  eaGames: number | null
   dekes: number | null
   dekesMade: number | null
   deflections: number
@@ -129,15 +131,22 @@ interface SeasonRow {
   goaliePrevShutouts: number | null
 }
 
-/**
- * Cells only EA can fill. EA counts drop-in games in them, so a club-games-only season leaves them
- * out (operator, 2026-12-27: the site counts club games only).
- */
+/** Cells a club-games-only season leaves out: EA's bookkeeping, not play in our games. */
 const EA_ONLY_LABELS: ReadonlySet<string> = new Set([
   'Games Completed',
   'Wins by DNF',
   'Quit Disconnects',
   'Forced Completions',
+  'X-Factor Used',
+  'Goals (Previous Season)',
+  'Assists (Previous Season)',
+])
+
+/**
+ * Cells the game files cannot fill. A club-games-only season shows EA's count with a †, drop-in
+ * games included (operator, 2026-12-27), until our own count replaces it.
+ */
+const EA_COUNTED_LABELS: ReadonlySet<string> = new Set([
   'Breakaways',
   'Breakaway Goals',
   'Breakaway %',
@@ -146,11 +155,8 @@ const EA_ONLY_LABELS: ReadonlySet<string> = new Set([
   'Penalty Shot %',
   'Dekes',
   'Dekes Made',
-  'X-Factor Used',
   'Screen Chances',
   'Screen Goals',
-  'Goals (Previous Season)',
-  'Assists (Previous Season)',
   'Fights',
   'Fights Won',
   'Offsides',
@@ -204,6 +210,8 @@ interface CellSpec {
   perGameOf?: number | undefined
   /** Optional pre-formatted /G value (e.g. EA's pointsPerGame string). Wins over `perGameOf`. */
   perGameValue?: string | undefined
+  /** EA's count in a club-games-only season: marked with a †. */
+  dropIns?: boolean | undefined
   /** The value is seconds: the vs-average badge reads "+18h 45m", not raw seconds. */
   duration?: boolean | undefined
 }
@@ -251,7 +259,22 @@ export function ClubStatsTabs({
   const { marquee } = content
   const subsections = season.clubOnly
     ? content.subsections
-        .map((sub) => ({ ...sub, cells: sub.cells.filter((c) => !EA_ONLY_LABELS.has(c.label)) }))
+        .map((sub) => ({
+          ...sub,
+          cells: sub.cells
+            .filter((c) => !EA_ONLY_LABELS.has(c.label))
+            .map((c) =>
+              EA_COUNTED_LABELS.has(c.label)
+                ? {
+                    ...c,
+                    dropIns: true,
+                    ...(c.perGameOf === undefined
+                      ? {}
+                      : { perGameOf: season.eaGames ?? undefined }),
+                  }
+                : c,
+            ),
+        }))
         .filter((sub) => sub.cells.length > 0)
     : content.subsections
 
@@ -346,6 +369,7 @@ export function ClubStatsTabs({
       <footer className="cs-foot">
         <span>
           Source <b>EA NHL · Boogeymen</b>
+          {season.clubOnly && role === 'skater' ? ' · † includes drop-in games' : null}
         </span>
         <span className="center">— Player Stats · {gamertag ?? 'BGM'} —</span>
         <span className="right" aria-hidden />
@@ -460,7 +484,15 @@ function Subsection({
           return (
             <div key={c.label} className={`cs-cell${c.lead ? ' lead' : ''}`}>
               <div className="cs-cell-head">
-                <span className="k">{c.label}</span>
+                <span className="k">
+                  {c.label}
+                  {c.dropIns ? (
+                    <span className="relative" title="EA’s count, includes drop-in games">
+                      {' †'}
+                      <span className="sr-only"> (EA’s count, includes drop-in games)</span>
+                    </span>
+                  ) : null}
+                </span>
                 {diff && diffClass ? (
                   <span className={`cs-delta ${diffClass}`}>{diff.label}</span>
                 ) : null}

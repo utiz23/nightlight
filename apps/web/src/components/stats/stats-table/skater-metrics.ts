@@ -36,6 +36,16 @@ const exPctText =
     return fmtSuppliedPct(typeof v === 'string' ? v : null)
   }
 
+/** EA's own count in a club-games-only row: marked, and divided by EA's games. */
+const eaCounted: Partial<Metric<R>> = {
+  expanded: true,
+  games: (r) => r.expanded?.eaGames ?? undefined,
+  annotate: (r) =>
+    r.expanded?.eaGames == null
+      ? undefined
+      : { marker: '†', srText: 'EA’s count, includes drop-in games' },
+}
+
 export const SKATER_METRICS: MetricMap<R> = {
   gp: {
     key: 'gp',
@@ -112,8 +122,8 @@ export const SKATER_METRICS: MetricMap<R> = {
     perGame: HMS_PER_GAME,
     expanded: true,
   },
-  dka: count('dka', 'DKA', 'Dekes attempted', ex('dekes'), { expanded: true }),
-  dk: count('dk', 'DK', 'Dekes completed', ex('dekesMade'), { expanded: true }),
+  dka: count('dka', 'DKA', 'Dekes attempted', ex('dekes'), eaCounted),
+  dk: count('dk', 'DK', 'Dekes completed', ex('dekesMade'), eaCounted),
   defl: count('defl', 'DEFL', 'Deflections', ex('deflections'), { expanded: true }),
   gv: count('gv', 'GV', 'Giveaways', (r) => r.giveaways, { sortAsc: true }),
   tagv: {
@@ -143,12 +153,12 @@ export const SKATER_METRICS: MetricMap<R> = {
 
   pim: count('pim', 'PIM', 'Penalty minutes', (r) => r.pim, { sortAsc: true }),
   pd: count('pd', 'PD', 'Penalties drawn', ex('penaltiesDrawn'), { expanded: true }),
-  off: count('off', 'OFF', 'Offsides', ex('offsides'), { expanded: true }),
-  fht: count('fht', 'FHT', 'Fights', ex('fights'), { expanded: true }),
-  fhtw: count('fhtw', 'FHTW', 'Fights won', ex('fightsWon'), { expanded: true }),
+  off: count('off', 'OFF', 'Offsides', ex('offsides'), eaCounted),
+  fht: count('fht', 'FHT', 'Fights', ex('fights'), eaCounted),
+  fhtw: count('fhtw', 'FHTW', 'Fights won', ex('fightsWon'), eaCounted),
 
-  brk: count('brk', 'BRK', 'Breakaway attempts', ex('breakaways'), { expanded: true }),
-  brkg: count('brkg', 'BRKG', 'Breakaway goals', ex('breakawayGoals'), { expanded: true }),
+  brk: count('brk', 'BRK', 'Breakaway attempts', ex('breakaways'), eaCounted),
+  brkg: count('brkg', 'BRKG', 'Breakaway goals', ex('breakawayGoals'), eaCounted),
   brkp: {
     key: 'brkp',
     label: 'BRK%',
@@ -156,10 +166,10 @@ export const SKATER_METRICS: MetricMap<R> = {
     value: exPct('breakawayPct'),
     format: 'pct1',
     text: exPctText('breakawayPct'),
-    expanded: true,
+    ...eaCounted,
   },
-  ps: count('ps', 'PS', 'Penalty-shot attempts', ex('penaltyShotAttempts'), { expanded: true }),
-  psg: count('psg', 'PSG', 'Penalty-shot goals', ex('penaltyShotGoals'), { expanded: true }),
+  ps: count('ps', 'PS', 'Penalty-shot attempts', ex('penaltyShotAttempts'), eaCounted),
+  psg: count('psg', 'PSG', 'Penalty-shot goals', ex('penaltyShotGoals'), eaCounted),
   psp: {
     key: 'psp',
     label: 'PS%',
@@ -167,7 +177,7 @@ export const SKATER_METRICS: MetricMap<R> = {
     value: exPct('penaltyShotPct'),
     format: 'pct1',
     text: exPctText('penaltyShotPct'),
-    expanded: true,
+    ...eaCounted,
   },
 
   toigp: {

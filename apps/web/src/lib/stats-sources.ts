@@ -9,9 +9,9 @@ import type { StatsSource } from '@/components/stats/stats-table/types'
  * Sources are never merged — each kind stays visibly distinct in the table.
  */
 
-/** Why some columns show — for a club-games-only title. */
+/** Why some cells of a club-games-only title have a †. */
 export const EA_ONLY_STATS_NOTE =
-  'Dekes, breakaways, fights, offsides and penalty shots show —: only EA counts them, and EA adds drop-in games.'
+  '† Dekes, breakaways, fights, offsides and penalty shots are EA’s totals and include drop-in games. The game files do not have them.'
 
 /**
  * Live source of the player tables. All mode: club games only from NHL 27 on, EA's season totals

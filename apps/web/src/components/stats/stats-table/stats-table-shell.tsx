@@ -665,7 +665,7 @@ export function StatsTableShell<R extends BaseDisplayRow>(props: StatsTableShell
                               ].join(' ')}
                             >
                               {c.annotation ? (
-                                <span title={c.annotation.srText}>
+                                <span className="relative" title={c.annotation.srText}>
                                   {c.text}
                                   {c.annotation.marker !== undefined && (
                                     <span aria-hidden className="text-accent">

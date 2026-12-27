@@ -77,6 +77,7 @@ export function detailToExpanded(
     passAttempts: d.passAttempts,
     saucerPasses: d.saucerPasses,
     possessionSeconds: d.possessionSeconds,
+    eaGames: null,
     dekes: d.dekes,
     dekesMade: d.dekesMade,
     deflections: d.deflections,

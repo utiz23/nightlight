@@ -27,6 +27,8 @@ export interface Metric<R> {
   sortAsc?: boolean
   /** Only available when EA expanded data is present (Active title + All mode). */
   expanded?: boolean
+  /** The games behind this count when they are not the row's games. */
+  games?: (row: R) => number | undefined
   /** Optional per-row coverage/annotation for this cell (e.g. career TOI/GAA coverage). */
   annotate?: (row: R, perGameMode: boolean) => CellAnnotation | undefined
 }
@@ -49,7 +51,9 @@ export function resolveCell<R extends { gamesPlayed: number | null }>(
   if (perGameMode && metric.perGame) {
     // An expanded count filled from position rows covers fewer games than the career GP.
     const filledGp = (row as { expandedGp?: number }).expandedGp
-    const games = metric.expanded === true && filledGp !== undefined ? filledGp : row.gamesPlayed
+    const games =
+      metric.games?.(row) ??
+      (metric.expanded === true && filledGp !== undefined ? filledGp : row.gamesPlayed)
     const v = perGame(metric.value(row), games)
     return {
       value: v,

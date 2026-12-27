@@ -82,6 +82,7 @@ function eaSkaterExpanded(e: EASeasonDetail): PartialExpanded<SkaterExpanded> {
     passAttempts: e.passAttempts,
     saucerPasses: e.saucerPasses,
     possessionSeconds: e.possessionSeconds,
+    eaGames: e.eaGames,
     dekes: e.dekes,
     dekesMade: e.dekesMade,
     deflections: e.deflections,

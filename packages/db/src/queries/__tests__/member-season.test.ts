@@ -33,10 +33,12 @@ void test('totals come from the saved games, else from EA', () => {
   )
 })
 
-void test('a stat only EA counts is null, never a drop-in number', () => {
-  for (const c of ['dekes', 'fights_won', 'breakaways', 'offsides']) {
-    assert.match(caseOf(c), /then null else "ea_member_season_stats"/)
+void test('a stat the game files lack is EA’s own count, with EA’s games next to it', () => {
+  for (const c of ['dekes', 'fights_won', 'breakaways', 'offsides', 'penalty_shot_goals']) {
+    assert.ok(text.includes(`"ea_member_season_stats"."${c}" as "ms_${c}"`), c)
   }
+  assert.match(caseOf('ea_games'), /then "ea_member_season_stats"\."skater_gp" end/)
+  assert.match(caseOf('prev_goals'), /then null else "ea_member_season_stats"/)
 })
 
 void test('game winners, clears and shutout periods come from the saved games', () => {
