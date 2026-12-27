@@ -37,5 +37,5 @@ The game page names who scored our game winner. A new season badge, Clutch, coun
   throwaway database (22 of 22 families accepted, an unknown one refused). A read-only run on live data (111 players): no tier or level
   change, no other badge level change, 0 events. Pictures at phone and desktop size (Chromium).
 - **Featured badge:** changes to Clutch for two fill-ins (okc13362, catman1170).
-- **Not done:** no Verifier. The badge icon is a standard target, not the operator's own artwork.
+- **Not done:** no Verifier, no WebKit (the engine is not installed on this PC now). The badge icon is a standard target, not the operator's own artwork.
 - **Failures on main, not from this change:** db query tests that need a database, and 3 in `press-box-reporters.test.js`.
