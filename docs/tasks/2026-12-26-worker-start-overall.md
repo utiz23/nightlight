@@ -1,6 +1,6 @@
 # Task: A starting Overall for players under 20 games
 
-- **State:** Verify (waits for the operator: live step and the new text)
+- **State:** Deployed (`worker` + `web` + profiles, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-start-overall`)
 - **Lane:** Queries + Worker + Web (one builder, one change)
 - **Risk:** medium (worker rule and stored profiles; no migration)
 - **Slug:** start-overall (branch `work/start-overall`, worktree `.claude/worktrees/start-overall`)
@@ -38,6 +38,8 @@ player's last Overall instead of 70. No past Overall: they stay at 70. The recip
 - 2026-12-26 Lead6: task written, branch started.
 - 2026-12-26 Lead6: built. Read-only check on live data: all 17 stored profiles identical apart from the new number; the starts
   equal a separate calculation (fafafooey99: 8 games, 74.6).
+- 2026-12-27 Lead6: operator "Everything else is approved"; merged, deployed, profiles of NHL 26 and NHL 27 refreshed. All stored Overalls
+  and the rest of every profile identical before and after. Live cards show START OVR (fafafooey99: 77 after 12 games).
 
 ## Report
 
