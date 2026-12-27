@@ -1,6 +1,6 @@
 # Task: Club games only from NHL 27 on
 
-- **State:** Verify (waits for the operator: merge and `web` deploy)
+- **State:** Deployed (`web`, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-club-only`)
 - **Lane:** Queries + Web (one builder, one change)
 - **Risk:** medium (many visible numbers drop; read queries only)
 - **Slug:** club-games-only (branch `work/club-games-only`, worktree `.claude/worktrees/club-games-only`)
@@ -27,6 +27,10 @@ saved club games instead. Older titles keep EA's totals or the archive: we do no
 ## Log
 
 - 2026-12-27 Lead6: built on the branch; checked read-only on live data.
+
+- 2026-12-27 Lead6: operator "yes merge"; merged, deployed `web`, live pages checked.
+- 2026-12-27 Lead6: correction. Game winners, penalty-kill clears and shutout periods ARE in the saved game files (`skgwg`, `skpkclearzone`,
+  `glsoperiods`); we never stored them as columns. Dekes, breakaways, screens, fights, offsides and skater penalty shots are not in them.
 
 ## Report
 

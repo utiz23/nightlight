@@ -8,10 +8,10 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                                                        | My advice                                   | Without an answer                      |
-| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------- |
-| Q20 | Starting Overall: deploy `worker` + `web` and refresh the stored profiles of NHL 26 and NHL 27? | Yes: no existing Overall or rank changes    | Cards keep "OVR IN 12 GAMES"           |
-| Q21 | Club games only (NHL 27): merge and deploy `web`?                                               | Yes: tell the team first, many numbers drop | The site keeps EA totals with drop-ins |
+| ID  | Question                                                                                        | My advice                                                                | Without an answer            |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------- |
+| Q20 | Starting Overall: deploy `worker` + `web` and refresh the stored profiles of NHL 26 and NHL 27? | Yes: no existing Overall or rank changes                                 | Cards keep "OVR IN 12 GAMES" |
+| Q22 | Store game winners, penalty-kill clears and shutout periods from the saved game files?          | Yes: the files have them; needs a migration, reprocess, `worker` + `web` | They stay hidden for NHL 27  |
 
 ## 2. Right now
 
@@ -73,7 +73,8 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
-- 2026-12-27 15:46 · "yea we only count club games for the site" + "yea lets use only club games" → NHL 27 numbers on Home, Roster, player pages, career totals and awards come from our saved club games; older titles stay. Built on `work/club-games-only`, waits for Q21.
+- 2026-12-27 16:42 · "yes merge" → [club games only](tasks/2026-12-27-web-club-games-only.md) merged and LIVE (`web`; rollback `:rollback-he-2026-12-27-pre-club-only`).
+- 2026-12-27 15:46 · "yea we only count club games for the site" + "yea lets use only club games" → NHL 27 numbers on Home, Roster, player pages, career totals and awards come from our saved club games; older titles stay. [Task](tasks/2026-12-27-web-club-games-only.md).
 - 2026-12-26 17:33 · "ok if no overall is available then give a default starting overall to players or go off their games from past seasons" → both: the last number from an earlier title, or 70 if there is none, moving with each game. Built on `work/start-overall`, waits for Q20.
 - 2026-12-26 17:21 · (voice) "On the carousel, it takes me to the player page, which I feel like is probably what should it do. But on the player page, it does nothing when you tap it." + "Sure." → [the full card on phones](tasks/2026-12-26-web-card-popup.md) LIVE (`web`); the carousel stays as it is.
 - 2026-12-26 16:57 · (voice) "Yes, go ahead." → [the Overall on the player card](tasks/2026-12-26-web-overall-on-card.md) merged and LIVE (`web`; rollback `:rollback-he-2026-12-26-pre-overall-card`).
