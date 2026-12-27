@@ -11,6 +11,7 @@ import {
   getRecentMatches,
   getMatchFaceoffTotals,
   getRoster,
+  FIRST_CLUB_ONLY_RELEASE_ORDER,
   getEARoster,
   getRosterCarryOvers,
   getCardProgressForPlayers,
@@ -90,8 +91,14 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
 
   const { gameTitle, allTitles } = result.resolved
 
-  // All mode sources from EA full-season totals; 6s/3s modes source from local tracked stats.
-  const rosterSource = gameMode === null ? 'EA season totals' : `Tracked ${gameMode} games`
+  // Club games only from NHL 27 on (operator, 2026-12-27); an older title's All mode is EA's totals.
+  const clubOnly = (gameTitle.releaseOrder ?? 0) >= FIRST_CLUB_ONLY_RELEASE_ORDER
+  const rosterSource =
+    gameMode !== null
+      ? `Tracked ${gameMode} games`
+      : clubOnly
+        ? 'Club games only'
+        : 'EA season totals'
 
   // The selected title's page-critical data and the supplemental cross-title
   // Title Records dataset are started concurrently but settle independently:
@@ -202,10 +209,10 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
     .sort((a, b) => b.goals - a.goals || b.points - a.points)
     .slice(0, 10)
   const goalieLeaders = roster.filter((r) => r.goalieGp > 0 && r.savePct !== null)
-  // Leaders' GP follows the mode filter: EA's all-modes record in "All", the
-  // locally tracked games of that mode otherwise.
+  // Leaders' GP follows the numbers above it: EA's all-modes record when they are
+  // EA's (older titles, "All"), our saved club games otherwise.
   const teamGp =
-    gameMode === null && officialRecord
+    gameMode === null && !clubOnly && officialRecord
       ? officialRecord.gamesPlayed
       : (clubStats?.gamesPlayed ?? null)
 

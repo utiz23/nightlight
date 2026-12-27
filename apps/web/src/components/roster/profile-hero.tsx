@@ -283,7 +283,7 @@ export function ProfileHero({
               title="This Season"
               src={
                 currentEaSeason !== null && currentEaSeason.gameTitleName !== null
-                  ? `${currentEaSeason.gameTitleName} · EA totals`
+                  ? `${currentEaSeason.gameTitleName} · ${currentEaSeason.clubOnly ? 'club games only' : 'EA totals'}`
                   : 'EA totals'
               }
             >

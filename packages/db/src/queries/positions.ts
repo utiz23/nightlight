@@ -6,12 +6,12 @@
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import { db } from '../client.js'
 import {
-  eaMemberSeasonStats,
   gameTitles,
   historicalPlayerSeasonStats,
   playerPositionStats,
   players,
 } from '../schema/index.js'
+import { memberSeasonStats } from './member-season.js'
 import type { GameMode } from '../schema/index.js'
 import { MEMBER_CONDITION } from './club-members.js'
 import { compareGameTitlesNewestFirst } from './game-titles.js'
@@ -82,19 +82,19 @@ async function loadLocal(where: SQL | undefined) {
       deflections: playerPositionStats.deflections,
       saucerPasses: playerPositionStats.saucerPasses,
       toiSeconds: playerPositionStats.toiSeconds,
-      eaCGp: eaMemberSeasonStats.cGp,
-      eaLwGp: eaMemberSeasonStats.lwGp,
-      eaRwGp: eaMemberSeasonStats.rwGp,
-      eaDGp: eaMemberSeasonStats.dGp,
+      eaCGp: memberSeasonStats.cGp,
+      eaLwGp: memberSeasonStats.lwGp,
+      eaRwGp: memberSeasonStats.rwGp,
+      eaDGp: memberSeasonStats.dGp,
     })
     .from(playerPositionStats)
     .innerJoin(players, eq(playerPositionStats.playerId, players.id))
     .innerJoin(gameTitles, eq(playerPositionStats.gameTitleId, gameTitles.id))
     .leftJoin(
-      eaMemberSeasonStats,
+      memberSeasonStats,
       and(
-        eq(eaMemberSeasonStats.playerId, playerPositionStats.playerId),
-        eq(eaMemberSeasonStats.gameTitleId, playerPositionStats.gameTitleId),
+        eq(memberSeasonStats.playerId, playerPositionStats.playerId),
+        eq(memberSeasonStats.gameTitleId, playerPositionStats.gameTitleId),
       ),
     )
     .where(where)

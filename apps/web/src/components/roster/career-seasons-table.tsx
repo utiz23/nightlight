@@ -122,6 +122,13 @@ function SourceBadge({ source }: { source: SeasonLabel['source'] }) {
       </span>
     )
   }
+  if (source === 'club') {
+    return (
+      <span className="inline-flex items-center border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-condensed text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
+        Club
+      </span>
+    )
+  }
   if (source === 'ea') {
     return (
       <span className="inline-flex items-center border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-condensed text-[10px] font-bold uppercase tracking-[0.18em] text-accent">

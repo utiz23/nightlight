@@ -347,7 +347,7 @@ function ShotMapContent({
 
       <footer className="sm-foot">
         <span>
-          Updated <b>{updatedDate ?? '—'}</b> · Source <b>EA NHL · Boogeymen</b>
+          Updated <b>{updatedDate ?? '—'}</b> · Source <b>EA totals · includes drop-ins</b>
         </span>
         <span className="center">
           — {isGoalie ? 'Shots Faced' : 'Shot Locations'} · {subject ?? gamertag} —

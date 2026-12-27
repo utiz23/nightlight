@@ -6,6 +6,7 @@ import { FIRST_CARD_RELEASE_ORDER } from '@eanhl/db/cards'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import {
+  FIRST_CLUB_ONLY_RELEASE_ORDER,
   getEARoster,
   getRosterCarryOvers,
   getSkaterStats,
@@ -418,7 +419,10 @@ async function ActiveRoster({
       : await loadCapSummary(contractViews, contractClock).catch(() => null)
   const tableContracts = toTableContracts(contractViews)
 
-  const source = liveSource(gameMode)
+  const source = liveSource(
+    gameMode,
+    (gameTitle.releaseOrder ?? 0) >= FIRST_CLUB_ONLY_RELEASE_ORDER,
+  )
   const modeText = gameMode === null ? '' : `${gameMode} `
 
   return (

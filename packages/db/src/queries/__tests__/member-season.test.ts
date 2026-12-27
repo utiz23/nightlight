@@ -1,0 +1,44 @@
+/**
+ * The club-games-only season source (member-season.ts): the SQL it builds. DB-free; the
+ * closed-port URL is never dialled.
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+process.env.DATABASE_URL = 'postgresql://member-season-test:unused@127.0.0.1:1/unused'
+
+const { db } = await import('../../client.js')
+const { FIRST_CLUB_ONLY_RELEASE_ORDER, memberSeasonStats } = await import('../member-season.js')
+
+const text = db.select().from(memberSeasonStats).toSQL().sql
+/** The `case` of one output column. */
+const caseOf = (column: string): string => {
+  const end = text.indexOf(` as "ms_${column}"`)
+  assert.ok(end > 0, `no column ${column}`)
+  return text.slice(text.lastIndexOf('case when ("game_titles"', end), end)
+}
+
+void test('club games only starts at NHL 27 and never touches the AI goalies', () => {
+  assert.equal(FIRST_CLUB_ONLY_RELEASE_ORDER, 27)
+  assert.match(
+    caseOf('points'),
+    /"game_titles"\."release_order" >= 27 and "players"\."ai_goalie_side" is null/,
+  )
+})
+
+void test('totals come from the saved games, else from EA', () => {
+  assert.match(
+    caseOf('points'),
+    /then coalesce\("player_game_title_stats"\."points", 0\) else "ea_member_season_stats"\."points" end/,
+  )
+})
+
+void test('a stat only EA counts is null, never a drop-in number', () => {
+  for (const c of ['dekes', 'fights_won', 'breakaways', 'game_winning_goals', 'offsides']) {
+    assert.match(caseOf(c), /then null else "ea_member_season_stats"/)
+  }
+})
+
+void test('the wing total is not added to left wing and right wing', () => {
+  assert.match(text, /"position" <> 'wing'/)
+})

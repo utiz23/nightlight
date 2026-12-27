@@ -2,7 +2,7 @@ import type { CellAnnotation } from './metrics.ts'
 import type { CareerCoverage, StatsSource, StatsSourceKind } from './types.ts'
 
 export const LOCAL_RECORD_NOTE =
-  'W / L / OTL are not shown for local 6s/3s: the stored record counts a player’s results in every role, not only games in goal. EA season totals (All) carry the goalie-only record.'
+  'W / L / OTL are not shown for local 6s/3s: the stored record counts a player’s results in every role, not only games in goal. The All view carries the goalie-only record.'
 
 /**
  * Shown only when the All Time scope actually has a partial-coverage row on

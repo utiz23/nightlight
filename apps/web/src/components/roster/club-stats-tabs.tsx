@@ -7,14 +7,16 @@ import './club-stats-tabs.css'
 interface SeasonRow {
   /** When EA's numbers were last fetched (the "Updated" stamp). */
   lastFetchedAt?: Date | string | undefined
+  /** Club games only (NHL 27 on): the stats only EA counts are left out. */
+  clubOnly: boolean
   gameTitleId: number
   gameTitleName: string
   favoritePosition: string | null
 
   gamesPlayed: number
-  gamesCompleted: number
-  gamesCompletedFc: number
-  playerQuitDisc: number
+  gamesCompleted: number | null
+  gamesCompletedFc: number | null
+  playerQuitDisc: number | null
 
   skaterGp: number
   lwGp: number
@@ -25,7 +27,7 @@ interface SeasonRow {
   skaterWins: number
   skaterLosses: number
   skaterOtl: number
-  skaterWinnerByDnf: number
+  skaterWinnerByDnf: number | null
   skaterWinPct: number
   skaterDnf: number
 
@@ -35,42 +37,42 @@ interface SeasonRow {
   pointsPerGame: string | null
   powerPlayGoals: number
   shortHandedGoals: number
-  gameWinningGoals: number
+  gameWinningGoals: number | null
   hatTricks: number
   plusMinus: number
   pim: number
-  prevGoals: number
-  prevAssists: number
+  prevGoals: number | null
+  prevAssists: number | null
 
   shots: number
   shotPct: string | null
   shotsPerGame: string | null
   shotAttempts: number
   shotOnNetPct: string | null
-  breakaways: number
-  breakawayGoals: number
+  breakaways: number | null
+  breakawayGoals: number | null
   breakawayPct: string | null
 
   passes: number
   passAttempts: number
   passPct: string | null
   interceptions: number
-  dekes: number
-  dekesMade: number
+  dekes: number | null
+  dekesMade: number | null
   deflections: number
   saucerPasses: number
-  screenChances: number
-  screenGoals: number
+  screenChances: number | null
+  screenGoals: number | null
   possessionSeconds: number
-  xfactorZoneUsed: number
+  xfactorZoneUsed: number | null
 
   hits: number
   hitsPerGame: string | null
-  fights: number
-  fightsWon: number
+  fights: number | null
+  fightsWon: number | null
   blockedShots: number
-  pkClearZone: number
-  offsides: number
+  pkClearZone: number | null
+  offsides: number | null
   offsidesPerGame: string | null
   penaltiesDrawn: number
   takeaways: number
@@ -80,8 +82,8 @@ interface SeasonRow {
   faceoffWins: number
   faceoffLosses: number
   faceoffPct: string | null
-  penaltyShotAttempts: number
-  penaltyShotGoals: number
+  penaltyShotAttempts: number | null
+  penaltyShotGoals: number | null
   penaltyShotPct: string | null
   toiSeconds: number | null
 
@@ -126,6 +128,37 @@ interface SeasonRow {
   goaliePrevWins: number | null
   goaliePrevShutouts: number | null
 }
+
+/**
+ * Cells only EA can fill. EA counts drop-in games in them, so a club-games-only season leaves them
+ * out (operator, 2026-12-27: the site counts club games only).
+ */
+const EA_ONLY_LABELS: ReadonlySet<string> = new Set([
+  'Games Completed',
+  'Wins by DNF',
+  'Quit Disconnects',
+  'Forced Completions',
+  'Game Winning Goals',
+  'Breakaways',
+  'Breakaway Goals',
+  'Breakaway %',
+  'Penalty Shot Attempts',
+  'Penalty Shot Goals',
+  'Penalty Shot %',
+  'Dekes',
+  'Dekes Made',
+  'X-Factor Used',
+  'Screen Chances',
+  'Screen Goals',
+  'Goals (Previous Season)',
+  'Assists (Previous Season)',
+  'Fights',
+  'Fights Won',
+  'Offsides',
+  'Offsides per Game',
+  'Penalty Kill Zone Clears',
+  'Shutout Periods',
+])
 
 /** Same shape as SeasonRow plus playerId so we can identify the focal player. */
 interface TeammateRow extends SeasonRow {
@@ -217,7 +250,13 @@ export function ClubStatsTabs({
   const builders: Record<string, TabBuilder> =
     role === 'goalie' ? TAB_BUILDERS_GOALIE : TAB_BUILDERS_SKATER
   const builder = builders[active] ?? builders.overview ?? TAB_BUILDERS_SKATER.overview
-  const { marquee, subsections } = builder(season)
+  const content = builder(season)
+  const { marquee } = content
+  const subsections = season.clubOnly
+    ? content.subsections
+        .map((sub) => ({ ...sub, cells: sub.cells.filter((c) => !EA_ONLY_LABELS.has(c.label)) }))
+        .filter((sub) => sub.cells.length > 0)
+    : content.subsections
 
   // Rank pool — match like with like. Goalies are ranked vs other goalies on
   // the team; skaters vs skaters.
@@ -228,10 +267,11 @@ export function ClubStatsTabs({
 
   const today = updatedDate ?? formatDataDay(season.lastFetchedAt)
   const subtitle =
-    `EA-Reported · Full Season · ${season.gameTitleName}` + (gamertag ? ` · ${gamertag}` : '')
+    `${season.clubOnly ? 'Club Games Only' : 'EA-Reported'} · Full Season · ${season.gameTitleName}` +
+    (gamertag ? ` · ${gamertag}` : '')
   // Micro tier (≤480px) swaps in a shorter scope line — game title first, no
   // gamertag (the page hero already names the player).
-  const subtitleShort = `${season.gameTitleName} · Full Season · EA-Reported`
+  const subtitleShort = `${season.gameTitleName} · Full Season · ${season.clubOnly ? 'Club Games Only' : 'EA-Reported'}`
   // Season TOI as a skater / goalie split, whatever role tab is open (polish
   // backlog seed #5). Only roles with time on ice show.
   const toiSplit = [
@@ -510,8 +550,8 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Games Completed',
-              value: String(s.gamesCompleted),
-              bar: s.gamesCompleted,
+              value: String(s.gamesCompleted ?? 0),
+              bar: s.gamesCompleted ?? undefined,
               rankKey: (r) => r.gamesCompleted,
             },
             {
@@ -555,8 +595,8 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Wins by DNF',
-              value: String(s.skaterWinnerByDnf),
-              bar: s.skaterWinnerByDnf,
+              value: String(s.skaterWinnerByDnf ?? 0),
+              bar: s.skaterWinnerByDnf ?? undefined,
               rankKey: (r) => r.skaterWinnerByDnf,
             },
             {
@@ -565,15 +605,15 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Quit Disconnects',
-              value: String(s.playerQuitDisc),
-              bar: s.playerQuitDisc,
+              value: String(s.playerQuitDisc ?? 0),
+              bar: s.playerQuitDisc ?? undefined,
               rankKey: (r) => r.playerQuitDisc,
               rankDir: 'asc',
             },
             {
               label: 'Forced Completions',
-              value: String(s.gamesCompletedFc),
-              bar: s.gamesCompletedFc,
+              value: String(s.gamesCompletedFc ?? 0),
+              bar: s.gamesCompletedFc ?? undefined,
               rankKey: (r) => r.gamesCompletedFc,
             },
           ],
@@ -596,8 +636,8 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
         desc:
           `${String(s.goals)} goals on ${String(s.shots)} shots ` +
           (shootingPct != null ? `(${shootingPct.toFixed(1)}% shooting) ` : '') +
-          `with ${String(s.powerPlayGoals)} on the power play and ` +
-          `${String(s.gameWinningGoals)} game-winners.`,
+          `with ${String(s.powerPlayGoals)} on the power play` +
+          (s.gameWinningGoals === null ? '.' : ` and ${String(s.gameWinningGoals)} game-winners.`),
         rankPick: { rankKey: (r) => r.goals, rankDir: 'desc' },
       },
       subsections: [
@@ -652,8 +692,8 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Game Winning Goals',
-              value: String(s.gameWinningGoals),
-              bar: s.gameWinningGoals,
+              value: String(s.gameWinningGoals ?? 0),
+              bar: s.gameWinningGoals ?? undefined,
               rankKey: (r) => r.gameWinningGoals,
             },
             {
@@ -716,14 +756,14 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Breakaways',
-              value: String(s.breakaways),
-              bar: s.breakaways,
+              value: String(s.breakaways ?? 0),
+              bar: s.breakaways ?? undefined,
               rankKey: (r) => r.breakaways,
             },
             {
               label: 'Breakaway Goals',
-              value: String(s.breakawayGoals),
-              bar: s.breakawayGoals,
+              value: String(s.breakawayGoals ?? 0),
+              bar: s.breakawayGoals ?? undefined,
               rankKey: (r) => r.breakawayGoals,
             },
             {
@@ -740,14 +780,14 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
           cells: [
             {
               label: 'Penalty Shot Attempts',
-              value: String(s.penaltyShotAttempts),
-              bar: s.penaltyShotAttempts,
+              value: String(s.penaltyShotAttempts ?? 0),
+              bar: s.penaltyShotAttempts ?? undefined,
               rankKey: (r) => r.penaltyShotAttempts,
             },
             {
               label: 'Penalty Shot Goals',
-              value: String(s.penaltyShotGoals),
-              bar: s.penaltyShotGoals,
+              value: String(s.penaltyShotGoals ?? 0),
+              bar: s.penaltyShotGoals ?? undefined,
               rankKey: (r) => r.penaltyShotGoals,
             },
             {
@@ -817,23 +857,23 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
           cells: [
             {
               label: 'Dekes',
-              value: formatThousands(s.dekes),
-              bar: s.dekes,
+              value: formatThousands(s.dekes ?? 0),
+              bar: s.dekes ?? undefined,
               rankKey: (r) => r.dekes,
               perGameOf: gp,
             },
             {
               label: 'Dekes Made',
-              value: formatThousands(s.dekesMade),
-              bar: s.dekesMade,
+              value: formatThousands(s.dekesMade ?? 0),
+              bar: s.dekesMade ?? undefined,
               lead: true,
               rankKey: (r) => r.dekesMade,
               perGameOf: gp,
             },
             {
               label: 'X-Factor Used',
-              value: String(s.xfactorZoneUsed),
-              bar: s.xfactorZoneUsed,
+              value: String(s.xfactorZoneUsed ?? 0),
+              bar: s.xfactorZoneUsed ?? undefined,
               rankKey: (r) => r.xfactorZoneUsed,
             },
             {
@@ -850,16 +890,16 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
           cells: [
             {
               label: 'Screen Chances',
-              value: formatThousands(s.screenChances),
-              bar: s.screenChances,
+              value: formatThousands(s.screenChances ?? 0),
+              bar: s.screenChances ?? undefined,
               lead: true,
               rankKey: (r) => r.screenChances,
               perGameOf: gp,
             },
             {
               label: 'Screen Goals',
-              value: formatThousands(s.screenGoals),
-              bar: s.screenGoals,
+              value: formatThousands(s.screenGoals ?? 0),
+              bar: s.screenGoals ?? undefined,
               rankKey: (r) => r.screenGoals,
             },
             {
@@ -890,14 +930,14 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Goals (Previous Season)',
-              value: String(s.prevGoals),
-              bar: s.prevGoals,
+              value: String(s.prevGoals ?? 0),
+              bar: s.prevGoals ?? undefined,
               rankKey: (r) => r.prevGoals,
             },
             {
               label: 'Assists (Previous Season)',
-              value: String(s.prevAssists),
-              bar: s.prevAssists,
+              value: String(s.prevAssists ?? 0),
+              bar: s.prevAssists ?? undefined,
               rankKey: (r) => r.prevAssists,
             },
           ],
@@ -945,14 +985,14 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
             },
             {
               label: 'Fights',
-              value: String(s.fights),
-              bar: s.fights,
+              value: String(s.fights ?? 0),
+              bar: s.fights ?? undefined,
               rankKey: (r) => r.fights,
             },
             {
               label: 'Fights Won',
-              value: String(s.fightsWon),
-              bar: s.fightsWon,
+              value: String(s.fightsWon ?? 0),
+              bar: s.fightsWon ?? undefined,
               rankKey: (r) => r.fightsWon,
             },
           ],
@@ -997,15 +1037,15 @@ const TAB_BUILDERS_SKATER: Record<SkaterTabKey, TabBuilder> = {
           cells: [
             {
               label: 'Offsides',
-              value: String(s.offsides),
-              bar: s.offsides,
+              value: String(s.offsides ?? 0),
+              bar: s.offsides ?? undefined,
               rankKey: (r) => r.offsides,
               rankDir: 'asc',
             },
             {
               label: 'Penalty Kill Zone Clears',
-              value: String(s.pkClearZone),
-              bar: s.pkClearZone,
+              value: String(s.pkClearZone ?? 0),
+              bar: s.pkClearZone ?? undefined,
               rankKey: (r) => r.pkClearZone,
             },
             {

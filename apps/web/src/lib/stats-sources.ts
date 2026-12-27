@@ -9,8 +9,26 @@ import type { StatsSource } from '@/components/stats/stats-table/types'
  * Sources are never merged — each kind stays visibly distinct in the table.
  */
 
-/** Active-title live source: EA season totals (All mode) or locally tracked matches (6s/3s). */
-export function liveSource(gameMode: GameMode | null): StatsSource {
+/** Why some columns show — for a club-games-only title. */
+export const EA_ONLY_STATS_NOTE =
+  'Game winners, dekes, breakaways, fights, offsides, penalty shots and penalty-kill clears show —: only EA counts them, and EA adds drop-in games.'
+
+/**
+ * Live source of the player tables. All mode: club games only from NHL 27 on, EA's season totals
+ * for an older live title. 6s / 3s: the games this site saved in that mode.
+ */
+export function liveSource(gameMode: GameMode | null, clubOnly: boolean): StatsSource {
+  if (clubOnly) {
+    return {
+      kind: 'local-tracked',
+      label: gameMode === null ? 'Club games only' : `Club games only · ${gameMode}`,
+      description:
+        gameMode === null
+          ? 'Every club game this site saved. Drop-in games are not counted.'
+          : `The ${gameMode} club games this site saved. Drop-in games are not counted.`,
+      ...(gameMode === null ? { notes: [EA_ONLY_STATS_NOTE] } : {}),
+    }
+  }
   return gameMode === null
     ? {
         kind: 'ea-season',
@@ -30,7 +48,7 @@ export function careerSource(label: string): StatsSource {
     kind: 'career',
     label,
     description:
-      'EA season totals plus reviewed player-card history, which can include other clubs. Title and mode filters do not apply.',
+      'NHL 27: club games only. Older titles: EA season totals plus reviewed player-card history, which can include drop-in games and other clubs. Title and mode filters do not apply.',
   }
 }
 

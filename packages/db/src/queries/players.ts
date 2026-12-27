@@ -11,6 +11,7 @@ import {
   playerProfiles,
   players,
 } from '../schema/index.js'
+import { memberSeasonStats } from './member-season.js'
 import type { GameMode } from '../schema/index.js'
 import { getHistoricalSkaterStatsAllModes, getHistoricalGoalieStatsAllModes } from './historical.js'
 import { compareGameTitlesNewestFirst, GAME_TITLE_NEWEST_FIRST } from './game-titles.js'
@@ -186,27 +187,27 @@ export async function getRoster(gameTitleId: number, gameMode: GameMode | null =
       gaa: playerGameTitleStats.gaa,
       shutouts: playerGameTitleStats.shutouts,
       jerseyNumber: playerProfiles.jerseyNumber,
-      favoritePosition: eaMemberSeasonStats.favoritePosition,
-      skaterWins: eaMemberSeasonStats.skaterWins,
-      skaterLosses: eaMemberSeasonStats.skaterLosses,
-      skaterOtl: eaMemberSeasonStats.skaterOtl,
-      goalieWins: eaMemberSeasonStats.goalieWins,
-      goalieLosses: eaMemberSeasonStats.goalieLosses,
-      goalieOtl: eaMemberSeasonStats.goalieOtl,
+      favoritePosition: memberSeasonStats.favoritePosition,
+      skaterWins: memberSeasonStats.skaterWins,
+      skaterLosses: memberSeasonStats.skaterLosses,
+      skaterOtl: memberSeasonStats.skaterOtl,
+      goalieWins: memberSeasonStats.goalieWins,
+      goalieLosses: memberSeasonStats.goalieLosses,
+      goalieOtl: memberSeasonStats.goalieOtl,
       nationality: playerProfiles.nationality,
       playerName: playerProfiles.playerName,
       preferredPosition: playerProfiles.preferredPosition,
       archetype: playerProfiles.archetype,
-      clientPlatform: eaMemberSeasonStats.clientPlatform,
+      clientPlatform: memberSeasonStats.clientPlatform,
     })
     .from(playerGameTitleStats)
     .innerJoin(players, eq(playerGameTitleStats.playerId, players.id))
     .leftJoin(playerProfiles, eq(players.id, playerProfiles.playerId))
     .leftJoin(
-      eaMemberSeasonStats,
+      memberSeasonStats,
       and(
-        eq(eaMemberSeasonStats.playerId, playerGameTitleStats.playerId),
-        eq(eaMemberSeasonStats.gameTitleId, playerGameTitleStats.gameTitleId),
+        eq(memberSeasonStats.playerId, playerGameTitleStats.playerId),
+        eq(memberSeasonStats.gameTitleId, playerGameTitleStats.gameTitleId),
       ),
     )
     .where(and(eq(playerGameTitleStats.gameTitleId, gameTitleId), gameModeFilter))
@@ -226,58 +227,58 @@ export async function getRoster(gameTitleId: number, gameMode: GameMode | null =
 function eaRosterSelect() {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
+      playerId: memberSeasonStats.playerId,
       gamertag: players.gamertag,
       position: players.position,
-      favoritePosition: eaMemberSeasonStats.favoritePosition,
-      gamesPlayed: eaMemberSeasonStats.gamesPlayed,
-      skaterGp: eaMemberSeasonStats.skaterGp,
-      goalieGp: eaMemberSeasonStats.goalieGp,
+      favoritePosition: memberSeasonStats.favoritePosition,
+      gamesPlayed: memberSeasonStats.gamesPlayed,
+      skaterGp: memberSeasonStats.skaterGp,
+      goalieGp: memberSeasonStats.goalieGp,
       /** EA games by position (the depth chart's main/depth split). */
-      lwGp: eaMemberSeasonStats.lwGp,
-      cGp: eaMemberSeasonStats.cGp,
-      rwGp: eaMemberSeasonStats.rwGp,
-      dGp: eaMemberSeasonStats.dGp,
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      shots: eaMemberSeasonStats.shots,
-      hits: eaMemberSeasonStats.hits,
-      pim: eaMemberSeasonStats.pim,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
-      faceoffPct: eaMemberSeasonStats.faceoffPct,
-      passPct: eaMemberSeasonStats.passPct,
+      lwGp: memberSeasonStats.lwGp,
+      cGp: memberSeasonStats.cGp,
+      rwGp: memberSeasonStats.rwGp,
+      dGp: memberSeasonStats.dGp,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      plusMinus: memberSeasonStats.plusMinus,
+      shots: memberSeasonStats.shots,
+      hits: memberSeasonStats.hits,
+      pim: memberSeasonStats.pim,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
+      faceoffPct: memberSeasonStats.faceoffPct,
+      passPct: memberSeasonStats.passPct,
       wins: playerGameTitleStats.wins,
       losses: playerGameTitleStats.losses,
       otl: playerGameTitleStats.otl,
-      skaterWins: eaMemberSeasonStats.skaterWins,
-      skaterLosses: eaMemberSeasonStats.skaterLosses,
-      skaterOtl: eaMemberSeasonStats.skaterOtl,
-      goalieWins: eaMemberSeasonStats.goalieWins,
-      goalieLosses: eaMemberSeasonStats.goalieLosses,
-      goalieOtl: eaMemberSeasonStats.goalieOtl,
-      savePct: eaMemberSeasonStats.goalieSavePct,
-      gaa: eaMemberSeasonStats.goalieGaa,
-      shutouts: eaMemberSeasonStats.goalieShutouts,
-      goalieSaves: eaMemberSeasonStats.goalieSaves,
-      goalieShots: eaMemberSeasonStats.goalieShots,
-      goalieGoalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
+      skaterWins: memberSeasonStats.skaterWins,
+      skaterLosses: memberSeasonStats.skaterLosses,
+      skaterOtl: memberSeasonStats.skaterOtl,
+      goalieWins: memberSeasonStats.goalieWins,
+      goalieLosses: memberSeasonStats.goalieLosses,
+      goalieOtl: memberSeasonStats.goalieOtl,
+      savePct: memberSeasonStats.goalieSavePct,
+      gaa: memberSeasonStats.goalieGaa,
+      shutouts: memberSeasonStats.goalieShutouts,
+      goalieSaves: memberSeasonStats.goalieSaves,
+      goalieShots: memberSeasonStats.goalieShots,
+      goalieGoalsAgainst: memberSeasonStats.goalieGoalsAgainst,
       jerseyNumber: playerProfiles.jerseyNumber,
       nationality: playerProfiles.nationality,
       playerName: playerProfiles.playerName,
       preferredPosition: playerProfiles.preferredPosition,
       archetype: playerProfiles.archetype,
-      clientPlatform: eaMemberSeasonStats.clientPlatform,
+      clientPlatform: memberSeasonStats.clientPlatform,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(players, eq(eaMemberSeasonStats.playerId, players.id))
+    .from(memberSeasonStats)
+    .innerJoin(players, eq(memberSeasonStats.playerId, players.id))
     .leftJoin(
       playerGameTitleStats,
       and(
-        eq(playerGameTitleStats.playerId, eaMemberSeasonStats.playerId),
-        eq(playerGameTitleStats.gameTitleId, eaMemberSeasonStats.gameTitleId),
+        eq(playerGameTitleStats.playerId, memberSeasonStats.playerId),
+        eq(playerGameTitleStats.gameTitleId, memberSeasonStats.gameTitleId),
         isNull(playerGameTitleStats.gameMode),
       ),
     )
@@ -286,8 +287,8 @@ function eaRosterSelect() {
 
 export async function getEARoster(gameTitleId: number) {
   return eaRosterSelect()
-    .where(eq(eaMemberSeasonStats.gameTitleId, gameTitleId))
-    .orderBy(desc(eaMemberSeasonStats.points))
+    .where(eq(memberSeasonStats.gameTitleId, gameTitleId))
+    .orderBy(desc(memberSeasonStats.points))
 }
 
 type EaRosterRow = Awaited<ReturnType<typeof eaRosterSelect>>[number]
@@ -356,11 +357,11 @@ export async function getRosterCarryOvers(gameTitleId: number): Promise<EaRoster
   const [prevRows, currentIds, pinned] = await Promise.all([
     previous === undefined
       ? Promise.resolve([])
-      : eaRosterSelect().where(eq(eaMemberSeasonStats.gameTitleId, previous.id)),
+      : eaRosterSelect().where(eq(memberSeasonStats.gameTitleId, previous.id)),
     db
-      .select({ playerId: eaMemberSeasonStats.playerId })
-      .from(eaMemberSeasonStats)
-      .where(eq(eaMemberSeasonStats.gameTitleId, gameTitleId)),
+      .select({ playerId: memberSeasonStats.playerId })
+      .from(memberSeasonStats)
+      .where(eq(memberSeasonStats.gameTitleId, gameTitleId)),
     db
       .select({
         playerId: players.id,
@@ -566,133 +567,142 @@ export async function countPlayerGameLog(
 export async function getPlayerEASeasonStats(playerId: number) {
   return db
     .select({
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
+      clubOnly: memberSeasonStats.clubOnly,
+      gameTitleId: memberSeasonStats.gameTitleId,
       gameTitleName: gameTitles.name,
       gameTitleSlug: gameTitles.slug,
-      favoritePosition: eaMemberSeasonStats.favoritePosition,
-      clientPlatform: eaMemberSeasonStats.clientPlatform,
+      favoritePosition: memberSeasonStats.favoritePosition,
+      clientPlatform: memberSeasonStats.clientPlatform,
 
-      gamesPlayed: eaMemberSeasonStats.gamesPlayed,
-      gamesCompleted: eaMemberSeasonStats.gamesCompleted,
-      gamesCompletedFc: eaMemberSeasonStats.gamesCompletedFc,
-      playerQuitDisc: eaMemberSeasonStats.playerQuitDisc,
+      gamesPlayed: memberSeasonStats.gamesPlayed,
+      gamesCompleted: memberSeasonStats.gamesCompleted,
+      gamesCompletedFc: memberSeasonStats.gamesCompletedFc,
+      playerQuitDisc: memberSeasonStats.playerQuitDisc,
 
-      skaterGp: eaMemberSeasonStats.skaterGp,
-      lwGp: eaMemberSeasonStats.lwGp,
-      rwGp: eaMemberSeasonStats.rwGp,
-      cGp: eaMemberSeasonStats.cGp,
-      dGp: eaMemberSeasonStats.dGp,
+      skaterGp: memberSeasonStats.skaterGp,
+      lwGp: memberSeasonStats.lwGp,
+      rwGp: memberSeasonStats.rwGp,
+      cGp: memberSeasonStats.cGp,
+      dGp: memberSeasonStats.dGp,
 
-      skaterWins: eaMemberSeasonStats.skaterWins,
-      skaterLosses: eaMemberSeasonStats.skaterLosses,
-      skaterOtl: eaMemberSeasonStats.skaterOtl,
-      skaterWinnerByDnf: eaMemberSeasonStats.skaterWinnerByDnf,
-      skaterWinPct: eaMemberSeasonStats.skaterWinPct,
-      skaterDnf: eaMemberSeasonStats.skaterDnf,
+      skaterWins: memberSeasonStats.skaterWins,
+      skaterLosses: memberSeasonStats.skaterLosses,
+      skaterOtl: memberSeasonStats.skaterOtl,
+      skaterWinnerByDnf: memberSeasonStats.skaterWinnerByDnf,
+      skaterWinPct: memberSeasonStats.skaterWinPct,
+      skaterDnf: memberSeasonStats.skaterDnf,
 
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      pointsPerGame: eaMemberSeasonStats.pointsPerGame,
-      powerPlayGoals: eaMemberSeasonStats.powerPlayGoals,
-      shortHandedGoals: eaMemberSeasonStats.shortHandedGoals,
-      gameWinningGoals: eaMemberSeasonStats.gameWinningGoals,
-      hatTricks: eaMemberSeasonStats.hatTricks,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      pim: eaMemberSeasonStats.pim,
-      prevGoals: eaMemberSeasonStats.prevGoals,
-      prevAssists: eaMemberSeasonStats.prevAssists,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      pointsPerGame: memberSeasonStats.pointsPerGame,
+      powerPlayGoals: memberSeasonStats.powerPlayGoals,
+      shortHandedGoals: memberSeasonStats.shortHandedGoals,
+      gameWinningGoals: memberSeasonStats.gameWinningGoals,
+      hatTricks: memberSeasonStats.hatTricks,
+      plusMinus: memberSeasonStats.plusMinus,
+      pim: memberSeasonStats.pim,
+      prevGoals: memberSeasonStats.prevGoals,
+      prevAssists: memberSeasonStats.prevAssists,
 
-      shots: eaMemberSeasonStats.shots,
-      shotPct: eaMemberSeasonStats.shotPct,
-      shotsPerGame: eaMemberSeasonStats.shotsPerGame,
-      shotAttempts: eaMemberSeasonStats.shotAttempts,
-      shotOnNetPct: eaMemberSeasonStats.shotOnNetPct,
-      breakaways: eaMemberSeasonStats.breakaways,
-      breakawayGoals: eaMemberSeasonStats.breakawayGoals,
-      breakawayPct: eaMemberSeasonStats.breakawayPct,
+      shots: memberSeasonStats.shots,
+      shotPct: memberSeasonStats.shotPct,
+      shotsPerGame: memberSeasonStats.shotsPerGame,
+      shotAttempts: memberSeasonStats.shotAttempts,
+      shotOnNetPct: memberSeasonStats.shotOnNetPct,
+      breakaways: memberSeasonStats.breakaways,
+      breakawayGoals: memberSeasonStats.breakawayGoals,
+      breakawayPct: memberSeasonStats.breakawayPct,
 
-      passes: eaMemberSeasonStats.passes,
-      passAttempts: eaMemberSeasonStats.passAttempts,
-      passPct: eaMemberSeasonStats.passPct,
-      interceptions: eaMemberSeasonStats.interceptions,
-      dekes: eaMemberSeasonStats.dekes,
-      dekesMade: eaMemberSeasonStats.dekesMade,
-      deflections: eaMemberSeasonStats.deflections,
-      saucerPasses: eaMemberSeasonStats.saucerPasses,
-      screenChances: eaMemberSeasonStats.screenChances,
-      screenGoals: eaMemberSeasonStats.screenGoals,
-      possessionSeconds: eaMemberSeasonStats.possessionSeconds,
-      xfactorZoneUsed: eaMemberSeasonStats.xfactorZoneUsed,
+      passes: memberSeasonStats.passes,
+      passAttempts: memberSeasonStats.passAttempts,
+      passPct: memberSeasonStats.passPct,
+      interceptions: memberSeasonStats.interceptions,
+      dekes: memberSeasonStats.dekes,
+      dekesMade: memberSeasonStats.dekesMade,
+      deflections: memberSeasonStats.deflections,
+      saucerPasses: memberSeasonStats.saucerPasses,
+      screenChances: memberSeasonStats.screenChances,
+      screenGoals: memberSeasonStats.screenGoals,
+      possessionSeconds: memberSeasonStats.possessionSeconds,
+      xfactorZoneUsed: memberSeasonStats.xfactorZoneUsed,
 
-      hits: eaMemberSeasonStats.hits,
-      hitsPerGame: eaMemberSeasonStats.hitsPerGame,
-      fights: eaMemberSeasonStats.fights,
-      fightsWon: eaMemberSeasonStats.fightsWon,
-      blockedShots: eaMemberSeasonStats.blockedShots,
-      pkClearZone: eaMemberSeasonStats.pkClearZone,
-      offsides: eaMemberSeasonStats.offsides,
-      offsidesPerGame: eaMemberSeasonStats.offsidesPerGame,
-      penaltiesDrawn: eaMemberSeasonStats.penaltiesDrawn,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
+      hits: memberSeasonStats.hits,
+      hitsPerGame: memberSeasonStats.hitsPerGame,
+      fights: memberSeasonStats.fights,
+      fightsWon: memberSeasonStats.fightsWon,
+      blockedShots: memberSeasonStats.blockedShots,
+      pkClearZone: memberSeasonStats.pkClearZone,
+      offsides: memberSeasonStats.offsides,
+      offsidesPerGame: memberSeasonStats.offsidesPerGame,
+      penaltiesDrawn: memberSeasonStats.penaltiesDrawn,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
 
-      faceoffTotal: eaMemberSeasonStats.faceoffTotal,
-      faceoffWins: eaMemberSeasonStats.faceoffWins,
-      faceoffLosses: eaMemberSeasonStats.faceoffLosses,
-      faceoffPct: eaMemberSeasonStats.faceoffPct,
-      penaltyShotAttempts: eaMemberSeasonStats.penaltyShotAttempts,
-      penaltyShotGoals: eaMemberSeasonStats.penaltyShotGoals,
-      penaltyShotPct: eaMemberSeasonStats.penaltyShotPct,
-      toiSeconds: eaMemberSeasonStats.toiSeconds,
+      faceoffTotal: memberSeasonStats.faceoffTotal,
+      faceoffWins: memberSeasonStats.faceoffWins,
+      faceoffLosses: memberSeasonStats.faceoffLosses,
+      faceoffPct: memberSeasonStats.faceoffPct,
+      penaltyShotAttempts: memberSeasonStats.penaltyShotAttempts,
+      penaltyShotGoals: memberSeasonStats.penaltyShotGoals,
+      penaltyShotPct: memberSeasonStats.penaltyShotPct,
+      toiSeconds: memberSeasonStats.toiSeconds,
 
-      goalieGp: eaMemberSeasonStats.goalieGp,
-      goalieWins: eaMemberSeasonStats.goalieWins,
-      goalieLosses: eaMemberSeasonStats.goalieLosses,
-      goalieOtl: eaMemberSeasonStats.goalieOtl,
-      goalieSavePct: eaMemberSeasonStats.goalieSavePct,
-      goalieGaa: eaMemberSeasonStats.goalieGaa,
-      goalieShutouts: eaMemberSeasonStats.goalieShutouts,
-      goalieSaves: eaMemberSeasonStats.goalieSaves,
-      goalieShots: eaMemberSeasonStats.goalieShots,
-      goalieGoalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
-      goalieToiSeconds: eaMemberSeasonStats.goalieToiSeconds,
+      goalieGp: memberSeasonStats.goalieGp,
+      goalieWins: memberSeasonStats.goalieWins,
+      goalieLosses: memberSeasonStats.goalieLosses,
+      goalieOtl: memberSeasonStats.goalieOtl,
+      goalieSavePct: memberSeasonStats.goalieSavePct,
+      goalieGaa: memberSeasonStats.goalieGaa,
+      goalieShutouts: memberSeasonStats.goalieShutouts,
+      goalieSaves: memberSeasonStats.goalieSaves,
+      goalieShots: memberSeasonStats.goalieShots,
+      goalieGoalsAgainst: memberSeasonStats.goalieGoalsAgainst,
+      goalieToiSeconds: memberSeasonStats.goalieToiSeconds,
 
-      goalieGamesCompleted: eaMemberSeasonStats.goalieGamesCompleted,
-      goalieGamesCompletedFc: eaMemberSeasonStats.goalieGamesCompletedFc,
-      goalieDnf: eaMemberSeasonStats.goalieDnf,
-      goalieDnfMm: eaMemberSeasonStats.goalieDnfMm,
-      goalieWinnerByDnf: eaMemberSeasonStats.goalieWinnerByDnf,
-      goalieQuitDisc: eaMemberSeasonStats.goalieQuitDisc,
-      goalieWinPct: eaMemberSeasonStats.goalieWinPct,
+      goalieGamesCompleted: memberSeasonStats.goalieGamesCompleted,
+      goalieGamesCompletedFc: memberSeasonStats.goalieGamesCompletedFc,
+      goalieDnf: memberSeasonStats.goalieDnf,
+      goalieDnfMm: memberSeasonStats.goalieDnfMm,
+      goalieWinnerByDnf: memberSeasonStats.goalieWinnerByDnf,
+      goalieQuitDisc: memberSeasonStats.goalieQuitDisc,
+      goalieWinPct: memberSeasonStats.goalieWinPct,
 
-      goalieDesperationSaves: eaMemberSeasonStats.goalieDesperationSaves,
-      goaliePokeChecks: eaMemberSeasonStats.goaliePokeChecks,
-      goaliePkClearZone: eaMemberSeasonStats.goaliePkClearZone,
-      goalieShutoutPeriods: eaMemberSeasonStats.goalieShutoutPeriods,
+      goalieDesperationSaves: memberSeasonStats.goalieDesperationSaves,
+      goaliePokeChecks: memberSeasonStats.goaliePokeChecks,
+      goaliePkClearZone: memberSeasonStats.goaliePkClearZone,
+      goalieShutoutPeriods: memberSeasonStats.goalieShutoutPeriods,
 
-      goaliePenShots: eaMemberSeasonStats.goaliePenShots,
-      goaliePenSaves: eaMemberSeasonStats.goaliePenSaves,
-      goaliePenSavePct: eaMemberSeasonStats.goaliePenSavePct,
+      goaliePenShots: memberSeasonStats.goaliePenShots,
+      goaliePenSaves: memberSeasonStats.goaliePenSaves,
+      goaliePenSavePct: memberSeasonStats.goaliePenSavePct,
 
-      goalieBrkShots: eaMemberSeasonStats.goalieBrkShots,
-      goalieBrkSaves: eaMemberSeasonStats.goalieBrkSaves,
-      goalieBrkSavePct: eaMemberSeasonStats.goalieBrkSavePct,
+      goalieBrkShots: memberSeasonStats.goalieBrkShots,
+      goalieBrkSaves: memberSeasonStats.goalieBrkSaves,
+      goalieBrkSavePct: memberSeasonStats.goalieBrkSavePct,
 
-      goalieSoShots: eaMemberSeasonStats.goalieSoShots,
-      goalieSoSaves: eaMemberSeasonStats.goalieSoSaves,
-      goalieSoSavePct: eaMemberSeasonStats.goalieSoSavePct,
+      goalieSoShots: memberSeasonStats.goalieSoShots,
+      goalieSoSaves: memberSeasonStats.goalieSoSaves,
+      goalieSoSavePct: memberSeasonStats.goalieSoSavePct,
 
-      goaliePrevWins: eaMemberSeasonStats.goaliePrevWins,
-      goaliePrevShutouts: eaMemberSeasonStats.goaliePrevShutouts,
+      goaliePrevWins: memberSeasonStats.goaliePrevWins,
+      goaliePrevShutouts: memberSeasonStats.goaliePrevShutouts,
 
+      // The zone maps have no per-game source: EA totals, drop-ins included.
       shotLocations: eaMemberSeasonStats.shotLocations,
       goalieShotLocations: eaMemberSeasonStats.goalieShotLocations,
-      lastFetchedAt: eaMemberSeasonStats.lastFetchedAt,
+      lastFetchedAt: memberSeasonStats.lastFetchedAt,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(gameTitles, eq(eaMemberSeasonStats.gameTitleId, gameTitles.id))
-    .where(eq(eaMemberSeasonStats.playerId, playerId))
+    .from(memberSeasonStats)
+    .innerJoin(
+      eaMemberSeasonStats,
+      and(
+        eq(eaMemberSeasonStats.playerId, memberSeasonStats.playerId),
+        eq(eaMemberSeasonStats.gameTitleId, memberSeasonStats.gameTitleId),
+      ),
+    )
+    .innerJoin(gameTitles, eq(memberSeasonStats.gameTitleId, gameTitles.id))
+    .where(eq(memberSeasonStats.playerId, playerId))
     .orderBy(...GAME_TITLE_NEWEST_FIRST)
 }
 
@@ -707,134 +717,135 @@ export async function getPlayerEASeasonStats(playerId: number) {
 export async function getAllEASeasonStatsForGameTitle(gameTitleId: number) {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
+      playerId: memberSeasonStats.playerId,
       gamertag: players.gamertag,
 
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
+      clubOnly: memberSeasonStats.clubOnly,
+      gameTitleId: memberSeasonStats.gameTitleId,
       gameTitleName: gameTitles.name,
       gameTitleSlug: gameTitles.slug,
-      favoritePosition: eaMemberSeasonStats.favoritePosition,
-      clientPlatform: eaMemberSeasonStats.clientPlatform,
+      favoritePosition: memberSeasonStats.favoritePosition,
+      clientPlatform: memberSeasonStats.clientPlatform,
 
-      gamesPlayed: eaMemberSeasonStats.gamesPlayed,
-      gamesCompleted: eaMemberSeasonStats.gamesCompleted,
-      gamesCompletedFc: eaMemberSeasonStats.gamesCompletedFc,
-      playerQuitDisc: eaMemberSeasonStats.playerQuitDisc,
+      gamesPlayed: memberSeasonStats.gamesPlayed,
+      gamesCompleted: memberSeasonStats.gamesCompleted,
+      gamesCompletedFc: memberSeasonStats.gamesCompletedFc,
+      playerQuitDisc: memberSeasonStats.playerQuitDisc,
 
-      skaterGp: eaMemberSeasonStats.skaterGp,
-      lwGp: eaMemberSeasonStats.lwGp,
-      rwGp: eaMemberSeasonStats.rwGp,
-      cGp: eaMemberSeasonStats.cGp,
-      dGp: eaMemberSeasonStats.dGp,
+      skaterGp: memberSeasonStats.skaterGp,
+      lwGp: memberSeasonStats.lwGp,
+      rwGp: memberSeasonStats.rwGp,
+      cGp: memberSeasonStats.cGp,
+      dGp: memberSeasonStats.dGp,
 
-      skaterWins: eaMemberSeasonStats.skaterWins,
-      skaterLosses: eaMemberSeasonStats.skaterLosses,
-      skaterOtl: eaMemberSeasonStats.skaterOtl,
-      skaterWinnerByDnf: eaMemberSeasonStats.skaterWinnerByDnf,
-      skaterWinPct: eaMemberSeasonStats.skaterWinPct,
-      skaterDnf: eaMemberSeasonStats.skaterDnf,
+      skaterWins: memberSeasonStats.skaterWins,
+      skaterLosses: memberSeasonStats.skaterLosses,
+      skaterOtl: memberSeasonStats.skaterOtl,
+      skaterWinnerByDnf: memberSeasonStats.skaterWinnerByDnf,
+      skaterWinPct: memberSeasonStats.skaterWinPct,
+      skaterDnf: memberSeasonStats.skaterDnf,
 
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      pointsPerGame: eaMemberSeasonStats.pointsPerGame,
-      powerPlayGoals: eaMemberSeasonStats.powerPlayGoals,
-      shortHandedGoals: eaMemberSeasonStats.shortHandedGoals,
-      gameWinningGoals: eaMemberSeasonStats.gameWinningGoals,
-      hatTricks: eaMemberSeasonStats.hatTricks,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      pim: eaMemberSeasonStats.pim,
-      prevGoals: eaMemberSeasonStats.prevGoals,
-      prevAssists: eaMemberSeasonStats.prevAssists,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      pointsPerGame: memberSeasonStats.pointsPerGame,
+      powerPlayGoals: memberSeasonStats.powerPlayGoals,
+      shortHandedGoals: memberSeasonStats.shortHandedGoals,
+      gameWinningGoals: memberSeasonStats.gameWinningGoals,
+      hatTricks: memberSeasonStats.hatTricks,
+      plusMinus: memberSeasonStats.plusMinus,
+      pim: memberSeasonStats.pim,
+      prevGoals: memberSeasonStats.prevGoals,
+      prevAssists: memberSeasonStats.prevAssists,
 
-      shots: eaMemberSeasonStats.shots,
-      shotPct: eaMemberSeasonStats.shotPct,
-      shotsPerGame: eaMemberSeasonStats.shotsPerGame,
-      shotAttempts: eaMemberSeasonStats.shotAttempts,
-      shotOnNetPct: eaMemberSeasonStats.shotOnNetPct,
-      breakaways: eaMemberSeasonStats.breakaways,
-      breakawayGoals: eaMemberSeasonStats.breakawayGoals,
-      breakawayPct: eaMemberSeasonStats.breakawayPct,
+      shots: memberSeasonStats.shots,
+      shotPct: memberSeasonStats.shotPct,
+      shotsPerGame: memberSeasonStats.shotsPerGame,
+      shotAttempts: memberSeasonStats.shotAttempts,
+      shotOnNetPct: memberSeasonStats.shotOnNetPct,
+      breakaways: memberSeasonStats.breakaways,
+      breakawayGoals: memberSeasonStats.breakawayGoals,
+      breakawayPct: memberSeasonStats.breakawayPct,
 
-      passes: eaMemberSeasonStats.passes,
-      passAttempts: eaMemberSeasonStats.passAttempts,
-      passPct: eaMemberSeasonStats.passPct,
-      interceptions: eaMemberSeasonStats.interceptions,
-      dekes: eaMemberSeasonStats.dekes,
-      dekesMade: eaMemberSeasonStats.dekesMade,
-      deflections: eaMemberSeasonStats.deflections,
-      saucerPasses: eaMemberSeasonStats.saucerPasses,
-      screenChances: eaMemberSeasonStats.screenChances,
-      screenGoals: eaMemberSeasonStats.screenGoals,
-      possessionSeconds: eaMemberSeasonStats.possessionSeconds,
-      xfactorZoneUsed: eaMemberSeasonStats.xfactorZoneUsed,
+      passes: memberSeasonStats.passes,
+      passAttempts: memberSeasonStats.passAttempts,
+      passPct: memberSeasonStats.passPct,
+      interceptions: memberSeasonStats.interceptions,
+      dekes: memberSeasonStats.dekes,
+      dekesMade: memberSeasonStats.dekesMade,
+      deflections: memberSeasonStats.deflections,
+      saucerPasses: memberSeasonStats.saucerPasses,
+      screenChances: memberSeasonStats.screenChances,
+      screenGoals: memberSeasonStats.screenGoals,
+      possessionSeconds: memberSeasonStats.possessionSeconds,
+      xfactorZoneUsed: memberSeasonStats.xfactorZoneUsed,
 
-      hits: eaMemberSeasonStats.hits,
-      hitsPerGame: eaMemberSeasonStats.hitsPerGame,
-      fights: eaMemberSeasonStats.fights,
-      fightsWon: eaMemberSeasonStats.fightsWon,
-      blockedShots: eaMemberSeasonStats.blockedShots,
-      pkClearZone: eaMemberSeasonStats.pkClearZone,
-      offsides: eaMemberSeasonStats.offsides,
-      offsidesPerGame: eaMemberSeasonStats.offsidesPerGame,
-      penaltiesDrawn: eaMemberSeasonStats.penaltiesDrawn,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
+      hits: memberSeasonStats.hits,
+      hitsPerGame: memberSeasonStats.hitsPerGame,
+      fights: memberSeasonStats.fights,
+      fightsWon: memberSeasonStats.fightsWon,
+      blockedShots: memberSeasonStats.blockedShots,
+      pkClearZone: memberSeasonStats.pkClearZone,
+      offsides: memberSeasonStats.offsides,
+      offsidesPerGame: memberSeasonStats.offsidesPerGame,
+      penaltiesDrawn: memberSeasonStats.penaltiesDrawn,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
 
-      faceoffTotal: eaMemberSeasonStats.faceoffTotal,
-      faceoffWins: eaMemberSeasonStats.faceoffWins,
-      faceoffLosses: eaMemberSeasonStats.faceoffLosses,
-      faceoffPct: eaMemberSeasonStats.faceoffPct,
-      penaltyShotAttempts: eaMemberSeasonStats.penaltyShotAttempts,
-      penaltyShotGoals: eaMemberSeasonStats.penaltyShotGoals,
-      penaltyShotPct: eaMemberSeasonStats.penaltyShotPct,
-      toiSeconds: eaMemberSeasonStats.toiSeconds,
+      faceoffTotal: memberSeasonStats.faceoffTotal,
+      faceoffWins: memberSeasonStats.faceoffWins,
+      faceoffLosses: memberSeasonStats.faceoffLosses,
+      faceoffPct: memberSeasonStats.faceoffPct,
+      penaltyShotAttempts: memberSeasonStats.penaltyShotAttempts,
+      penaltyShotGoals: memberSeasonStats.penaltyShotGoals,
+      penaltyShotPct: memberSeasonStats.penaltyShotPct,
+      toiSeconds: memberSeasonStats.toiSeconds,
 
-      goalieGp: eaMemberSeasonStats.goalieGp,
-      goalieWins: eaMemberSeasonStats.goalieWins,
-      goalieLosses: eaMemberSeasonStats.goalieLosses,
-      goalieOtl: eaMemberSeasonStats.goalieOtl,
-      goalieSavePct: eaMemberSeasonStats.goalieSavePct,
-      goalieGaa: eaMemberSeasonStats.goalieGaa,
-      goalieShutouts: eaMemberSeasonStats.goalieShutouts,
-      goalieSaves: eaMemberSeasonStats.goalieSaves,
-      goalieShots: eaMemberSeasonStats.goalieShots,
-      goalieGoalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
-      goalieToiSeconds: eaMemberSeasonStats.goalieToiSeconds,
+      goalieGp: memberSeasonStats.goalieGp,
+      goalieWins: memberSeasonStats.goalieWins,
+      goalieLosses: memberSeasonStats.goalieLosses,
+      goalieOtl: memberSeasonStats.goalieOtl,
+      goalieSavePct: memberSeasonStats.goalieSavePct,
+      goalieGaa: memberSeasonStats.goalieGaa,
+      goalieShutouts: memberSeasonStats.goalieShutouts,
+      goalieSaves: memberSeasonStats.goalieSaves,
+      goalieShots: memberSeasonStats.goalieShots,
+      goalieGoalsAgainst: memberSeasonStats.goalieGoalsAgainst,
+      goalieToiSeconds: memberSeasonStats.goalieToiSeconds,
 
-      goalieGamesCompleted: eaMemberSeasonStats.goalieGamesCompleted,
-      goalieGamesCompletedFc: eaMemberSeasonStats.goalieGamesCompletedFc,
-      goalieDnf: eaMemberSeasonStats.goalieDnf,
-      goalieDnfMm: eaMemberSeasonStats.goalieDnfMm,
-      goalieWinnerByDnf: eaMemberSeasonStats.goalieWinnerByDnf,
-      goalieQuitDisc: eaMemberSeasonStats.goalieQuitDisc,
-      goalieWinPct: eaMemberSeasonStats.goalieWinPct,
+      goalieGamesCompleted: memberSeasonStats.goalieGamesCompleted,
+      goalieGamesCompletedFc: memberSeasonStats.goalieGamesCompletedFc,
+      goalieDnf: memberSeasonStats.goalieDnf,
+      goalieDnfMm: memberSeasonStats.goalieDnfMm,
+      goalieWinnerByDnf: memberSeasonStats.goalieWinnerByDnf,
+      goalieQuitDisc: memberSeasonStats.goalieQuitDisc,
+      goalieWinPct: memberSeasonStats.goalieWinPct,
 
-      goalieDesperationSaves: eaMemberSeasonStats.goalieDesperationSaves,
-      goaliePokeChecks: eaMemberSeasonStats.goaliePokeChecks,
-      goaliePkClearZone: eaMemberSeasonStats.goaliePkClearZone,
-      goalieShutoutPeriods: eaMemberSeasonStats.goalieShutoutPeriods,
+      goalieDesperationSaves: memberSeasonStats.goalieDesperationSaves,
+      goaliePokeChecks: memberSeasonStats.goaliePokeChecks,
+      goaliePkClearZone: memberSeasonStats.goaliePkClearZone,
+      goalieShutoutPeriods: memberSeasonStats.goalieShutoutPeriods,
 
-      goaliePenShots: eaMemberSeasonStats.goaliePenShots,
-      goaliePenSaves: eaMemberSeasonStats.goaliePenSaves,
-      goaliePenSavePct: eaMemberSeasonStats.goaliePenSavePct,
+      goaliePenShots: memberSeasonStats.goaliePenShots,
+      goaliePenSaves: memberSeasonStats.goaliePenSaves,
+      goaliePenSavePct: memberSeasonStats.goaliePenSavePct,
 
-      goalieBrkShots: eaMemberSeasonStats.goalieBrkShots,
-      goalieBrkSaves: eaMemberSeasonStats.goalieBrkSaves,
-      goalieBrkSavePct: eaMemberSeasonStats.goalieBrkSavePct,
+      goalieBrkShots: memberSeasonStats.goalieBrkShots,
+      goalieBrkSaves: memberSeasonStats.goalieBrkSaves,
+      goalieBrkSavePct: memberSeasonStats.goalieBrkSavePct,
 
-      goalieSoShots: eaMemberSeasonStats.goalieSoShots,
-      goalieSoSaves: eaMemberSeasonStats.goalieSoSaves,
-      goalieSoSavePct: eaMemberSeasonStats.goalieSoSavePct,
+      goalieSoShots: memberSeasonStats.goalieSoShots,
+      goalieSoSaves: memberSeasonStats.goalieSoSaves,
+      goalieSoSavePct: memberSeasonStats.goalieSoSavePct,
 
-      goaliePrevWins: eaMemberSeasonStats.goaliePrevWins,
-      goaliePrevShutouts: eaMemberSeasonStats.goaliePrevShutouts,
+      goaliePrevWins: memberSeasonStats.goaliePrevWins,
+      goaliePrevShutouts: memberSeasonStats.goaliePrevShutouts,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(players, eq(eaMemberSeasonStats.playerId, players.id))
-    .innerJoin(gameTitles, eq(eaMemberSeasonStats.gameTitleId, gameTitles.id))
-    .where(eq(eaMemberSeasonStats.gameTitleId, gameTitleId))
-    .orderBy(desc(eaMemberSeasonStats.points))
+    .from(memberSeasonStats)
+    .innerJoin(players, eq(memberSeasonStats.playerId, players.id))
+    .innerJoin(gameTitles, eq(memberSeasonStats.gameTitleId, gameTitles.id))
+    .where(eq(memberSeasonStats.gameTitleId, gameTitleId))
+    .orderBy(desc(memberSeasonStats.points))
 }
 
 /**
@@ -876,14 +887,14 @@ export async function getAllTimeRosterLedger(): Promise<AllTimeRosterLedgerRow[]
   //    (sourced from per-player career page screenshots).
   const liveSkater = await db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      goals: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goals}), 0)::int`,
-      assists: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.assists}), 0)::int`,
-      points: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.points}), 0)::int`,
-      skaterGp: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.skaterGp}), 0)::int`,
+      playerId: memberSeasonStats.playerId,
+      goals: sql<number>`COALESCE(SUM(${memberSeasonStats.goals}), 0)::int`,
+      assists: sql<number>`COALESCE(SUM(${memberSeasonStats.assists}), 0)::int`,
+      points: sql<number>`COALESCE(SUM(${memberSeasonStats.points}), 0)::int`,
+      skaterGp: sql<number>`COALESCE(SUM(${memberSeasonStats.skaterGp}), 0)::int`,
     })
-    .from(eaMemberSeasonStats)
-    .groupBy(eaMemberSeasonStats.playerId)
+    .from(memberSeasonStats)
+    .groupBy(memberSeasonStats.playerId)
 
   // 2. Historical skater totals (per-mode rows summed per player).
   const histSkater = await db
@@ -907,15 +918,15 @@ export async function getAllTimeRosterLedger(): Promise<AllTimeRosterLedgerRow[]
   // 3. Live goalie totals (sum across game titles in EA member season stats).
   const liveGoalie = await db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      goalieGp: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goalieGp}), 0)::int`,
-      goalieWins: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goalieWins}), 0)::int`,
-      goalieSaves: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goalieSaves}), 0)::int`,
-      goalieShots: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goalieShots}), 0)::int`,
-      goalieGoalsAgainst: sql<number>`COALESCE(SUM(${eaMemberSeasonStats.goalieGoalsAgainst}), 0)::int`,
+      playerId: memberSeasonStats.playerId,
+      goalieGp: sql<number>`COALESCE(SUM(${memberSeasonStats.goalieGp}), 0)::int`,
+      goalieWins: sql<number>`COALESCE(SUM(${memberSeasonStats.goalieWins}), 0)::int`,
+      goalieSaves: sql<number>`COALESCE(SUM(${memberSeasonStats.goalieSaves}), 0)::int`,
+      goalieShots: sql<number>`COALESCE(SUM(${memberSeasonStats.goalieShots}), 0)::int`,
+      goalieGoalsAgainst: sql<number>`COALESCE(SUM(${memberSeasonStats.goalieGoalsAgainst}), 0)::int`,
     })
-    .from(eaMemberSeasonStats)
-    .groupBy(eaMemberSeasonStats.playerId)
+    .from(memberSeasonStats)
+    .groupBy(memberSeasonStats.playerId)
 
   // 4. Historical goalie totals.
   const histGoalie = await db
@@ -1068,7 +1079,8 @@ export interface PlayerCareerSeasonRow {
   gameTitleSlug: string
   /** Title chronology (game_titles.release_order); null when unset. */
   gameTitleReleaseOrder: number | null
-  source: 'ea' | 'historical'
+  /** 'club' = the games this site saved (club games only, NHL 27 on); 'ea' = EA's totals. */
+  source: 'ea' | 'club' | 'historical'
   // Skater stats (skaterGp is 0 if player did not play skater that season)
   skaterGp: number
   goals: number
@@ -1127,6 +1139,8 @@ export function assembleCareerSeasons(
   titles: readonly CareerSeasonTitle[],
   eaByTitle: ReadonlyMap<number, CareerSeasonStats>,
   historicalByTitle: ReadonlyMap<number, CareerSeasonStats>,
+  /** Titles whose row in `eaByTitle` holds club games only (see member-season.ts). */
+  clubTitles: ReadonlySet<number> = new Set(),
 ): PlayerCareerSeasonRow[] {
   const rows: PlayerCareerSeasonRow[] = []
   const seen = new Set<number>()
@@ -1135,7 +1149,7 @@ export function assembleCareerSeasons(
     seen.add(title.gameTitleId)
     const ea = eaByTitle.get(title.gameTitleId)
     if (ea !== undefined) {
-      rows.push({ ...title, source: 'ea', ...ea })
+      rows.push({ ...title, source: clubTitles.has(title.gameTitleId) ? 'club' : 'ea', ...ea })
       continue
     }
     const historical = historicalByTitle.get(title.gameTitleId)
@@ -1198,36 +1212,37 @@ export async function getPlayerCareerSeasons(playerId: number): Promise<PlayerCa
   // 2. Fetch EA rows keyed by gameTitleId.
   const eaRows = await db
     .select({
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
-      skaterGp: eaMemberSeasonStats.skaterGp,
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      shots: eaMemberSeasonStats.shots,
-      shotAttempts: eaMemberSeasonStats.shotAttempts,
-      hits: eaMemberSeasonStats.hits,
-      pim: eaMemberSeasonStats.pim,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
-      faceoffPct: eaMemberSeasonStats.faceoffPct,
-      passPct: eaMemberSeasonStats.passPct,
-      goalieGp: eaMemberSeasonStats.goalieGp,
-      wins: eaMemberSeasonStats.goalieWins,
-      losses: eaMemberSeasonStats.goalieLosses,
-      otl: eaMemberSeasonStats.goalieOtl,
-      savePct: eaMemberSeasonStats.goalieSavePct,
-      gaa: eaMemberSeasonStats.goalieGaa,
-      shutouts: eaMemberSeasonStats.goalieShutouts,
-      saves: eaMemberSeasonStats.goalieSaves,
-      shotsAgainst: eaMemberSeasonStats.goalieShots,
-      goalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
+      clubOnly: memberSeasonStats.clubOnly,
+      gameTitleId: memberSeasonStats.gameTitleId,
+      skaterGp: memberSeasonStats.skaterGp,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      plusMinus: memberSeasonStats.plusMinus,
+      shots: memberSeasonStats.shots,
+      shotAttempts: memberSeasonStats.shotAttempts,
+      hits: memberSeasonStats.hits,
+      pim: memberSeasonStats.pim,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
+      faceoffPct: memberSeasonStats.faceoffPct,
+      passPct: memberSeasonStats.passPct,
+      goalieGp: memberSeasonStats.goalieGp,
+      wins: memberSeasonStats.goalieWins,
+      losses: memberSeasonStats.goalieLosses,
+      otl: memberSeasonStats.goalieOtl,
+      savePct: memberSeasonStats.goalieSavePct,
+      gaa: memberSeasonStats.goalieGaa,
+      shutouts: memberSeasonStats.goalieShutouts,
+      saves: memberSeasonStats.goalieSaves,
+      shotsAgainst: memberSeasonStats.goalieShots,
+      goalsAgainst: memberSeasonStats.goalieGoalsAgainst,
     })
-    .from(eaMemberSeasonStats)
-    .where(eq(eaMemberSeasonStats.playerId, playerId))
+    .from(memberSeasonStats)
+    .where(eq(memberSeasonStats.playerId, playerId))
 
   const eaByTitle = new Map(
-    eaRows.map(({ gameTitleId, ...stats }) => [gameTitleId, stats] as const),
+    eaRows.map(({ gameTitleId, clubOnly: _, ...stats }) => [gameTitleId, stats] as const),
   )
 
   // 3. For each title not covered by EA, build a historical row using the
@@ -1282,7 +1297,8 @@ export async function getPlayerCareerSeasons(playerId: number): Promise<PlayerCa
   }
 
   // 4. One source per title, newest first by explicit chronology.
-  return assembleCareerSeasons(titleRows, eaByTitle, historicalByTitle)
+  const clubTitles = new Set(eaRows.filter((r) => r.clubOnly).map((r) => r.gameTitleId))
+  return assembleCareerSeasons(titleRows, eaByTitle, historicalByTitle, clubTitles)
 }
 
 type PlayerProfileRow = Awaited<ReturnType<typeof getPlayerWithProfile>>

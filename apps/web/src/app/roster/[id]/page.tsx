@@ -410,8 +410,8 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               <span className="font-semibold uppercase tracking-wider text-zinc-300">
                 No local match history yet.
               </span>{' '}
-              This player is registered but has not appeared in a tracked match. EA season totals
-              may still show while local sections stay empty.
+              This player is registered but has not appeared in a tracked match, so its sections
+              stay empty.
             </p>
           </Panel>
         )}

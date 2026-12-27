@@ -50,7 +50,7 @@ export interface SeasonLabel {
   gameTitleName: string
   gameTitleSlug: string
   /** 'tracked' = the site's own per-game rows (position views only). */
-  source: 'ea' | 'historical' | 'tracked'
+  source: 'ea' | 'club' | 'historical' | 'tracked'
 }
 
 export type SeasonSkaterRow = SkaterDisplayRow & { season: SeasonLabel }
@@ -70,7 +70,7 @@ const ARCHIVE_SKATER_NOTE =
 const ARCHIVE_GOALIE_NOTE =
   'Archive seasons come from reviewed screenshots, which didn’t show shutout periods or poke checks; those cells show —. Their shots against (saves + goals against), GAA and save percentages are computed from the screenshot counts.'
 
-function eaSkaterExpanded(e: EASeasonDetail): SkaterExpanded {
+function eaSkaterExpanded(e: EASeasonDetail): PartialExpanded<SkaterExpanded> {
   return {
     powerPlayGoals: e.powerPlayGoals,
     shortHandedGoals: e.shortHandedGoals,
@@ -157,13 +157,20 @@ function label(row: PlayerCareerSeasonRow): SeasonLabel {
 }
 
 function seasonSource(sources: readonly SeasonLabel['source'][], archiveNote: string): StatsSource {
+  const hasClub = sources.includes('club')
   const hasEa = sources.includes('ea')
   const hasArchive = sources.includes('historical')
   return {
     kind: 'unspecified',
-    label: hasEa && hasArchive ? 'EA + archive' : hasEa ? 'EA season totals' : 'Archive',
+    label: hasClub
+      ? ['Club games', ...(hasEa ? ['EA'] : []), ...(hasArchive ? ['archive'] : [])].join(' + ')
+      : hasEa && hasArchive
+        ? 'EA + archive'
+        : hasEa
+          ? 'EA season totals'
+          : 'Archive',
     description:
-      'One row per game. Each season comes from one source: EA’s season totals when EA has them, otherwise the reviewed archive.',
+      'One row per game. NHL 27 counts club games only. An older season is EA’s total, or the reviewed archive when EA has none; both can include drop-in games.',
     ...(hasArchive ? { notes: [archiveNote] } : {}),
   }
 }
@@ -190,7 +197,7 @@ function goalieBase(row: PlayerCareerSeasonRow): Omit<SeasonGoalieRow, 'toiSecon
 /**
  * Season-by-season rows for the selected role, in the input order (newest
  * title first). Each row takes its detail from the same single source as its
- * base stats — EA detail for `source='ea'`, archive detail for 'historical' —
+ * base stats — the season row's detail for 'ea' and 'club', archive detail for 'historical' —
  * so sources are never mixed within a season.
  */
 export function buildSeasonTable(
@@ -203,7 +210,7 @@ export function buildSeasonTable(
   const eaByTitle = new Map(eaSeasons.map((e) => [e.gameTitleId, e]))
   const archiveByTitle = new Map(archive.map((a) => [a.gameTitleId, a]))
   const eaFor = (row: PlayerCareerSeasonRow) =>
-    row.source === 'ea' ? eaByTitle.get(row.gameTitleId) : undefined
+    row.source !== 'historical' ? eaByTitle.get(row.gameTitleId) : undefined
   const archiveFor = (row: PlayerCareerSeasonRow) =>
     row.source === 'historical' ? archiveByTitle.get(row.gameTitleId) : undefined
 
@@ -212,7 +219,7 @@ export function buildSeasonTable(
       .filter((row) => row.goalieGp > 0)
       .map((row): SeasonGoalieRow => {
         const ea = eaFor(row)
-        if (row.source === 'ea') {
+        if (row.source !== 'historical') {
           return {
             ...goalieBase(row),
             toiSeconds: ea?.goalieToiSeconds ?? null,
@@ -284,7 +291,7 @@ export function buildSeasonTable(
         shotAttempts: row.shotAttempts,
         toiSeconds: ea?.toiSeconds ?? null,
         expanded:
-          row.source === 'ea'
+          row.source !== 'historical'
             ? ea !== undefined
               ? eaSkaterExpanded(ea)
               : null

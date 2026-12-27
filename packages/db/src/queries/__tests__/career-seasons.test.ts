@@ -134,3 +134,22 @@ void test('a title with neither source is skipped, and duplicates collapse to on
     ['nhl27'],
   )
 })
+
+void test('a club-games-only title is marked `club`, an older EA title stays `ea`', () => {
+  const rows = assembleCareerSeasons(
+    [NHL26, NHL27],
+    new Map([
+      [NHL26.gameTitleId, stats(745, 561, 571)],
+      [NHL27.gameTitleId, stats(254, 264, 240)],
+    ]),
+    new Map(),
+    new Set([NHL27.gameTitleId]),
+  )
+  assert.deepEqual(
+    rows.map((r) => [r.gameTitleName, r.source, r.points]),
+    [
+      ['NHL 27', 'club', 518],
+      ['NHL 26', 'ea', 1306],
+    ],
+  )
+})

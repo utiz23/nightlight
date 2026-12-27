@@ -1,11 +1,7 @@
 import { and, asc, desc, eq, gt, isNull } from 'drizzle-orm'
 import { db } from '../client.js'
-import {
-  eaMemberSeasonStats,
-  historicalPlayerSeasonStats,
-  playerGameTitleStats,
-  players,
-} from '../schema/index.js'
+import { historicalPlayerSeasonStats, playerGameTitleStats, players } from '../schema/index.js'
+import { memberSeasonStats } from './member-season.js'
 import type { GameMode } from '../schema/index.js'
 import { maskPlayerWideGoalieRecord } from './goalie-record-mask.js'
 import {
@@ -138,33 +134,31 @@ export async function getGoalieStats(gameTitleId: number, gameMode: GameMode | n
 export async function getEASkaterStats(gameTitleId: number) {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
+      playerId: memberSeasonStats.playerId,
       gamertag: players.gamertag,
       position: players.position,
-      gamesPlayed: eaMemberSeasonStats.skaterGp,
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      pim: eaMemberSeasonStats.pim,
-      shots: eaMemberSeasonStats.shots,
-      hits: eaMemberSeasonStats.hits,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
-      faceoffPct: eaMemberSeasonStats.faceoffPct,
-      passPct: eaMemberSeasonStats.passPct,
-      shotAttempts: eaMemberSeasonStats.shotAttempts,
-      toiSeconds: eaMemberSeasonStats.toiSeconds,
+      gamesPlayed: memberSeasonStats.skaterGp,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      plusMinus: memberSeasonStats.plusMinus,
+      pim: memberSeasonStats.pim,
+      shots: memberSeasonStats.shots,
+      hits: memberSeasonStats.hits,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
+      faceoffPct: memberSeasonStats.faceoffPct,
+      passPct: memberSeasonStats.passPct,
+      shotAttempts: memberSeasonStats.shotAttempts,
+      toiSeconds: memberSeasonStats.toiSeconds,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(players, eq(eaMemberSeasonStats.playerId, players.id))
-    .where(
-      and(eq(eaMemberSeasonStats.gameTitleId, gameTitleId), gt(eaMemberSeasonStats.skaterGp, 0)),
-    )
+    .from(memberSeasonStats)
+    .innerJoin(players, eq(memberSeasonStats.playerId, players.id))
+    .where(and(eq(memberSeasonStats.gameTitleId, gameTitleId), gt(memberSeasonStats.skaterGp, 0)))
     .orderBy(
-      desc(eaMemberSeasonStats.points),
-      desc(eaMemberSeasonStats.goals),
-      desc(eaMemberSeasonStats.assists),
+      desc(memberSeasonStats.points),
+      desc(memberSeasonStats.goals),
+      desc(memberSeasonStats.assists),
       asc(players.gamertag),
     )
 }
@@ -181,29 +175,27 @@ export async function getEASkaterStats(gameTitleId: number) {
 export async function getEAGoalieStats(gameTitleId: number) {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
+      playerId: memberSeasonStats.playerId,
       gamertag: players.gamertag,
-      gamesPlayed: eaMemberSeasonStats.goalieGp,
-      wins: eaMemberSeasonStats.goalieWins,
-      losses: eaMemberSeasonStats.goalieLosses,
-      otl: eaMemberSeasonStats.goalieOtl,
-      savePct: eaMemberSeasonStats.goalieSavePct,
-      gaa: eaMemberSeasonStats.goalieGaa,
-      shutouts: eaMemberSeasonStats.goalieShutouts,
-      totalSaves: eaMemberSeasonStats.goalieSaves,
-      totalShotsAgainst: eaMemberSeasonStats.goalieShots,
-      totalGoalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
-      toiSeconds: eaMemberSeasonStats.goalieToiSeconds,
+      gamesPlayed: memberSeasonStats.goalieGp,
+      wins: memberSeasonStats.goalieWins,
+      losses: memberSeasonStats.goalieLosses,
+      otl: memberSeasonStats.goalieOtl,
+      savePct: memberSeasonStats.goalieSavePct,
+      gaa: memberSeasonStats.goalieGaa,
+      shutouts: memberSeasonStats.goalieShutouts,
+      totalSaves: memberSeasonStats.goalieSaves,
+      totalShotsAgainst: memberSeasonStats.goalieShots,
+      totalGoalsAgainst: memberSeasonStats.goalieGoalsAgainst,
+      toiSeconds: memberSeasonStats.goalieToiSeconds,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(players, eq(eaMemberSeasonStats.playerId, players.id))
-    .where(
-      and(eq(eaMemberSeasonStats.gameTitleId, gameTitleId), gt(eaMemberSeasonStats.goalieGp, 0)),
-    )
+    .from(memberSeasonStats)
+    .innerJoin(players, eq(memberSeasonStats.playerId, players.id))
+    .where(and(eq(memberSeasonStats.gameTitleId, gameTitleId), gt(memberSeasonStats.goalieGp, 0)))
     .orderBy(
-      desc(eaMemberSeasonStats.goalieSavePct),
-      desc(eaMemberSeasonStats.goalieGp),
-      asc(eaMemberSeasonStats.goalieGaa),
+      desc(memberSeasonStats.goalieSavePct),
+      desc(memberSeasonStats.goalieGp),
+      asc(memberSeasonStats.goalieGaa),
       asc(players.gamertag),
     )
 }
@@ -226,62 +218,58 @@ export type GoalieStatsRow = Omit<LocalGoalieStatsRow, 'recordUnavailable'> & {
 export async function getEASkaterExpandedStats(gameTitleId: number) {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      powerPlayGoals: eaMemberSeasonStats.powerPlayGoals,
-      shortHandedGoals: eaMemberSeasonStats.shortHandedGoals,
-      gameWinningGoals: eaMemberSeasonStats.gameWinningGoals,
-      hatTricks: eaMemberSeasonStats.hatTricks,
-      shotPct: eaMemberSeasonStats.shotPct,
-      shotOnNetPct: eaMemberSeasonStats.shotOnNetPct,
-      passes: eaMemberSeasonStats.passes,
-      passAttempts: eaMemberSeasonStats.passAttempts,
-      saucerPasses: eaMemberSeasonStats.saucerPasses,
-      possessionSeconds: eaMemberSeasonStats.possessionSeconds,
-      dekes: eaMemberSeasonStats.dekes,
-      dekesMade: eaMemberSeasonStats.dekesMade,
-      deflections: eaMemberSeasonStats.deflections,
-      faceoffWins: eaMemberSeasonStats.faceoffWins,
-      faceoffLosses: eaMemberSeasonStats.faceoffLosses,
-      blockedShots: eaMemberSeasonStats.blockedShots,
-      interceptions: eaMemberSeasonStats.interceptions,
-      pkClearZone: eaMemberSeasonStats.pkClearZone,
-      penaltiesDrawn: eaMemberSeasonStats.penaltiesDrawn,
-      offsides: eaMemberSeasonStats.offsides,
-      fights: eaMemberSeasonStats.fights,
-      fightsWon: eaMemberSeasonStats.fightsWon,
-      breakaways: eaMemberSeasonStats.breakaways,
-      breakawayGoals: eaMemberSeasonStats.breakawayGoals,
-      breakawayPct: eaMemberSeasonStats.breakawayPct,
-      penaltyShotAttempts: eaMemberSeasonStats.penaltyShotAttempts,
-      penaltyShotGoals: eaMemberSeasonStats.penaltyShotGoals,
-      penaltyShotPct: eaMemberSeasonStats.penaltyShotPct,
+      playerId: memberSeasonStats.playerId,
+      powerPlayGoals: memberSeasonStats.powerPlayGoals,
+      shortHandedGoals: memberSeasonStats.shortHandedGoals,
+      gameWinningGoals: memberSeasonStats.gameWinningGoals,
+      hatTricks: memberSeasonStats.hatTricks,
+      shotPct: memberSeasonStats.shotPct,
+      shotOnNetPct: memberSeasonStats.shotOnNetPct,
+      passes: memberSeasonStats.passes,
+      passAttempts: memberSeasonStats.passAttempts,
+      saucerPasses: memberSeasonStats.saucerPasses,
+      possessionSeconds: memberSeasonStats.possessionSeconds,
+      dekes: memberSeasonStats.dekes,
+      dekesMade: memberSeasonStats.dekesMade,
+      deflections: memberSeasonStats.deflections,
+      faceoffWins: memberSeasonStats.faceoffWins,
+      faceoffLosses: memberSeasonStats.faceoffLosses,
+      blockedShots: memberSeasonStats.blockedShots,
+      interceptions: memberSeasonStats.interceptions,
+      pkClearZone: memberSeasonStats.pkClearZone,
+      penaltiesDrawn: memberSeasonStats.penaltiesDrawn,
+      offsides: memberSeasonStats.offsides,
+      fights: memberSeasonStats.fights,
+      fightsWon: memberSeasonStats.fightsWon,
+      breakaways: memberSeasonStats.breakaways,
+      breakawayGoals: memberSeasonStats.breakawayGoals,
+      breakawayPct: memberSeasonStats.breakawayPct,
+      penaltyShotAttempts: memberSeasonStats.penaltyShotAttempts,
+      penaltyShotGoals: memberSeasonStats.penaltyShotGoals,
+      penaltyShotPct: memberSeasonStats.penaltyShotPct,
     })
-    .from(eaMemberSeasonStats)
-    .where(
-      and(eq(eaMemberSeasonStats.gameTitleId, gameTitleId), gt(eaMemberSeasonStats.skaterGp, 0)),
-    )
+    .from(memberSeasonStats)
+    .where(and(eq(memberSeasonStats.gameTitleId, gameTitleId), gt(memberSeasonStats.skaterGp, 0)))
 }
 
 /** EA-only expanded goalie stats (Active title + All mode). Counterpart of getEASkaterExpandedStats. */
 export async function getEAGoalieExpandedStats(gameTitleId: number) {
   return db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      shutoutPeriods: eaMemberSeasonStats.goalieShutoutPeriods,
-      desperationSaves: eaMemberSeasonStats.goalieDesperationSaves,
-      breakawayShots: eaMemberSeasonStats.goalieBrkShots,
-      breakawaySaves: eaMemberSeasonStats.goalieBrkSaves,
-      breakawaySavePct: eaMemberSeasonStats.goalieBrkSavePct,
-      penaltyShots: eaMemberSeasonStats.goaliePenShots,
-      penaltyShotSaves: eaMemberSeasonStats.goaliePenSaves,
-      penaltyShotSavePct: eaMemberSeasonStats.goaliePenSavePct,
-      pokeChecks: eaMemberSeasonStats.goaliePokeChecks,
-      pkClearZone: eaMemberSeasonStats.goaliePkClearZone,
+      playerId: memberSeasonStats.playerId,
+      shutoutPeriods: memberSeasonStats.goalieShutoutPeriods,
+      desperationSaves: memberSeasonStats.goalieDesperationSaves,
+      breakawayShots: memberSeasonStats.goalieBrkShots,
+      breakawaySaves: memberSeasonStats.goalieBrkSaves,
+      breakawaySavePct: memberSeasonStats.goalieBrkSavePct,
+      penaltyShots: memberSeasonStats.goaliePenShots,
+      penaltyShotSaves: memberSeasonStats.goaliePenSaves,
+      penaltyShotSavePct: memberSeasonStats.goaliePenSavePct,
+      pokeChecks: memberSeasonStats.goaliePokeChecks,
+      pkClearZone: memberSeasonStats.goaliePkClearZone,
     })
-    .from(eaMemberSeasonStats)
-    .where(
-      and(eq(eaMemberSeasonStats.gameTitleId, gameTitleId), gt(eaMemberSeasonStats.goalieGp, 0)),
-    )
+    .from(memberSeasonStats)
+    .where(and(eq(memberSeasonStats.gameTitleId, gameTitleId), gt(memberSeasonStats.goalieGp, 0)))
 }
 
 export type EASkaterExpandedRow = Awaited<ReturnType<typeof getEASkaterExpandedStats>>[number]
@@ -324,26 +312,26 @@ export type CareerSkaterStatsRow = SkaterStatsRow & {
 export async function getAllTimeSkaterStats(): Promise<CareerSkaterStatsRow[]> {
   const eaRows = await db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
-      gamesPlayed: eaMemberSeasonStats.skaterGp,
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      plusMinus: eaMemberSeasonStats.plusMinus,
-      pim: eaMemberSeasonStats.pim,
-      shots: eaMemberSeasonStats.shots,
-      hits: eaMemberSeasonStats.hits,
-      takeaways: eaMemberSeasonStats.takeaways,
-      giveaways: eaMemberSeasonStats.giveaways,
-      shotAttempts: eaMemberSeasonStats.shotAttempts,
-      faceoffWins: eaMemberSeasonStats.faceoffWins,
-      faceoffLosses: eaMemberSeasonStats.faceoffLosses,
-      passCompletions: eaMemberSeasonStats.passes,
-      passAttempts: eaMemberSeasonStats.passAttempts,
-      toiSeconds: eaMemberSeasonStats.toiSeconds,
+      playerId: memberSeasonStats.playerId,
+      gameTitleId: memberSeasonStats.gameTitleId,
+      gamesPlayed: memberSeasonStats.skaterGp,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      plusMinus: memberSeasonStats.plusMinus,
+      pim: memberSeasonStats.pim,
+      shots: memberSeasonStats.shots,
+      hits: memberSeasonStats.hits,
+      takeaways: memberSeasonStats.takeaways,
+      giveaways: memberSeasonStats.giveaways,
+      shotAttempts: memberSeasonStats.shotAttempts,
+      faceoffWins: memberSeasonStats.faceoffWins,
+      faceoffLosses: memberSeasonStats.faceoffLosses,
+      passCompletions: memberSeasonStats.passes,
+      passAttempts: memberSeasonStats.passAttempts,
+      toiSeconds: memberSeasonStats.toiSeconds,
     })
-    .from(eaMemberSeasonStats)
+    .from(memberSeasonStats)
 
   const historicalRowsRaw = await db
     .select({
@@ -507,18 +495,18 @@ export type CareerGoalieStatsRow = GoalieStatsRow & {
 export async function getAllTimeGoalieStats(): Promise<CareerGoalieStatsRow[]> {
   const eaRows = await db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
-      gamesPlayed: eaMemberSeasonStats.goalieGp,
-      wins: eaMemberSeasonStats.goalieWins,
-      losses: eaMemberSeasonStats.goalieLosses,
-      otl: eaMemberSeasonStats.goalieOtl,
-      shutouts: eaMemberSeasonStats.goalieShutouts,
-      totalSaves: eaMemberSeasonStats.goalieSaves,
-      totalGoalsAgainst: eaMemberSeasonStats.goalieGoalsAgainst,
-      toiSeconds: eaMemberSeasonStats.goalieToiSeconds,
+      playerId: memberSeasonStats.playerId,
+      gameTitleId: memberSeasonStats.gameTitleId,
+      gamesPlayed: memberSeasonStats.goalieGp,
+      wins: memberSeasonStats.goalieWins,
+      losses: memberSeasonStats.goalieLosses,
+      otl: memberSeasonStats.goalieOtl,
+      shutouts: memberSeasonStats.goalieShutouts,
+      totalSaves: memberSeasonStats.goalieSaves,
+      totalGoalsAgainst: memberSeasonStats.goalieGoalsAgainst,
+      toiSeconds: memberSeasonStats.goalieToiSeconds,
     })
-    .from(eaMemberSeasonStats)
+    .from(memberSeasonStats)
 
   const historicalRowsRaw = await db
     .select({

@@ -1,11 +1,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { db } from '../client.js'
-import {
-  eaMemberSeasonStats,
-  gameTitles,
-  historicalPlayerSeasonStats,
-  players,
-} from '../schema/index.js'
+import { gameTitles, historicalPlayerSeasonStats, players } from '../schema/index.js'
+import { memberSeasonStats } from './member-season.js'
 import { excludeHistoricalRowsCoveredByEa } from './career-coverage.js'
 
 /**
@@ -55,27 +51,27 @@ const toInt = (v: string | number | null): number =>
 export async function getClubSeasonLines(): Promise<ClubSeasonLine[]> {
   const eaRows = await db
     .select({
-      playerId: eaMemberSeasonStats.playerId,
+      playerId: memberSeasonStats.playerId,
       gamertag: players.gamertag,
-      gameTitleId: eaMemberSeasonStats.gameTitleId,
+      gameTitleId: memberSeasonStats.gameTitleId,
       gameTitleName: gameTitles.name,
       releaseOrder: gameTitles.releaseOrder,
-      skaterGp: eaMemberSeasonStats.skaterGp,
-      goals: eaMemberSeasonStats.goals,
-      assists: eaMemberSeasonStats.assists,
-      points: eaMemberSeasonStats.points,
-      hits: eaMemberSeasonStats.hits,
-      pim: eaMemberSeasonStats.pim,
-      fightsWon: eaMemberSeasonStats.fightsWon,
-      hatTricks: eaMemberSeasonStats.hatTricks,
-      blockedShots: eaMemberSeasonStats.blockedShots,
-      goalieGp: eaMemberSeasonStats.goalieGp,
-      wins: eaMemberSeasonStats.goalieWins,
-      shutouts: eaMemberSeasonStats.goalieShutouts,
+      skaterGp: memberSeasonStats.skaterGp,
+      goals: memberSeasonStats.goals,
+      assists: memberSeasonStats.assists,
+      points: memberSeasonStats.points,
+      hits: memberSeasonStats.hits,
+      pim: memberSeasonStats.pim,
+      fightsWon: memberSeasonStats.fightsWon,
+      hatTricks: memberSeasonStats.hatTricks,
+      blockedShots: memberSeasonStats.blockedShots,
+      goalieGp: memberSeasonStats.goalieGp,
+      wins: memberSeasonStats.goalieWins,
+      shutouts: memberSeasonStats.goalieShutouts,
     })
-    .from(eaMemberSeasonStats)
-    .innerJoin(players, eq(eaMemberSeasonStats.playerId, players.id))
-    .innerJoin(gameTitles, eq(eaMemberSeasonStats.gameTitleId, gameTitles.id))
+    .from(memberSeasonStats)
+    .innerJoin(players, eq(memberSeasonStats.playerId, players.id))
+    .innerJoin(gameTitles, eq(memberSeasonStats.gameTitleId, gameTitles.id))
     .where(isNull(players.aiGoalieSide))
 
   const historicalRows = await db
@@ -136,7 +132,7 @@ export async function getClubSeasonLines(): Promise<ClubSeasonLine[]> {
     points: r.points,
     hits: r.hits,
     pim: r.pim,
-    fightsWon: r.fightsWon,
+    fightsWon: r.fightsWon ?? 0,
     hatTricks: r.hatTricks,
     blockedShots: r.blockedShots,
     goalieGp: r.goalieGp,
