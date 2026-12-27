@@ -1,6 +1,6 @@
 # Task: Game-winner mark on the game page + the Clutch badge
 
-- **State:** Verify (waits for the operator: the live step, Q23)
+- **State:** Deployed (0102 + `worker` + `web`, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-clutch`)
 - **Lane:** Database + Worker + Web (one builder, one change)
 - **Risk:** medium (one CHECK in the live database; badge rules)
 - **Slug:** clutch (branch `work/clutch`, worktree `.claude/worktrees/clutch`)
@@ -26,7 +26,9 @@ The game page names who scored our game winner. A new season badge, Clutch, coun
 
 ## Log
 
-- 2026-12-27 Lead6: built and checked; waits for the operator. Resume: after the OK, backup, 0102, `worker`, `web`, live check.
+- 2026-12-27 Lead6: built and checked.
+- 2026-12-27 17:57 Lead6: operator OK; backup `eanhl-pre-0102-2026-12-27.dump`, 0102, `worker`, `web`. 111 Clutch rows; the 2,331 other badge rows, all card
+  tiers and levels and the 817 card events identical before and after. Badge levels are never posted to Discord (rule of 2026-11-09).
 
 ## Report
 
@@ -35,5 +37,5 @@ The game page names who scored our game winner. A new season badge, Clutch, coun
   throwaway database (22 of 22 families accepted, an unknown one refused). A read-only run on live data (111 players): no tier or level
   change, no other badge level change, 0 events. Pictures at phone and desktop size (Chromium).
 - **Featured badge:** changes to Clutch for two fill-ins (okc13362, catman1170).
-- **Not done:** no Verifier, no WebKit, no build of the live images yet. The badge icon is a standard target, not the operator's own artwork.
+- **Not done:** no Verifier. The badge icon is a standard target, not the operator's own artwork.
 - **Failures on main, not from this change:** db query tests that need a database, and 3 in `press-box-reporters.test.js`.

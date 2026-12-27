@@ -1,16 +1,15 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-27 17:30** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-27 17:57** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                                                                      | My advice                                                            | Without an answer                        |
-| --- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------- |
-| Q23 | Clutch badge and game-winner mark: change one rule in the live database (0102), then deploy `worker` + `web`? | Yes: no card changes tier or level, no Discord posts about old games | The page and the badges stay as they are |
+| ID  | Question | My advice | Without an answer |
+| --- | -------- | --------- | ----------------- |
 
 ## 2. Right now
 
@@ -72,6 +71,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-27 17:57 · "merge this, back up the live database, change that badge rule, and deploy the worker and the website to Hotel-Echo" → [game-winner mark + Clutch badge](tasks/2026-12-27-web-game-winner-clutch.md) LIVE (0102; rollback `:rollback-he-2026-12-27-pre-clutch`).
 - 2026-12-27 17:30 · "I like number 1, but lets go with your recommandations. Everything else is approved" → the starting Overall is LIVE; game-winner mark + Clutch badge built on `work/clutch`, waits for Q23; [shot map](tasks/2026-12-27-web-game-shot-map.md), [night card lines](tasks/2026-12-27-discord-night-card-extra-lines.md) and [four more ideas](tasks/2026-12-27-shared-ea-reading-ideas.md) wait for 2 or 3 game nights of readings.
 - 2026-12-27 17:15 · "merge both parts." → [game-file stats](tasks/2026-12-27-worker-game-file-stats.md) and [EA total readings](tasks/2026-12-27-worker-ea-total-readings.md) LIVE (0100, 0101, 128 old readings, `worker` + `web`).
 - 2026-12-27 17:08 · "lets go with your suggestions, for now we can draw from ea in these categories and in the future we will phase it out and only collect it organically." → EA's count comes back marked †; the worker keeps every change of EA's totals; our own count replaces EA's later. Built on `work/ea-total-readings`, waits for Q22.
