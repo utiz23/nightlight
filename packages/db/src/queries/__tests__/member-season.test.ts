@@ -34,9 +34,16 @@ void test('totals come from the saved games, else from EA', () => {
 })
 
 void test('a stat only EA counts is null, never a drop-in number', () => {
-  for (const c of ['dekes', 'fights_won', 'breakaways', 'game_winning_goals', 'offsides']) {
+  for (const c of ['dekes', 'fights_won', 'breakaways', 'offsides']) {
     assert.match(caseOf(c), /then null else "ea_member_season_stats"/)
   }
+})
+
+void test('game winners, clears and shutout periods come from the saved games', () => {
+  assert.match(caseOf('game_winning_goals'), /then coalesce\("is_gwg", 0\) else/)
+  assert.match(caseOf('pk_clear_zone'), /then coalesce\("is_pkc", 0\) else/)
+  assert.match(caseOf('goalie_shutout_periods'), /"ig_so_periods"/)
+  assert.match(caseOf('goalie_pk_clear_zone'), /"ig_pkc"/)
 })
 
 void test('the wing total is not added to left wing and right wing', () => {

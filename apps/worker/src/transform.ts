@@ -308,6 +308,8 @@ function transformPlayer(playerKey: string, raw: EaPlayerMatchStats): TransformP
       possession: parseIntStr(raw.skpossession, 'skpossession'),
       deflections: parseIntStr(raw.skdeflections, 'skdeflections'),
       saucerPasses: parseIntStr(raw.sksaucerpasses, 'sksaucerpasses'),
+      gameWinningGoals: parseIntMaybe(raw.skgwg),
+      pkClearZone: parseIntMaybe(isGoalie ? raw.glpkclearzone : raw.skpkclearzone),
 
       // Per-match context.
       clientPlatform: typeof raw.clientPlatform === 'string' ? raw.clientPlatform : null,
@@ -325,6 +327,7 @@ function transformPlayer(playerKey: string, raw: EaPlayerMatchStats): TransformP
       penSaves: isGoalie ? parseIntStr(raw.glpensaves, 'glpensaves') : null,
       penShots: isGoalie ? parseIntStr(raw.glpenshots, 'glpenshots') : null,
       pokechecks: isGoalie ? parseIntStr(raw.glpokechecks, 'glpokechecks') : null,
+      shutoutPeriods: isGoalie ? parseIntMaybe(raw.glsoperiods) : null,
 
       // EA per-match ratings (numeric "65.00") — pass through as decimal strings.
       ratingOffense: parseRatingStr(raw.ratingOffense),

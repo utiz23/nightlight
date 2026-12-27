@@ -138,7 +138,6 @@ const EA_ONLY_LABELS: ReadonlySet<string> = new Set([
   'Wins by DNF',
   'Quit Disconnects',
   'Forced Completions',
-  'Game Winning Goals',
   'Breakaways',
   'Breakaway Goals',
   'Breakaway %',
@@ -156,8 +155,6 @@ const EA_ONLY_LABELS: ReadonlySet<string> = new Set([
   'Fights Won',
   'Offsides',
   'Offsides per Game',
-  'Penalty Kill Zone Clears',
-  'Shutout Periods',
 ])
 
 /** Same shape as SeasonRow plus playerId so we can identify the focal player. */

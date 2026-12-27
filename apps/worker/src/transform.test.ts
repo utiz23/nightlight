@@ -102,6 +102,23 @@ void test('bgmWasHome=null on non-numeric club teamSide', () => {
   assert.equal(result.match.bgmWasHome, null)
 })
 
+// ─── Stats the game file has per player (2026-12-27) ──────────────────────────
+
+void test('game winners, clears and shutout periods come from the game file', () => {
+  const read = (extra: Record<string, unknown>) => {
+    const payload = buildPayload({}) as unknown as {
+      players: Record<string, Record<string, Record<string, unknown>>>
+    }
+    Object.assign(payload.players['19224']?.['1001'] ?? {}, extra)
+    const s = transformMatch(payload as never, 1, '19224', 'gameType5').players[0]?.stats
+    return [s?.gameWinningGoals, s?.pkClearZone, s?.shutoutPeriods]
+  }
+  const file = { skgwg: '1', skpkclearzone: '3', glpkclearzone: '2', glsoperiods: '1' }
+  assert.deepEqual(read(file), [1, 3, null])
+  assert.deepEqual(read({ ...file, position: 'goalie' }), [1, 2, 1])
+  assert.deepEqual(read({}), [null, null, null])
+})
+
 // ─── Club identity guard ──────────────────────────────────────────────────────
 // EA can hand our club ID to a different club (NHL 26 club 19224 came back as
 // "Chipstuttar" from 2026-09-07). An expected name set on the game title must

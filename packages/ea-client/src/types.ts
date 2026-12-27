@@ -113,6 +113,12 @@ export interface EaPlayerMatchStats {
   glpensaves?: string
   glpenshots?: string
   glpokechecks?: string
+  glsoperiods?: string
+  glpkclearzone?: string
+
+  // ── Skater — CONFIRMED in every NHL 26 and NHL 27 payload (2026-12-27) ───────
+  skgwg?: string
+  skpkclearzone?: string
 
   /** Catch-all for fields not yet identified. */
   [key: string]: unknown

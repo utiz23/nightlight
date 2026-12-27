@@ -78,6 +78,13 @@ export const playerMatchStats = pgTable(
     deflections: integer('deflections').notNull().default(0),
     /** Saucer passes. EA field: sksaucerpasses. */
     saucerPasses: integer('saucer_passes').notNull().default(0),
+    /**
+     * Game-winning goals. EA field: skgwg. EA credits one only in a win that was played out, so a
+     * win by forfeit has none. Null = not read from the game file (AI goalies, manual rows).
+     */
+    gameWinningGoals: integer('game_winning_goals'),
+    /** Penalty-kill zone clears. EA field: skpkclearzone; for a goalie glpkclearzone. */
+    pkClearZone: integer('pk_clear_zone'),
 
     // ── Per-match context ──────────────────────────────────────────────────────
     /** Console platform this player used. EA field: clientPlatform. */
@@ -103,6 +110,8 @@ export const playerMatchStats = pgTable(
     penShots: integer('pen_shots'),
     /** Poke checks. EA field: glpokechecks. */
     pokechecks: integer('pokechecks'),
+    /** Periods without a goal against. EA field: glsoperiods. */
+    shutoutPeriods: integer('shutout_periods'),
 
     // ── EA per-match ratings (numeric 0–100, two decimals) ────────────────────
     /** Offensive performance rating. EA field: ratingOffense. numeric(5,2) */

@@ -11,7 +11,7 @@ import type { StatsSource } from '@/components/stats/stats-table/types'
 
 /** Why some columns show — for a club-games-only title. */
 export const EA_ONLY_STATS_NOTE =
-  'Game winners, dekes, breakaways, fights, offsides, penalty shots and penalty-kill clears show —: only EA counts them, and EA adds drop-in games.'
+  'Dekes, breakaways, fights, offsides and penalty shots show —: only EA counts them, and EA adds drop-in games.'
 
 /**
  * Live source of the player tables. All mode: club games only from NHL 27 on, EA's season totals

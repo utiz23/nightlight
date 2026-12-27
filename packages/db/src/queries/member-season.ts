@@ -39,12 +39,30 @@ const inGoal = db
     brkSaves: sql<number>`coalesce(sum(${playerMatchStats.breakawaySaves}), 0)::int`.as(
       'ig_brk_saves',
     ),
+    pkClearZone: sql<number>`coalesce(sum(${playerMatchStats.pkClearZone}), 0)::int`.as('ig_pkc'),
+    shutoutPeriods: sql<number>`coalesce(sum(${playerMatchStats.shutoutPeriods}), 0)::int`.as(
+      'ig_so_periods',
+    ),
   })
   .from(playerMatchStats)
   .innerJoin(matches, eq(matches.id, playerMatchStats.matchId))
   .where(eq(playerMatchStats.isGoalie, true))
   .groupBy(playerMatchStats.playerId, matches.gameTitleId)
   .as('in_goal')
+
+/** Skater counts that no totals table stores, summed from the saved games. */
+const inSkates = db
+  .select({
+    playerId: playerMatchStats.playerId,
+    gameTitleId: matches.gameTitleId,
+    gameWinningGoals: sql<number>`sum(${playerMatchStats.gameWinningGoals})::int`.as('is_gwg'),
+    pkClearZone: sql<number>`sum(${playerMatchStats.pkClearZone})::int`.as('is_pkc'),
+  })
+  .from(playerMatchStats)
+  .innerJoin(matches, eq(matches.id, playerMatchStats.matchId))
+  .where(eq(playerMatchStats.isGoalie, false))
+  .groupBy(playerMatchStats.playerId, matches.gameTitleId)
+  .as('in_skates')
 
 /** `wing` is left wing + right wing, so it is never summed with them. */
 const posSum = (c: PgColumn, name: string) =>
@@ -152,7 +170,7 @@ export const memberSeasonStats = db
     pointsPerGame: maybe<string>(ratio(pg.points, pg.skaterGp), ea.pointsPerGame),
     powerPlayGoals: count(asSkater.ppGoals, ea.powerPlayGoals),
     shortHandedGoals: count(asSkater.shGoals, ea.shortHandedGoals),
-    gameWinningGoals: eaOnly<number>(ea.gameWinningGoals),
+    gameWinningGoals: count(inSkates.gameWinningGoals, ea.gameWinningGoals),
     hatTricks: count(asSkater.hatTricks, ea.hatTricks),
     plusMinus: count(pg.plusMinus, ea.plusMinus),
     pim: count(pg.pim, ea.pim),
@@ -186,7 +204,7 @@ export const memberSeasonStats = db
     fights: eaOnly<number>(ea.fights),
     fightsWon: eaOnly<number>(ea.fightsWon),
     blockedShots: count(asSkater.blockedShots, ea.blockedShots),
-    pkClearZone: eaOnly<number>(ea.pkClearZone),
+    pkClearZone: count(inSkates.pkClearZone, ea.pkClearZone),
     offsides: eaOnly<number>(ea.offsides),
     offsidesPerGame: eaOnly<string>(ea.offsidesPerGame),
     penaltiesDrawn: count(asSkater.penaltiesDrawn, ea.penaltiesDrawn),
@@ -233,8 +251,8 @@ export const memberSeasonStats = db
 
     goalieDesperationSaves: maybe<number>(goalieOnly(inGoal.despSaves), ea.goalieDesperationSaves),
     goaliePokeChecks: maybe<number>(goalieOnly(inGoal.pokechecks), ea.goaliePokeChecks),
-    goaliePkClearZone: eaOnly<number>(ea.goaliePkClearZone),
-    goalieShutoutPeriods: eaOnly<number>(ea.goalieShutoutPeriods),
+    goaliePkClearZone: maybe<number>(goalieOnly(inGoal.pkClearZone), ea.goaliePkClearZone),
+    goalieShutoutPeriods: maybe<number>(goalieOnly(inGoal.shutoutPeriods), ea.goalieShutoutPeriods),
 
     goaliePenShots: maybe<number>(goalieOnly(inGoal.penShots), ea.goaliePenShots),
     goaliePenSaves: maybe<number>(goalieOnly(inGoal.penSaves), ea.goaliePenSaves),
@@ -273,6 +291,13 @@ export const memberSeasonStats = db
     and(
       eq(inGoal.playerId, eaMemberSeasonStats.playerId),
       eq(inGoal.gameTitleId, eaMemberSeasonStats.gameTitleId),
+    ),
+  )
+  .leftJoin(
+    inSkates,
+    and(
+      eq(inSkates.playerId, eaMemberSeasonStats.playerId),
+      eq(inSkates.gameTitleId, eaMemberSeasonStats.gameTitleId),
     ),
   )
   .leftJoin(
