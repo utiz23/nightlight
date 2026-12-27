@@ -72,6 +72,8 @@ export interface PlayerScoreEntry {
   isGoalie: boolean
   score: number
   statLine: string
+  /** Scored the game winner (ours only: the opponent's lines do not store it). */
+  gameWinner: boolean
   breakdown: ScoreFactor[]
   /** Per-match raw stats — used by the flat ranked table's inline columns. */
   stats: PlayerScoreInlineStats
@@ -591,6 +593,7 @@ function toEntry(
     toiSeconds?: number | null
     jerseyNumber?: number | null
     archetype?: PlayerArchetype | null
+    gameWinningGoals?: number | null
   } & SkaterScoreInput &
     GoalieScoreInput,
 ): PlayerScoreEntry {
@@ -610,6 +613,7 @@ function toEntry(
     isGoalie: p.isGoalie,
     score,
     statLine: p.isGoalie ? goalieStatLine(p) : skaterStatLine(p),
+    gameWinner: (p.gameWinningGoals ?? 0) > 0,
     breakdown,
     stats: {
       goals: p.goals,

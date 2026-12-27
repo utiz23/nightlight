@@ -175,13 +175,16 @@ export interface CardEvent {
 
 /**
  * Events for one player's recompute. The first computation for a player
- * (prev === null) emits nothing, so the backfill does not invent history.
+ * (prev === null) emits nothing, so the backfill does not invent history. The same
+ * holds for the first run after a badge family is added: a stored family is missing,
+ * so the whole run is silent and Discord gets no burst of posts about old games.
  */
 export function diffCardEvents(
   prev: { standing: CardStanding; levels: Partial<Record<BadgeFamilyId, number>> } | null,
   next: { standing: CardStanding; levels: Record<BadgeFamilyId, number> },
 ): CardEvent[] {
   if (prev === null) return []
+  if (BADGE_FAMILIES.some((f) => prev.levels[f.id] === undefined)) return []
   const events: CardEvent[] = []
   if (next.standing.tier > prev.standing.tier) {
     events.push({

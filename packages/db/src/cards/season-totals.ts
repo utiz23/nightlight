@@ -21,6 +21,8 @@ export interface ClubTitleTotals {
   shots: number
   /** Games with 3 or more goals. */
   hatTricks: number
+  /** Game winners. EA credits one only in a win that was played out. */
+  gameWinners: number
   hits: number
   faceoffWins: number
   takeaways: number
@@ -89,6 +91,7 @@ export function mergeSeasonTotals(input: SeasonTotalsInput): SeasonTotals {
     v.pasts += r.assists
     v.pshots += r.shots
     v.pht += r.hatTricks
+    v.pgwg += r.gameWinners
     v.phits += r.hits
     v.pfo += r.faceoffWins
     v.ptka += r.takeaways

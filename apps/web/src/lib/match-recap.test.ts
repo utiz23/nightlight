@@ -490,6 +490,7 @@ void test('scoreRowNames lists only rows whose name differs from the gamertag, k
     isGoalie: false,
     score: 0,
     statLine: '',
+    gameWinner: false,
     breakdown: [],
     jerseyNumber: null,
     archetype: null,
@@ -549,4 +550,17 @@ void test('real overtime games are still flagged', () => {
     faceoffsAgainst: 0,
   }
   assert.equal(wentToOvertime({ result: 'WIN', scoreFor: 3, scoreAgainst: 2 }, [otGoal], []), true)
+})
+
+void test('the game winner is marked on the player who scored it, and on nobody without the stat', () => {
+  const marked = scores([
+    { ...skaterRow(1, 'Winner', { goals: 1, shots: 3 }), gameWinningGoals: 1 },
+    { ...skaterRow(2, 'Other', { goals: 2, shots: 4 }), gameWinningGoals: 0 },
+    // An older line, from before the stat was stored.
+    { ...skaterRow(3, 'Old', { goals: 1, shots: 2 }), gameWinningGoals: null },
+  ]).filter((e) => e.gameWinner)
+  assert.deepEqual(
+    marked.map((e) => e.gamertag),
+    ['Winner'],
+  )
 })

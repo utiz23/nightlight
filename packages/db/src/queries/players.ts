@@ -33,6 +33,7 @@ export async function getPlayerMatchStats(matchId: number) {
       gamertag: players.gamertag,
       position: playerMatchStats.position,
       isGoalie: playerMatchStats.isGoalie,
+      gameWinningGoals: playerMatchStats.gameWinningGoals,
       // Skater core
       goals: playerMatchStats.goals,
       assists: playerMatchStats.assists,

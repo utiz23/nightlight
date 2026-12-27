@@ -214,7 +214,7 @@ void test('badge showcase: earned count and top 8 within the role pool', () => {
   ]
   const skater = buildBadgeShowcase(badges, 'skater')
   assert.equal(skater.earned, 5)
-  assert.equal(skater.pool, 15)
+  assert.equal(skater.pool, 16)
   assert.deepEqual(
     skater.top.map((b) => b.familyId),
     ['pwins', 'pgoals', 'phits', 'pasts', 'pblk'],

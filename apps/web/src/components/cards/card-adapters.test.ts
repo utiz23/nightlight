@@ -191,7 +191,7 @@ void test('profile → card with a back: ledger, role-pool badges, career source
     card.back.badges.top.map((b) => b.familyId),
     ['pbrk', 'phits'],
   )
-  assert.equal(card.back.badges.pool, 15)
+  assert.equal(card.back.badges.pool, 16)
   assert.equal(card.back.source, 'CAREER · NHL 22–27')
 })
 

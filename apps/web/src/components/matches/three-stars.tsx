@@ -1,7 +1,7 @@
 import { PlayerCardCompact } from '@/components/cards/player-card-compact'
 import { ArchetypePillCompact } from '@/components/ui/archetype-pill'
 import { PlayerLink } from '@/components/ui/player-link'
-import type { PlayerScoreEntry } from '@/lib/match-recap'
+import { performerKey, type PlayerScoreEntry } from '@/lib/match-recap'
 import { RANK_NAME, podiumOrder, type StarView } from '@/lib/three-stars'
 import { AllPlayerScores } from './all-player-scores'
 import { SeasonDelta } from './performer-row'
@@ -74,18 +74,27 @@ export function ThreeStars({
 }: ThreeStarsProps) {
   if (stars.length === 0) return null
   const columns = podiumOrder(stars)
+  const winner = allScores.find((e) => e.gameWinner)
   return (
     <section
       aria-label="Three stars of the game"
       className="@container border border-border bg-surface"
     >
-      <div className="px-3.5 pb-1 pt-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3.5 pb-1 pt-3">
         <h2 className="font-condensed text-[12px] font-semibold uppercase tracking-[0.16em] text-fg-4">
           <span aria-hidden className="pr-1 text-fg-5">
             ▰
           </span>
           Three Stars
         </h2>
+        {winner !== undefined ? (
+          <p className="font-condensed text-[12px] font-semibold uppercase tracking-[0.12em] text-fg-4">
+            Game winner{' '}
+            <b className="font-extrabold text-win">
+              {scoreNames[performerKey(winner)] ?? winner.gamertag}
+            </b>
+          </p>
+        ) : null}
       </div>
       <div
         className={`grid gap-x-1 pt-3 [background:radial-gradient(60%_300px_at_50%_0%,rgba(232,65,49,0.12),transparent_72%)] min-[641px]:gap-x-3 min-[641px]:px-3.5 min-[641px]:pb-3.5 min-[641px]:pt-5 ${

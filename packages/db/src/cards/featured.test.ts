@@ -22,7 +22,7 @@ void test('NHL 27 on 2026-10-08: leaders show their marquee badge, nobody shows 
     'Stick Menace': 'pgoals', // leading scorer
     silkyjoker85: 'pasts', // leading assists
     camrazz: 'pht', // leads hat tricks (also shots and dekes)
-    HenryTheBobJr: 'pshots',
+    HenryTheBobJr: 'pgwg', // game winners (Stick leads them, but already shows Goals)
     JoeyFlopfish: 'ptka',
     MrHomiecide: 'phits',
     Ordinary_Samich: 'pbrk',

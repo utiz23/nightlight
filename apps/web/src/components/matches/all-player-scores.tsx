@@ -262,6 +262,7 @@ function ScoreRow({
                 tone="muted"
               />
             ) : null}
+            {entry.gameWinner ? <GameWinnerPill /> : null}
           </span>
         </td>
         <td className={`${CELL} text-right text-fg-2`}>{entry.isGoalie ? dash : s.goals}</td>
@@ -332,6 +333,19 @@ function ScoreRow({
         </td>
       </tr>
     </>
+  )
+}
+
+/** Marks the player who scored the game winner. */
+function GameWinnerPill() {
+  return (
+    <span
+      title="Scored the game winner"
+      className="whitespace-nowrap border border-win/50 bg-win/10 px-1.5 py-px font-condensed text-[12px] font-extrabold uppercase leading-tight tracking-[0.14em] text-win"
+    >
+      <span aria-hidden>GWG</span>
+      <span className="sr-only">Game winner</span>
+    </span>
   )
 }
 

@@ -500,6 +500,7 @@ void test('the placement of a real DNF game follows from buildStarViews', () => 
 void test('season difference: every one of our players with a season average, by performer key', () => {
   const entry = (over: Partial<PlayerScoreEntry>): PlayerScoreEntry => ({
     ...performer({}),
+    gameWinner: false,
     ...over,
   })
   const entries = [

@@ -55,6 +55,7 @@ export function clubSeasonTotalsSql(ids: SQL): SQL {
         COALESCE(SUM(COALESCE(p.assists, 0)), 0)::int AS "assists",
         COALESCE(SUM(COALESCE(p.shots, 0)), 0)::int AS "shots",
         (COUNT(*) FILTER (WHERE p.goals >= 3))::int AS "hatTricks",
+        COALESCE(SUM(COALESCE(p.game_winning_goals, 0)), 0)::int AS "gameWinners",
         COALESCE(SUM(COALESCE(p.hits, 0)), 0)::int AS "hits",
         COALESCE(SUM(COALESCE(p.faceoff_wins, 0)), 0)::int AS "faceoffWins",
         COALESCE(SUM(COALESCE(p.takeaways, 0)), 0)::int AS "takeaways",

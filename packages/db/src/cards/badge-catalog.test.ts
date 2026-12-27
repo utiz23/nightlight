@@ -9,8 +9,8 @@ import {
   poolOf,
 } from './badge-catalog.js'
 
-void test('21 families with unique ids, in BADGE_FAMILY_IDS order', () => {
-  assert.equal(BADGE_FAMILIES.length, 21)
+void test('22 families with unique ids, in BADGE_FAMILY_IDS order', () => {
+  assert.equal(BADGE_FAMILIES.length, 22)
   assert.deepEqual(
     BADGE_FAMILIES.map((f) => f.id),
     [...BADGE_FAMILY_IDS],
@@ -42,7 +42,7 @@ void test('every ladder has 30 strictly increasing positive thresholds', () => {
 void test('every family sits in a listed group; the goalie group is the goalie pool', () => {
   const groupIds = new Set(BADGE_GROUPS.map((g) => g.id))
   for (const f of BADGE_FAMILIES) assert.ok(groupIds.has(f.group), f.id)
-  assert.equal(BADGE_FAMILIES.filter((f) => poolOf(f) === 'skater').length, 15)
+  assert.equal(BADGE_FAMILIES.filter((f) => poolOf(f) === 'skater').length, 16)
   assert.deepEqual(
     BADGE_FAMILIES.filter((f) => poolOf(f) === 'goalie').map((f) => f.id),
     ['gg', 'gw', 'gsv', 'gdsv', 'gpoke', 'gso'],
@@ -62,6 +62,7 @@ void test('ladders match the season-cards spec (spot checks)', () => {
     pshots: 2500,
     pdekes: 800,
     pht: 100,
+    pgwg: 100,
     pbrk: 200,
     phits: 2000,
     pfo: 4000,

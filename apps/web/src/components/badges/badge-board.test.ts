@@ -31,17 +31,17 @@ void test('theme labels', () => {
   assert.equal(themeLabel(17), 'Frozen 2')
 })
 
-void test('a player with no badge rows: 21 locked badges in 5 groups', () => {
+void test('a player with no badge rows: 22 locked badges in 5 groups', () => {
   const b = buildBadgeBoard([])
-  assert.equal(b.total, 21)
+  assert.equal(b.total, 22)
   assert.equal(b.unlocked, 0)
   assert.equal(b.levels, 0)
-  assert.equal(b.maxLevels, 630)
+  assert.equal(b.maxLevels, 660)
   assert.deepEqual(
     b.groups.map((g) => [g.group.id, g.members.length, g.unlocked]),
     [
       ['games', 4, 0],
-      ['scoring', 6, 0],
+      ['scoring', 7, 0],
       ['physical', 2, 0],
       ['defense', 3, 0],
       ['goalie', 6, 0],

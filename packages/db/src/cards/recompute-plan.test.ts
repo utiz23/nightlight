@@ -7,6 +7,8 @@ const values = (partial: Partial<BadgeValues>): BadgeValues => ({
   ...emptyBadgeValues(),
   ...partial,
 })
+const allLevels = (level: number) =>
+  Object.fromEntries(Object.keys(emptyBadgeValues()).map((id) => [id, level]))
 const manual: CardStanding = { tier: 6, level: 10, pool: 'manual', mythicTheme: 'inferno' }
 
 void test('a hand-awarded (manual) standing is never re-written by a recompute', () => {
@@ -30,7 +32,7 @@ void test('a stats standing is written; the first computation writes but emits n
       [2, values({ pgoals: 30 })],
     ]),
     new Map([[1, { tier: 1, level: 1, pool: 'skater', mythicTheme: null }]]),
-    new Map([[1, { pgoals: 4 }]]),
+    new Map([[1, { ...allLevels(0), pgoals: 4 }]]),
   )
   const byId = new Map(plan.map((p) => [p.playerId, p]))
   assert.equal(byId.get(1)?.writeStanding, true)
@@ -44,9 +46,6 @@ void test('a stats standing is written; the first computation writes but emits n
   assert.equal(byId.get(2)?.firstRun, true)
   assert.deepEqual(byId.get(2)?.events, [])
 })
-
-const allLevels = (level: number) =>
-  Object.fromEntries(Object.keys(emptyBadgeValues()).map((id) => [id, level]))
 
 void test('rebase lowers a stored tier to the computed standing and emits no events', () => {
   const [p] = planCardRecompute(
@@ -88,4 +87,24 @@ void test('rebase with a level increase still emits no events', () => {
   assert.equal(p.levels.pgoals, 5)
   assert.equal(p.standing.level, 3)
   assert.deepEqual(p.events, [])
+})
+
+void test('the first run after a badge family is added is silent; the next run is normal', () => {
+  const old = Object.fromEntries(Object.entries(allLevels(0)).filter(([id]) => id !== 'pgwg'))
+  const totals = new Map([[1, values({ pgoals: 30, pgwg: 37 })]])
+  const stored = new Map<number, CardStanding>([
+    [1, { tier: 1, level: 1, pool: 'skater', mythicTheme: null }],
+  ])
+  const [first] = planCardRecompute(totals, stored, new Map([[1, old]]))
+  assert.ok(first)
+  assert.equal(first.levels.pgwg, 17)
+  assert.deepEqual(first.events, [])
+  const [next] = planCardRecompute(
+    new Map([[1, values({ pgoals: 30, pgwg: 40 })]]),
+    new Map([[1, first.standing]]),
+    new Map([[1, first.levels]]),
+  )
+  assert.deepEqual(next?.events, [
+    { kind: 'badge_level_up', familyId: 'pgwg', fromValue: 17, toValue: 18 },
+  ])
 })
