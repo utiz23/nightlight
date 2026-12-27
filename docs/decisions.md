@@ -8,10 +8,9 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                                                                           | My advice                                                                | Without an answer                          |
-| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------ |
-| Q20 | Starting Overall: deploy `worker` + `web` and refresh the stored profiles of NHL 26 and NHL 27?                    | Yes: no existing Overall or rank changes                                 | Cards keep "OVR IN 12 GAMES"               |
-| Q22 | Game-file stats + EA total readings: backup, migrations 0100 + 0101, import old readings, deploy `worker` + `web`? | Yes, outside a game night; soon, each game night without it loses detail | Fights, dekes and game winners stay hidden |
+| ID  | Question                                                                                        | My advice                                | Without an answer            |
+| --- | ----------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------- |
+| Q20 | Starting Overall: deploy `worker` + `web` and refresh the stored profiles of NHL 26 and NHL 27? | Yes: no existing Overall or rank changes | Cards keep "OVR IN 12 GAMES" |
 
 ## 2. Right now
 
@@ -73,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-27 17:15 · "merge both parts." → [game-file stats](tasks/2026-12-27-worker-game-file-stats.md) and [EA total readings](tasks/2026-12-27-worker-ea-total-readings.md) LIVE (0100, 0101, 128 old readings, `worker` + `web`).
 - 2026-12-27 17:08 · "lets go with your suggestions, for now we can draw from ea in these categories and in the future we will phase it out and only collect it organically." → EA's count comes back marked †; the worker keeps every change of EA's totals; our own count replaces EA's later. Built on `work/ea-total-readings`, waits for Q22.
 - 2026-12-27 16:55 · "we have captured every individual game this season, those dont include these stats?" + "yea" → three of the hidden stats are in the game files; built on `work/game-file-stats`, waits for Q22.
 - 2026-12-27 16:42 · "yes merge" → [club games only](tasks/2026-12-27-web-club-games-only.md) merged and LIVE (`web`; rollback `:rollback-he-2026-12-27-pre-club-only`).

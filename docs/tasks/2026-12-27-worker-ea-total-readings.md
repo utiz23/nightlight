@@ -1,6 +1,6 @@
 # Task: Save every change of EA's member totals, and show EA's count for the stats the files lack
 
-- **State:** Verify (waits for the operator: the live step, together with `work/game-file-stats`)
+- **State:** Deployed 2026-12-27 17:15 (0100 + 0101, old readings imported, `worker` + `web`; backup `eanhl-pre-0100-0101-2026-12-27.dump`; rollback `:rollback-he-2026-12-27-pre-0100`)
 - **Lane:** Database + Worker + Queries + Web
 - **Risk:** medium (new table, worker step, visible numbers)
 - **Slug:** ea-total-readings (branch `work/ea-total-readings`, on top of `work/game-file-stats`; same worktree)
