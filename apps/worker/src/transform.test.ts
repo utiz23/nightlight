@@ -106,7 +106,9 @@ void test('bgmWasHome=null on non-numeric club teamSide', () => {
 
 void test('game winners, clears and shutout periods come from the game file', () => {
   const read = (extra: Record<string, unknown>) => {
-    const payload = buildPayload({})
+    const payload = buildPayload({}) as {
+      players: Record<string, Record<string, Record<string, unknown>>>
+    }
     Object.assign(payload.players['19224']?.['1001'] ?? {}, extra)
     const s = transformMatch(payload, 1, '19224', 'gameType5').players[0]?.stats
     return [s?.gameWinningGoals, s?.pkClearZone, s?.shutoutPeriods]
