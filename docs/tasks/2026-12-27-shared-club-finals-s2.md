@@ -1,6 +1,6 @@
 # Task: Club Finals, Season 2
 
-- **State:** Verify (built; pictures sent; waits for the operator, Q27)
+- **State:** Deployed 2026-12-28 about 13:03 (`worker` + `web`, `f9d3a43f`; rollback `:rollback-he-2026-12-28-pre-finals-s2`; backup `eanhl-pre-finals-s2-2026-12-28.dump`)
 - **Lane:** Worker + Web
 - **Risk:** medium (finals rounds feed the site, Discord, the reporters and the lineup post)
 - **Slug:** club-finals-s2
