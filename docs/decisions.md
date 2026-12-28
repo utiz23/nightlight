@@ -8,11 +8,9 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                                  | My advice              | Without an answer                                |
-| --- | ------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------ |
-| Q28 | Put the new AI budget rules live (`news`, `press`, `frontoffice`, `web`)? | Yes, before the finals | From 01-01 the bots can use up the credits early |
-| Q29 | Post the two finals build-up posts (Rink, Bunk)?                          | Yes                    | No build-up                                      |
-| Q25 | Game 3573, 3rd goal: which assists did the game show?                     | -                      | No stat is changed                               |
+| ID  | Question                                              | My advice | Without an answer  |
+| --- | ----------------------------------------------------- | --------- | ------------------ |
+| Q25 | Game 3573, 3rd goal: which assists did the game show? | -         | No stat is changed |
 
 ## 2. Right now
 
@@ -74,7 +72,8 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
-- 2026-12-28 13:04 · "Review the api usage budgeting, some nights need less, some need more. figure it out" → [task](tasks/2026-12-28-discord-news-budget.md), built, waits for Q28.
+- 2026-12-28 16:56 · "yes merge the budget rules, deploy, and post both messages" → budget rules LIVE; Rink posted in #chel; Bunk is set for 12-30 19:00.
+- 2026-12-28 13:04 · "Review the api usage budgeting, some nights need less, some need more. figure it out" → [task](tasks/2026-12-28-discord-news-budget.md), built (now live).
 - 2026-12-28 12:58 · "yes do all three, then write the build-up posts" → finals round count + Home page card LIVE; the 12-26 recap article now says 145 to 59 shots; the send-down, suspension and tryout stories are closed; the posts are written, Q29.
 - 2026-12-27 23:41 · "yes merge the leaders fix and deploy the website" → LIVE (`web`). "btw finals start in 4 days" → task [Club Finals S2](tasks/2026-12-27-shared-club-finals-s2.md) proposed.
 - 2026-12-27 21:44 · "yes merge both and deploy the website" → goalie line on the night card and the current card on Discord unlock pictures LIVE (`web`).

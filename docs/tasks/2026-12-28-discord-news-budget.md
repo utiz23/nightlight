@@ -1,6 +1,6 @@
 # Task: AI budget that follows the credits and the season
 
-- **State:** Verify (built on `work/news-budget`; waits for the operator, Q28)
+- **State:** Deployed 2026-12-28 16:56 (`737d2173`; rollback `:rollback-he-2026-12-28-pre-budget`)
 - **Lane:** Worker/Discord + Web labels
 - **Risk:** medium (decides when the reporters write)
 - **Slug:** news-budget
@@ -31,3 +31,4 @@ Operator 12-28: "Review the api usage budgeting, some nights need less, some nee
 - Tests: discord news 462, press 769, the rest 1320; web 1388; db news and admin hub 396; types OK.
 - Not done: no paid run (the savings are an estimate), no Verifier, the exact renewal day is from the operator's 10-24 note.
 - Left alone: the story editor's $0.50 a night (it stays in `log`), the $100 limit.
+- Live check: four services started clean, five pages 200. The real savings show after a few game nights.
