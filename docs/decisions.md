@@ -8,9 +8,9 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                              | My advice | Without an answer  |
-| --- | ----------------------------------------------------- | --------- | ------------------ |
-| Q25 | Game 3573, 3rd goal: which assists did the game show? | -         | No stat is changed |
+| ID  | Question                                                            | My advice | Without an answer                   |
+| --- | ------------------------------------------------------------------- | --------- | ----------------------------------- |
+| Q25 | Put the two assists of game 3573 live (new table, `worker`, `web`)? | Yes       | Silky and Erb stay one assist short |
 
 ## 2. Right now
 
@@ -72,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-28 17:14 · "the 3rd goal was unassisted, but should have had the assits I told you." → [stat corrections](tasks/2026-12-28-worker-stat-corrections.md) built, waits for Q25.
 - 2026-12-28 16:56 · "yes merge the budget rules, deploy, and post both messages" → budget rules LIVE; Rink posted in #chel; Bunk is set for 12-30 19:00.
 - 2026-12-28 13:04 · "Review the api usage budgeting, some nights need less, some need more. figure it out" → [task](tasks/2026-12-28-discord-news-budget.md), built (now live).
 - 2026-12-28 12:58 · "yes do all three, then write the build-up posts" → finals round count + Home page card LIVE; the 12-26 recap article now says 145 to 59 shots; the send-down, suspension and tryout stories are closed; the posts are written, Q29.
