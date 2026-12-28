@@ -1,6 +1,6 @@
 # Task: A night in goal takes a player off the Home page leaders
 
-- **State:** Verify (built; waits for the operator, Q26)
+- **State:** Deployed (`web`, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-leaders`)
 - **Lane:** Web
 - **Risk:** low (who is on the Home page scoring lists)
 - **Slug:** leaders-goalie (branch `work/leaders-goalie`, worktree `.claude/worktrees/leaders-goalie`)
@@ -19,3 +19,4 @@
 ## Log
 
 - 2026-12-27 22:10 Lead6: cause found, fix built.
+- 2026-12-27 23:41 Lead6: operator "yes merge the leaders fix and deploy the website"; live: Stick Menace first in points (523) and goals (259).

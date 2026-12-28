@@ -1,17 +1,17 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-27 22:10** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-27 23:41** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                              | My advice | Without an answer                                                  |
-| --- | ----------------------------------------------------- | --------- | ------------------------------------------------------------------ |
-| Q26 | Put the leaders fix live (`web`)?                     | Yes       | Stick Menace stays off the Home page leaders until he skates again |
-| Q25 | Game 3573, 3rd goal: which assists did the game show? | -         | No stat is changed                                                 |
+| ID  | Question                                                                           | My advice | Without an answer                                               |
+| --- | ---------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
+| Q27 | Club Finals start about 12-31: fix the run count and put the Home page parts back? | Yes, both | The first finals game is counted in round 3 of the November run |
+| Q25 | Game 3573, 3rd goal: which assists did the game show?                              | -         | No stat is changed                                              |
 
 ## 2. Right now
 
@@ -73,6 +73,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-27 23:41 · "yes merge the leaders fix and deploy the website" → LIVE (`web`). "btw finals start in 4 days" → task [Club Finals S2](tasks/2026-12-27-shared-club-finals-s2.md) proposed.
 - 2026-12-27 21:44 · "yes merge both and deploy the website" → goalie line on the night card and the current card on Discord unlock pictures LIVE (`web`).
 - 2026-12-27 20:31 · "yes merge the loading error fix and deploy it" → [email fix](tasks/2026-12-27-web-email-hydration.md) LIVE (`web`; rollback `:rollback-he-2026-12-27-pre-email-fix`). A rarer second cause on /stats is still open.
 - 2026-12-27 18:30 · "yes" (find the cause of the loading error, build a fix, show it first) → cause: Cloudflare rewrites the footer email address before React checks the page. Built on `work/email-hydration`, waits for Q24.
