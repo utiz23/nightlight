@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  currentClubFinals,
   clubFinalsBanner,
   clubFinalsContextLine,
   clubFinalsLabel,
   clubFinalsMatchIds,
   clubFinalsOutcome,
+  clubFinalsReached,
+  clubFinalsRecordLine,
   clubFinalsRoundHeader,
   clubFinalsRoundKey,
+  clubFinalsRunAlive,
   clubFinalsCardLabel,
   clubFinalsShortLabel,
+  clubFinalsSituation,
   finalsRoundGamesUpTo,
   parseFinalsRound,
   seriesPanelView,
@@ -178,6 +183,101 @@ describe('context line', () => {
   })
 })
 
+describe('playoff situation', () => {
+  const g = (over: Partial<Parameters<typeof clubFinalsSituation>[1] & object> = {}) => ({
+    roundWon: false,
+    finalWon: false,
+    eliminated: false,
+    roundWinsAfter: 0,
+    roundLossesAfter: 0,
+    ...over,
+  })
+
+  it('is empty with no game, after the end of a run, or when nothing is special', () => {
+    assert.equal(clubFinalsSituation(2, null), null)
+    assert.equal(clubFinalsSituation(1, g({ eliminated: true })), null)
+    assert.equal(clubFinalsSituation(4, g({ finalWon: true })), null)
+    assert.equal(clubFinalsSituation(2, g({ roundWinsAfter: 2, roundLossesAfter: 2 })), null)
+  })
+
+  it('says one win from the next round, the final or the title', () => {
+    assert.equal(
+      clubFinalsSituation(1, g({ roundWinsAfter: 3 }))?.text,
+      'One win from the next round',
+    )
+    assert.equal(clubFinalsSituation(3, g({ roundWinsAfter: 3 }))?.text, 'One win from the final')
+    assert.equal(clubFinalsSituation(4, g({ roundWinsAfter: 3 }))?.text, 'One win from the title')
+    assert.equal(clubFinalsSituation(4, g({ roundWinsAfter: 3 }))?.tone, 'chance')
+  })
+
+  it('warns at one loss from elimination, and at 3-3', () => {
+    assert.deepEqual(clubFinalsSituation(2, g({ roundLossesAfter: 3 })), {
+      tone: 'danger',
+      text: 'One loss from elimination',
+    })
+    assert.equal(
+      clubFinalsSituation(2, g({ roundWinsAfter: 3, roundLossesAfter: 3 }))?.text,
+      'Win or go home',
+    )
+  })
+
+  it('welcomes a round won', () => {
+    assert.equal(clubFinalsSituation(3, g({ roundWon: true }))?.text, 'Round won. On to round 3')
+    assert.equal(clubFinalsSituation(4, g({ roundWon: true }))?.text, 'Round won. On to the final')
+  })
+})
+
+describe('record line', () => {
+  const att = (over = {}) => ({
+    attempt: 3,
+    status: 'eliminated' as const,
+    wins: 13,
+    losses: 9,
+    roundReached: 4,
+    ...over,
+  })
+
+  it('is null when no attempt is derived', () => {
+    assert.equal(clubFinalsRecordLine([], null, null), null)
+  })
+
+  it('shows the best attempt, and the current one only while it runs', () => {
+    const quiet = clubFinalsRecordLine([att()], null, att())
+    assert.deepEqual(quiet, { best: '13–9 · Reached the final', current: null })
+    const running = att({
+      attempt: 4,
+      status: 'active' as const,
+      wins: 2,
+      losses: 1,
+      roundReached: 1,
+    })
+    const alive = clubFinalsRecordLine(
+      [att(), running],
+      { round: 1, attemptWins: 2, attemptLosses: 1 },
+      att(),
+    )
+    assert.equal(alive?.current, 'Attempt 4 · Round 1 · 2–1')
+  })
+
+  it('knows when a run is alive', () => {
+    assert.equal(clubFinalsRunAlive([att(), att({ status: 'active' as const })], {}), true)
+    assert.equal(clubFinalsRunAlive([att({ status: 'active' as const })], null), false)
+    assert.equal(clubFinalsRunAlive([att({ status: 'active' as const }), att()], {}), false)
+    assert.equal(clubFinalsRunAlive([att({ status: 'final_won' as const })], {}), false)
+    assert.equal(clubFinalsRunAlive([], {}), false)
+  })
+
+  it('says unknown (null) for a best attempt it does not have', () => {
+    assert.equal(clubFinalsRecordLine([att()], null, null)?.best, null)
+  })
+
+  it('words the furthest round', () => {
+    assert.equal(clubFinalsReached(att({ roundReached: 2 })), 'Reached round 2')
+    assert.equal(clubFinalsReached(att({ status: 'active', roundReached: 4 })), 'In the final')
+    assert.equal(clubFinalsReached(att({ status: 'final_won' })), 'Won the final')
+  })
+})
+
 describe('filter helpers', () => {
   const attempts = [
     {
@@ -202,4 +302,42 @@ describe('filter helpers', () => {
     assert.equal(parseFinalsRound(undefined), null)
     assert.equal(parseFinalsRound(['2']), null)
   })
+})
+
+const finalsRun = (attempt: number, from: string, to: string, roundReached: number, wins = 0) => ({
+  attempt,
+  startedAt: new Date(from),
+  endedAt: new Date(to),
+  roundReached,
+  wins,
+  losses: 1,
+})
+const SEASON_2 = new Date('2026-11-19T00:00:00Z')
+
+void it("currentClubFinals: only this season's runs, with their own best", () => {
+  const old = finalsRun(1, '2026-11-07T03:00:00Z', '2026-11-13T01:00:00Z', 4, 13)
+  const a = finalsRun(4, '2027-01-01T02:00:00Z', '2027-01-02T02:00:00Z', 2, 5)
+  const b = finalsRun(5, '2027-01-02T03:00:00Z', '2027-01-03T02:00:00Z', 1, 2)
+  const cur = currentClubFinals(
+    { attempts: [old, a, b], best: old },
+    SEASON_2,
+    new Date('2027-01-03T03:00:00Z'),
+  )
+  assert.deepEqual(
+    cur?.attempts.map((x) => x.attempt),
+    [4, 5],
+  )
+  assert.equal(cur?.best?.attempt, 4)
+})
+
+void it('currentClubFinals: nothing before the first game, after the season, or 14 days later', () => {
+  const old = finalsRun(3, '2026-11-14T01:00:00Z', '2026-11-15T01:00:00Z', 2, 8)
+  const run = finalsRun(4, '2027-01-10T02:00:00Z', '2027-01-13T02:00:00Z', 2, 5)
+  const at = (iso: string, start: Date | null, xs = [old, run]) =>
+    currentClubFinals({ attempts: xs, best: null }, start, new Date(iso))
+  assert.equal(at('2026-11-20T00:00:00Z', SEASON_2, [old]), null)
+  assert.equal(at('2027-01-15T00:00:00Z', new Date('2027-01-14T00:00:00Z')), null)
+  assert.equal(at('2027-01-28T00:00:00Z', null), null)
+  assert.equal(at('2027-01-13T03:00:00Z', SEASON_2)?.attempts.length, 1)
+  assert.equal(at('2027-01-13T03:00:00Z', SEASON_2, []), null)
 })

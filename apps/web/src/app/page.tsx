@@ -17,9 +17,14 @@ import {
   getCardProgressForPlayers,
   getClubMemberIds,
   getHistoricalClubTeamStatsBatch,
+  getClubFinalsOverview,
+  getClubFinalsBadge,
   getEnginePeriodStrips,
+  getClubFinalsBadges,
+  type ClubFinalsBadge,
 } from '@eanhl/db/queries'
 import { redirect } from 'next/navigation'
+import { ClubFinalsCard } from '@/components/club-finals/club-finals-card'
 import { LatestResult } from '@/components/home/latest-result'
 import { PlayerCarousel } from '@/components/home/player-carousel'
 import { ScoringLeadersPanel } from '@/components/home/leaders-section'
@@ -33,6 +38,7 @@ import { scoringSkaters } from '@/lib/scoring-skaters'
 import { loadPublicContracts } from '@/lib/contracts/load'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Panel } from '@/components/ui/panel'
+import { clubFinalsRecordLine, clubFinalsRunAlive, currentClubFinals } from '@/lib/club-finals-view'
 import { resolveTitleFromSlug } from '@/lib/title-resolver'
 import { loadTitleRecords } from '@/lib/title-records'
 
@@ -134,9 +140,15 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
     },
   })
 
-  // Club Finals left the home page on 2026-11-21 (the finals were over); game pages keep their
-  // badges. Task docs/tasks/2026-11-21-web-home-club-finals-off.md says how to bring it back.
-  const [fetched, titleRecords] = await Promise.all([criticalPromise, titleRecordsPromise])
+  // Club Finals rounds (CF1): stored by the worker. A failure (also before migration 0083) only
+  // leaves the card out.
+  const clubFinalsPromise = getClubFinalsOverview(gameTitle.id).catch(() => null)
+
+  const [fetched, titleRecords, finalsOverview] = await Promise.all([
+    criticalPromise,
+    titleRecordsPromise,
+    clubFinalsPromise,
+  ])
 
   if (fetched === null) {
     return (
@@ -152,6 +164,12 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   const lastMatch = recentMatches[0] ?? null
   const latestClubRecord = officialRecord ?? null
 
+  // Club Finals marks (CF3) for the latest game and the recent strip: stored rows, fail soft.
+  const finalsBadgeIds = recentMatches.map((m) => m.id)
+  const [lastMatchFinals, recentFinals] = await Promise.all([
+    lastMatch === null ? Promise.resolve(null) : getClubFinalsBadge(lastMatch.id).catch(() => null),
+    getClubFinalsBadges(finalsBadgeIds).catch(() => new Map<number, ClubFinalsBadge>()),
+  ])
   // Goals by period read from video (P1, goals only) for the latest game; fails soft.
   const lastMatchPeriods =
     lastMatch === null
@@ -195,6 +213,21 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   ])
   // The deals are about now: an earlier title's cards show no cap hit.
   const deals = contracts.clock?.currentTitleId === gameTitle.id ? contracts.views : []
+  // Only the finals of the running season: older runs stay on the game pages.
+  const clubFinals =
+    finalsOverview === null
+      ? null
+      : currentClubFinals(
+          finalsOverview,
+          contracts.clock?.calendar.seasons[contracts.clock.currentIndex]?.startsAt ?? null,
+          new Date(),
+        )
+  const finalsRunAlive =
+    clubFinals !== null && clubFinalsRunAlive(clubFinals.attempts, clubFinals.panel)
+  const finalsRecord =
+    clubFinals === null
+      ? null
+      : clubFinalsRecordLine(clubFinals.attempts, clubFinals.panel, clubFinals.best)
   const featuredCards = featuredPlayers.map((p) =>
     cardFromRosterRow(p, cardSummaries.get(p.playerId), undefined, {
       overall: overalls.get(p.playerId),
@@ -217,6 +250,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
   return (
     <MemberLinks>
       <div className="space-y-8">
+        {/* 0a. PLAYOFF MODE — while a Club Finals attempt runs, its card goes to the very top (CF3) */}
+        {finalsRunAlive && clubFinals !== null && <ClubFinalsCard overview={clubFinals} />}
+
         {/* Page header — team identity first */}
         <div className="flex items-baseline gap-3">
           <h1 className="font-condensed text-2xl font-semibold uppercase tracking-widest text-zinc-50">
@@ -226,6 +262,9 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
             {gameTitle.name}
           </span>
         </div>
+
+        {/* 0. CLUB FINALS — one quiet line when no attempt runs (CF1); the running card is above */}
+        {!finalsRunAlive && clubFinals !== null && <ClubFinalsCard overview={clubFinals} />}
 
         {/* 1. LATEST RESULT */}
         {lastMatch !== null && (
@@ -237,6 +276,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               opponentCrestUseBaseAsset={lastMatchOpponent?.useBaseAsset ?? null}
               faceoffs={lastMatchFaceoffs}
               divisionName={seasonRank?.divisionName ?? null}
+              clubFinals={lastMatchFinals}
               periods={lastMatchPeriods}
             />
           </section>
@@ -277,13 +317,14 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           recentResults={recentMatches.map((m) => ({ result: m.result, playedAt: m.playedAt }))}
           streak={currentStreak(results)}
           gameTitleName={gameTitle.name}
+          clubFinals={finalsRecord}
         />
 
         {/* 5. RECENT RESULTS */}
         {recentMatches.length > 1 && (
           <section className="space-y-3">
             <SectionHeader label="Recent Results" />
-            <RecentGamesStrip matches={recentMatches.slice(1, 6)} />
+            <RecentGamesStrip matches={recentMatches.slice(1, 6)} clubFinals={recentFinals} />
           </section>
         )}
 

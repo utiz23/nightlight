@@ -271,3 +271,47 @@ void test('replay: every panel read matches the derived state after the last gam
   assert.equal(compared, PANEL_READS.length)
   assert.equal(compared, 11)
 })
+
+/** The games of `letters`, moved `days` later. */
+function later(letters: string, startId: number, days: number): FinalsGameInput[] {
+  return seq(letters, startId).map((g) => ({
+    ...g,
+    playedAt: new Date(g.playedAt.getTime() + days * 86_400_000),
+  }))
+}
+
+void test('new finals: a run left open does not go on; the first new game is round 1, game 1', () => {
+  // 11-07: two rounds won, run still open. 54 days later: the finals of the next season.
+  const d = deriveClubFinals([...seq('WWWWWWWW'), ...later('LW', 100, 54)])
+  const first = d.states[8]
+  assert.deepEqual(
+    [first?.attempt, first?.round, first?.gameInRound, first?.roundResults],
+    [2, 1, 1, 'L'],
+  )
+  assert.deepEqual([d.states[9]?.attemptWinsAfter, d.states[9]?.attemptLossesAfter], [1, 1])
+  assert.deepEqual(
+    d.attempts.map((a) => [a.attempt, a.games, a.wins, a.roundsWon, a.status]),
+    [
+      [1, 8, 8, 2, 'active'],
+      [2, 2, 1, 0, 'active'],
+    ],
+  )
+})
+
+void test('new finals: no attempt number is skipped after an eliminated run', () => {
+  const d = deriveClubFinals([...seq('LLLL'), ...later('W', 100, 54)])
+  assert.equal(d.states[4]?.attempt, 2)
+  assert.equal(d.states[4]?.round, 1)
+})
+
+void test('new finals: games after a won final are placed again', () => {
+  const d = deriveClubFinals([...seq('WWWW'.repeat(4) + 'W'), ...later('W', 100, 54)])
+  assert.deepEqual(d.unplacedMatchIds, [17])
+  assert.deepEqual([d.states[16]?.attempt, d.states[16]?.round], [2, 1])
+})
+
+void test('a break of under 14 days inside one finals keeps the run', () => {
+  const d = deriveClubFinals([...seq('WW'), ...later('W', 100, 13)])
+  assert.equal(d.attempts.length, 1)
+  assert.equal(d.states[2]?.gameInRound, 3)
+})

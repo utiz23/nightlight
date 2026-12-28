@@ -8,10 +8,13 @@
  *   - A round is first to 4 wins.
  *   - 4 losses in a round end the whole attempt: the panel goes back to round 1, 0-0 (RETRY).
  *   - Round 4 is the final.
+ *   - Club Finals opens for about two weeks per club season. After a break of more than
+ *     NEW_FINALS_GAP_DAYS a new run starts at round 1. A run left open by the old finals stays
+ *     `active` in the table: the readers (news memory, ready ping, home page) treat it as closed.
  *   - A DNF or an OT loss counts as a loss (the 3-skater DNF of 2026-11-07 counts too).
  *
  * Not known yet (so never guessed): what happens after a win of round 4. Games after a won final
- * get no state; the caller reports them as "unplaced".
+ * (in the same finals) get no state; the caller reports them as "unplaced".
  *
  * Which games count: gameType10 with EA code 10 (6v6 Club Finals). Code 206 (3v3, also in
  * gameType10) does not count: with it left out, the games before the 2026-11-12 reset add up
@@ -21,6 +24,8 @@
 export const WINS_TO_ADVANCE = 4
 export const LOSSES_TO_ELIMINATE = 4
 export const FINAL_ROUND = 4
+/** Longer than one finals period, shorter than the wait for the next (11-14 to about 12-31). */
+export const NEW_FINALS_GAP_DAYS = 14
 
 export type FinalsResult = 'WIN' | 'LOSS' | 'OTL' | 'DNF'
 
@@ -106,7 +111,21 @@ export function deriveClubFinals(input: readonly FinalsGameInput[]): ClubFinalsD
   // After a won final the state is unknown: every later game is unplaced.
   let afterWonFinal = false
 
+  let previousAt: Date | null = null
   for (const game of games) {
+    const newFinals =
+      previousAt !== null &&
+      game.playedAt.getTime() - previousAt.getTime() > NEW_FINALS_GAP_DAYS * 86_400_000
+    previousAt = game.playedAt
+    if (newFinals && (current !== null || afterWonFinal)) {
+      current = null
+      afterWonFinal = false
+      attempt += 1
+      round = 1
+      results = ''
+      attemptWins = 0
+      attemptLosses = 0
+    }
     if (afterWonFinal) {
       unplacedMatchIds.push(game.matchId)
       continue
