@@ -1,6 +1,6 @@
 # Task: The brief loading error (React 418) on every page
 
-- **State:** Verify (waits for the operator: `web` deploy)
+- **State:** Deployed (`web`, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-email-fix`)
 - **Lane:** Web
 - **Risk:** low (how four email addresses are written into the page; same look, same links)
 - **Slug:** email-hydration (branch `work/email-hydration`, worktree `.claude/worktrees/email-hydration`)
@@ -31,9 +31,11 @@ error cannot come back if Cloudflare ignores the markers. A test fails when any 
   (the same change to plain footer text): the error on 7 of 7. A first version of this test looked too early and had a wrong control.
 - **Known failure, not from this change:** `legal-http` test 23 (1 of 38): the data policy page and its draft differ. The earlier notes
   "23 fails" and "`test:http-legal` 23" mean test number 23, one failure.
-- **Not done:** Cloudflare itself can only be tested after the deploy. No Verifier, no WebKit.
+- **Not done:** no Verifier, no WebKit.
 - **Side effect:** the addresses are plain in the page again, so spam bots can read them.
 
 ## Log
 
-- 2026-12-27 Lead6: cause proven, fix built. Resume: after the OK, deploy `web`, then load the live pages with the script blocked.
+- 2026-12-27 Lead6: cause proven, fix built.
+- 2026-12-27 20:31 Lead6: operator OK, merged, deployed. Live: Cloudflare no longer rewrites the address; script blocked = 0 errors in 24 loads (before: 20 of 20).
+- 2026-12-27 20:31 Lead6: a second, rarer cause is left on /stats: 2 errors in 81 loads (418, args "HTML"); 0 in 41 on a player page. Resume: find it (a new task).
