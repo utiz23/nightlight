@@ -1,16 +1,17 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-27 20:31** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-27 21:41** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question           | My advice | Without an answer |
-| --- | ------------------ | --------- | ----------------- |
-| -   | Nothing waits here | -         | -                 |
+| ID  | Question                                                       | My advice | Without an answer                 |
+| --- | -------------------------------------------------------------- | --------- | --------------------------------- |
+| Q24 | Put the goalie line and the fixed unlock picture live (`web`)? | Yes       | Tonight's card has no goalie line |
+| Q25 | Game 3573, 3rd goal: which assists did the game show?          | -         | No stat is changed                |
 
 ## 2. Right now
 
