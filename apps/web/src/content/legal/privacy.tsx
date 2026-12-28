@@ -1,3 +1,4 @@
+import { EmailAddress } from '@/components/ui/email-address'
 import type { ReactNode } from 'react'
 import type { LegalPageSection } from '@/components/legal/legal-page'
 import { P, UL, LI, Strong, Em, Code, MailLink, DocLink } from '@/components/legal/legal-prose'
@@ -282,7 +283,10 @@ export const sections: LegalPageSection[] = [
         </P>
         <P>
           <Strong>Security reports.</Strong> If you need to report a security vulnerability, use{' '}
-          <Code>security@boogeymen.app</Code>. That address is for vulnerability reports only.
+          <Code>
+            <EmailAddress address="security@boogeymen.app" />
+          </Code>
+          . That address is for vulnerability reports only.
         </P>
       </>
     ),

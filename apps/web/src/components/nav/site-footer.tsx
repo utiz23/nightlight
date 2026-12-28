@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { EmailAddress } from '@/components/ui/email-address'
 import { LEGAL_DOCS, activeLegalNotice, legalHref } from '@/lib/legal/legal-docs'
 
 const LINK_CLASS =
@@ -90,9 +91,7 @@ export function SiteFooter() {
           <p className="font-condensed text-[11px] font-semibold uppercase tracking-[0.22em] text-fg-4">
             Contact
           </p>
-          <a href="mailto:webmaster@boogeymen.app" className={`text-sm ${LINK_CLASS}`}>
-            webmaster@boogeymen.app
-          </a>
+          <EmailAddress address="webmaster@boogeymen.app" linkClassName={`text-sm ${LINK_CLASS}`} />
         </div>
       </div>
 

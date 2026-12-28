@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { EmailAddress } from '@/components/ui/email-address'
 import { legalHref, type LegalSlug } from '@/lib/legal/legal-docs'
 
 const LINK_CLASS =
@@ -42,11 +43,7 @@ export function Code({ children }: { children: ReactNode }) {
  * (d)).
  */
 export function MailLink({ address }: { address: string }) {
-  return (
-    <a href={`mailto:${address}`} className={LINK_CLASS}>
-      {address}
-    </a>
-  )
+  return <EmailAddress address={address} linkClassName={LINK_CLASS} />
 }
 
 /**
