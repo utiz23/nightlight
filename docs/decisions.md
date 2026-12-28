@@ -1,17 +1,17 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-27 23:41** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-28 00:27** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                                           | My advice | Without an answer                                               |
-| --- | ---------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
-| Q27 | Club Finals start about 12-31: fix the run count and put the Home page parts back? | Yes, both | The first finals game is counted in round 3 of the November run |
-| Q25 | Game 3573, 3rd goal: which assists did the game show?                              | -         | No stat is changed                                              |
+| ID  | Question                                                                           | My advice         | Without an answer                      |
+| --- | ---------------------------------------------------------------------------------- | ----------------- | -------------------------------------- |
+| Q27 | Put the finals round count (`worker`) and the Home page finals parts (`web`) live? | Yes, before 12-31 | The first finals game shows as round 3 |
+| Q25 | Game 3573, 3rd goal: which assists did the game show?                              | -                 | No stat is changed                     |
 
 ## 2. Right now
 
