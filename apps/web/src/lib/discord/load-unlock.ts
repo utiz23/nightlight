@@ -1,5 +1,6 @@
 import { describeUnlock, type DiscordUnlock } from '@eanhl/db/discord'
 import {
+  getActiveGameTitleId,
   getCardProgressForPlayers,
   getClubMemberIds,
   getEARoster,
@@ -9,6 +10,8 @@ import {
 } from '@eanhl/db/queries'
 import { cardFromRosterRow } from '@/components/cards/card-adapters'
 import type { CardViewModel } from '@/components/cards/card-model'
+import { loadPublicContracts } from '@/lib/contracts/load'
+import { loadCardOveralls } from '@/lib/overall/load-card-overalls'
 
 /**
  * One unlock's message data and graphic. Null (⇒ 404, the poster skips it)
@@ -25,13 +28,23 @@ export async function loadDiscordUnlock(eventId: number): Promise<{
   const d = describeUnlock(ev, { mythicTheme: ev.mythicTheme })
   if (!d) return null
 
-  const [roster, carryOvers, summaries] = await Promise.all([
+  const isActive = (await getActiveGameTitleId().catch(() => null)) === ev.gameTitleId
+  // The Overall and the cap hit fail soft, as on the site: the card then keeps the jersey corner.
+  const [roster, carryOvers, summaries, overalls, contracts] = await Promise.all([
     getEARoster(ev.gameTitleId),
     getRosterCarryOvers(ev.gameTitleId),
     getCardProgressForPlayers([ev.playerId], ev.gameTitleId),
+    loadCardOveralls({ id: ev.gameTitleId, isActive }, [ev.playerId]),
+    loadPublicContracts(),
   ])
   const row = [...roster, ...carryOvers].find((r) => r.playerId === ev.playerId)
-  const base = row ? cardFromRosterRow(row, summaries.get(ev.playerId)) : null
+  const deals = contracts.clock?.currentTitleId === ev.gameTitleId ? contracts.views : []
+  const base = row
+    ? cardFromRosterRow(row, summaries.get(ev.playerId), undefined, {
+        overall: overalls.get(ev.playerId),
+        contract: deals.find((d) => d.playerId === ev.playerId),
+      })
+    : null
   const card =
     base === null
       ? null

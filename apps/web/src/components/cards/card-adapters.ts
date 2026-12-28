@@ -58,7 +58,7 @@ export interface CardSummaryInput {
   bestBadge: { familyId: BadgeFamilyId; level: number } | null
 }
 
-/** What the site's own cards add to a roster row; the Discord pictures pass nothing. */
+/** What the site's own cards add to a roster row; the Discord lineup pictures pass nothing. */
 export interface CardExtras {
   overall?: CardOverall | null | undefined
   contract?: CardContractInput | null | undefined
