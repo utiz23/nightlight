@@ -21,7 +21,7 @@ const card = (): DiscordNightCard => ({
   shutouts: 3,
   results: [{ result: 'WIN', opponent: 'Cookie Jars', scoreFor: 5, scoreAgainst: 0 }],
   scorers: [{ name: 'Silky', gp: 10, goals: 14, assists: 13, points: 27 }],
-  goalies: [{ name: 'Samich', gp: 3, saves: 43, shotsAgainst: 61, goalsAgainst: 18 }],
+  goalies: [{ name: 'Samich', gp: 3, saves: 43, shotsAgainst: 61 }],
   milestones: [{ name: 'Erb', stat: 'goals', value: 100 }],
   title: { name: 'NHL 27', record: { wins: 137, losses: 62, otl: 9 } },
   lastGameEndedAt: '2026-12-19T05:01:00.000Z',

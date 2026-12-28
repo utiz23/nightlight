@@ -376,7 +376,6 @@ void test('goalies: most games first, the site name, at most three; none on an A
     gp,
     saves,
     shotsAgainst: saves + goalsAgainst,
-    goalsAgainst,
   })
   const c = must(
     input({
@@ -393,7 +392,6 @@ void test('goalies: most games first, the site name, at most three; none on an A
     gp: 3,
     saves: 43,
     shotsAgainst: 61,
-    goalsAgainst: 18,
   })
   assert.deepEqual(parseDiscordNightCard(JSON.parse(JSON.stringify(c))), c)
   assert.deepEqual(must(input()).goalies, [])

@@ -50,7 +50,6 @@ export interface NightGoalie {
   gp: number
   saves: number
   shotsAgainst: number
-  goalsAgainst: number
 }
 
 export interface NightMilestone {
@@ -167,7 +166,6 @@ function parseGoalie(v: unknown, path: string): NightGoalie {
     gp: int(o['gp'], `${path}.gp`),
     saves: int(o['saves'], `${path}.saves`),
     shotsAgainst: int(o['shotsAgainst'], `${path}.shotsAgainst`),
-    goalsAgainst: int(o['goalsAgainst'], `${path}.goalsAgainst`),
   }
 }
 

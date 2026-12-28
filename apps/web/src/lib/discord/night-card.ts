@@ -43,7 +43,6 @@ export interface NightCardGoalieInput {
   gp: number
   saves: number
   shotsAgainst: number
-  goalsAgainst: number
 }
 
 export interface NightCardTotals {
@@ -180,7 +179,6 @@ export function buildNightCard(input: NightCardInput): DiscordNightCard | null {
       gp: g.gp,
       saves: g.saves,
       shotsAgainst: g.shotsAgainst,
-      goalsAgainst: g.goalsAgainst,
     }))
 
   const zero: NightCardTotals = { goals: 0, assists: 0, points: 0, games: 0 }

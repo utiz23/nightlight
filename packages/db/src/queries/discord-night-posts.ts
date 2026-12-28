@@ -453,15 +453,13 @@ export interface NightCardGoalieRow {
   gp: number
   saves: number
   shotsAgainst: number
-  goalsAgainst: number
 }
 
 /** One row per PERSON in goal over the given (counted) games; the worker's AI goalies are left out. */
 export function listNightCardGoaliesSql(matchIds: readonly number[]): SQL {
   return sql`
     select pms.player_id, p.gamertag, count(*) as gp,
-      coalesce(sum(pms.saves), 0) as saves, coalesce(sum(pms.shots_against), 0) as shots_against,
-      coalesce(sum(pms.goals_against), 0) as goals_against
+      coalesce(sum(pms.saves), 0) as saves, coalesce(sum(pms.shots_against), 0) as shots_against
     from player_match_stats pms
     join players p on p.id = pms.player_id
     where pms.is_goalie and p.ai_goalie_side is null and pms.match_id in (${sql.join(
@@ -482,7 +480,6 @@ export async function listNightCardGoalies(
     gp: string | number
     saves: string | number
     shots_against: string | number
-    goals_against: string | number
   }>(listNightCardGoaliesSql(matchIds))
   return rows.map((r) => ({
     playerId: Number(r.player_id),
@@ -490,6 +487,5 @@ export async function listNightCardGoalies(
     gp: Number(r.gp),
     saves: Number(r.saves),
     shotsAgainst: Number(r.shots_against),
-    goalsAgainst: Number(r.goals_against),
   }))
 }

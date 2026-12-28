@@ -153,15 +153,13 @@ export function NightCardView({ card }: { card: DiscordNightCard }) {
                     <col />
                     <col style={{ width: 30 }} />
                     <col style={{ width: 36 }} />
-                    <col style={{ width: 34 }} />
-                    <col style={{ width: 58 }} />
+                    <col style={{ width: 62 }} />
                   </colgroup>
                   <thead>
                     <tr>
                       <th />
                       <th>GP</th>
                       <th>SV</th>
-                      <th>GA</th>
                       <th>SV%</th>
                     </tr>
                   </thead>
@@ -171,7 +169,6 @@ export function NightCardView({ card }: { card: DiscordNightCard }) {
                         <td>{g.name}</td>
                         <td>{g.gp}</td>
                         <td>{g.saves}</td>
-                        <td>{g.goalsAgainst}</td>
                         <td>{savePct(g.saves, g.shotsAgainst)}</td>
                       </tr>
                     ))}
