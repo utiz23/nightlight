@@ -63,9 +63,9 @@ void test('the contracts count is the proposed rows', () => {
   )
 })
 
-void test('the AI spend is the UTC month of now, the same window as the news desk', () => {
+void test('the AI spend is the credit month of now, the same window as the news desk', () => {
   const p = dialect.sqlToQuery(q.aiSpendSql(new Date('2026-12-31T23:30:00Z'))).params
-  assert.deepEqual(p, ['2026-12-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z'])
+  assert.deepEqual(p, ['2026-12-16T00:00:00.000Z', '2027-01-16T00:00:00.000Z'])
 })
 
 void test('isMissingRelation sees 42P01 and 42703, also behind a wrapper, and nothing else', () => {

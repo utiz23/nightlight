@@ -451,10 +451,10 @@ export async function runPressPass(
     summary.scrums++
     if (setHeat.next) await store.consumeNextHeat()
 
-    // The extras budget is spent (80%): the scrum stays empty, so nobody is
+    // The extras budget is spent: the scrum stays empty, so nobody is
     // pinged and the night recap does not wait for it.
     const now = deps.now()
-    if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd)) {
+    if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) {
       const month = now.toISOString().slice(0, 7)
       if (budgetStopMonth.get(deps) !== month) {
         budgetStopMonth.set(deps, month)

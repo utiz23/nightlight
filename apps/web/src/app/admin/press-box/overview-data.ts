@@ -18,8 +18,6 @@ import { monthlyLimitUsd } from '@/lib/news/admin-display'
 import { loadFormPlayers } from './form-data'
 import { currentTitle, hotAndCold, milestonesInReach } from './form'
 
-/** The share of the monthly limit at which the press extras (scrums, interviews) stop. */
-export const EXTRAS_STOP_SHARE = 0.8
 /** The press service reports every pass (a few seconds apart): older than this means it is not running. */
 export const PRESS_SEEN_MAX_MS = 5 * 60_000
 

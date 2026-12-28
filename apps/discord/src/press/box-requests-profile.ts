@@ -17,7 +17,7 @@ import { extrasBudgetLeft } from './rules.ts'
  * Profile: one click = one `writePlayerProfile` (one write and one review through the desk's
  * checked writer; every call recorded in the monthly spend through `pressRecorder`). "Leave me
  * out" is checked again here, before any read of the person's words or any model call. The
- * extras budget stop (80% of the month) applies, like a scrum.
+ * extras budget stop (`extrasBudgetLeft`) applies, like a scrum.
  *
  * Interview: the same code as `/gm interview`, run as the GM (`onGmInterview`); the offer is
  * posted by the interview pass, as for the command. No model call here.
@@ -79,10 +79,16 @@ export async function runProfileRequest(
     // "Leave me out": nothing is read and no model is called (the material is empty for them).
     const refused = profileRefusal(material.pressLevel)
     if (refused !== null) return { status: 'failed', result: refused }
-    if (!extrasBudgetLeft(await deps.store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+    if (
+      !extrasBudgetLeft(
+        await deps.store.monthNewsSpendUsd(deps.now()),
+        config.monthlyLimitUsd,
+        deps.now(),
+      )
+    ) {
       return {
         status: 'failed',
-        result: 'The monthly budget is past the 80% stop: no profile is written until next month.',
+        result: 'The AI budget is running low: no profile is written for now.',
       }
     }
 

@@ -232,7 +232,9 @@ export function makeMessageScreen(args: {
   now: () => Date
 }): MessageScreen {
   return async (text, asker, hint) => {
-    if (!extrasBudgetLeft(await args.monthNewsSpendUsd(args.now()), args.monthlyLimitUsd)) {
+    if (
+      !extrasBudgetLeft(await args.monthNewsSpendUsd(args.now()), args.monthlyLimitUsd, args.now())
+    ) {
       throw new Error('extras budget spent')
     }
     const res = await args.call({

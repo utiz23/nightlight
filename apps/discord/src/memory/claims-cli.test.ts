@@ -504,8 +504,8 @@ test('dry run: a cap below one call makes no call at all', async () => {
   assert.equal(rep.notRun, 1)
 })
 
-test('dry run: the month budget (80% of the limit) stops the calls', async () => {
-  const r = dryRig([row()], { spend: 16 })
+test('dry run: the month budget stops the calls', async () => {
+  const r = dryRig([row()], { spend: 19.8 })
   const rep = await runDryRun(r.deps, { since: null, limit: 100 })
   assert.equal(r.calls, 0)
   assert.equal(rep.stoppedBy, 'budget')

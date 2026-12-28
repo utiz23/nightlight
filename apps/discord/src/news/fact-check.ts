@@ -234,6 +234,23 @@ export function containsName(haystack: string, name: string): boolean {
 }
 
 /** The one problem text for any forbidden name (it never contains the name). */
+/**
+ * Problems of pure style (task 2026-12-28 news budget): they cost an article one rewrite, then they
+ * no longer stop it. Every fact, name, quote and language problem still does.
+ */
+const SOFT_STYLE_PROBLEMS: readonly RegExp[] = [
+  /^The text has \d+ "not X \.\.\. Y" contrasts\./,
+  /^"[\s\S]*" has \d+ numbers\. Use at most \d+ in a sentence\.$/,
+  /^The article has \d+ clock times\./,
+  /^The text uses \d+ of .+'s signature words /,
+  /^The record \S+ is in both the headline and the dek/,
+  /^The article opens with the date and the record\./,
+]
+
+export function isSoftStyleProblem(problem: string): boolean {
+  return SOFT_STYLE_PROBLEMS.some((re) => re.test(problem))
+}
+
 export const FORBIDDEN_NAME_PROBLEM = 'The text names a person who is not on the fact sheet.'
 
 type LengthRule =

@@ -430,7 +430,7 @@ export async function startScrumQuestion(
     } else if (ask !== null) {
       topic = ask.question
     }
-    if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd)) {
+    if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) {
       const month = now.toISOString().slice(0, 7)
       if (budgetNoticeMonth.get(deps) !== month) {
         budgetNoticeMonth.set(deps, month)

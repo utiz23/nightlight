@@ -507,7 +507,9 @@ async function handleAddressed(
   if (member.pressLevel === 'out') return skip('Leave me out')
 
   if (isNoise(c.text, c)) return skip('nothing to react to')
-  if (!extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+  if (
+    !extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+  ) {
     return skip('the extras budget is spent')
   }
 

@@ -299,7 +299,7 @@ void test('makeMessageScreen: runs one cheap call and records it; budget spent, 
   refused = true
   await assert.rejects(screen('hello', 'barlow'), /refused/)
   refused = false
-  spend = 16
+  spend = 19.8
   const before = calls.length
   await assert.rejects(screen('hello', 'barlow'), /budget spent/)
   assert.equal(calls.length, before)
@@ -336,7 +336,7 @@ void test("screenMessage: the process wires no screen, so the default check runs
     offLimits: true,
     why: 'check failed',
   })
-  t.store.spend = 16
+  t.store.spend = 19.8
   json = { offLimits: false, insult: 'none', target: 'none' }
   const before = seen.length
   assert.deepEqual(await screenMessage(t.deps, cfg, 'a fair line', 'barlow'), {

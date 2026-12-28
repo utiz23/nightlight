@@ -8,6 +8,7 @@ import {
   type NewsTopFact,
   type ReporterId,
 } from '@eanhl/db/news'
+import { extrasStopUsd } from '@eanhl/db/news'
 import { isRetired } from '../news/assign.ts'
 
 /**
@@ -31,8 +32,6 @@ export const PRESS_GM_PING_DELAY_MS = 60_000
 export const PRESS_PING_LIMIT = 2
 /** `/scrum random` and `/scrum @player` uses per member per night. */
 export const PRESS_COMMAND_LIMIT = 2
-/** Extras (scrums, reactions) stop at this share of the monthly limit. */
-export const EXTRAS_BUDGET_SHARE = 0.8
 
 export type Heat = 'cool' | 'normal' | 'hot'
 
@@ -279,7 +278,11 @@ export function followUpAllowed(p: {
   return p.followupsAsked < p.questionsAsked && p.followupsAsked < questionLimit(p.role)
 }
 
-/** Extras may run while the month's spend is under 80% of the limit. */
-export function extrasBudgetLeft(spent: number, limitUsd: number): boolean {
-  return spent < limitUsd * EXTRAS_BUDGET_SHARE
+/**
+ * Extras may run while the money left covers the core work (game posts, recaps, columns) of the
+ * days left in the credit month. So a busy night may use what quiet nights saved, and the extras
+ * stop first when the month runs ahead of its money.
+ */
+export function extrasBudgetLeft(spent: number, limitUsd: number, now: Date): boolean {
+  return spent < extrasStopUsd(limitUsd, now)
 }

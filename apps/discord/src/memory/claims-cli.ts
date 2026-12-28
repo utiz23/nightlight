@@ -504,7 +504,8 @@ export async function runDryRun(
     }
     if (stoppedBy === null) {
       if (spent + perCall > deps.maxUsd) stoppedBy = 'cap'
-      else if (!extrasBudgetLeft(monthSpend + spent, deps.monthlyLimitUsd)) stoppedBy = 'budget'
+      else if (!extrasBudgetLeft(monthSpend + spent, deps.monthlyLimitUsd, now))
+        stoppedBy = 'budget'
     }
     if (stoppedBy !== null) {
       notRun++

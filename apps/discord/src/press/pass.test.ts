@@ -259,9 +259,9 @@ void test('command pings count toward the ping limit; GM pings do not', async ()
   assert.ok(t.logs.some((l) => l.includes('had 2 pings tonight, no ping')))
 })
 
-void test('budget out (80%): the scrum is made but nobody is picked or pinged; logged once a month', async () => {
+void test('budget out: the scrum is made but nobody is picked or pinged; logged once a month', async () => {
   const t = setup({ response: bigResponse() })
-  t.store.spend = 16 // 80% of the 20 USD limit
+  t.store.spend = 19.8
   liveRecap(t.store)
   await runPressPass(t.deps, config('live'))
   t.store.items.push(itemRow({ id: 11, isGameRecap: true, reporter: 'voss' }))
@@ -272,7 +272,7 @@ void test('budget out (80%): the scrum is made but nobody is picked or pinged; l
   assert.equal(t.logs.filter((l) => l.includes('extras budget')).length, 1)
   // A GM ask is not pinged either.
   const t2 = setup()
-  t2.store.spend = 16
+  t2.store.spend = 19.8
   t2.store.gmAsks.set(90001, 2)
   liveRecap(t2.store)
   await runPressPass(t2.deps, config('live'))

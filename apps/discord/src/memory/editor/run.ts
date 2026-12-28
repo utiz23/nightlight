@@ -457,7 +457,7 @@ async function runLocked(
       limitLogged = true
       return 'night limit'
     }
-    if (!extrasBudgetLeft(monthSpend + result.spentUsd, deps.monthlyLimitUsd)) {
+    if (!extrasBudgetLeft(monthSpend + result.spentUsd, deps.monthlyLimitUsd, now)) {
       if (!limitLogged) log('[story] the monthly news budget is spent; no model call')
       limitLogged = true
       return 'month budget'

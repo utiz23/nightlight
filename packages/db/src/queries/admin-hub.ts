@@ -1,4 +1,5 @@
 import { sql, type SQL } from 'drizzle-orm'
+import { creditCycle } from '../news/credit-cycle.js'
 import {
   calendarSql,
   currentPlace,
@@ -100,13 +101,12 @@ export function newsDeskSwitchSql(): SQL {
 }
 
 /**
- * AI spend in the UTC calendar month that contains `now`: the same rule and the same text as the
+ * AI spend in the credit month (`creditCycle`) that contains `now`: the same rule and the same text as the
  * news desk's `monthNewsSpendUsd`. The press bots and the front office write a `news_ai_usage` row
  * for each model call, so this one total is news + press + front office.
  */
 export function aiSpendSql(now: Date): SQL {
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+  const { start, end } = creditCycle(now)
   return sql`select coalesce(sum(u.cost_usd), 0) as total
     from news_ai_usage u
     where u.created_at >= ${start.toISOString()}::timestamptz

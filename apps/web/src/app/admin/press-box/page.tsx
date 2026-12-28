@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { extrasStopUsd } from '@eanhl/db/news'
 import Link from 'next/link'
 import { REL_LABELS, REPORTERS, REPORTER_IDS } from '@eanhl/db/news'
 import { ADMIN_FIELD, ADMIN_LABEL, ADMIN_TD, AdminSection } from '@/components/admin/admin-section'
@@ -8,7 +9,7 @@ import { requireAdmin } from '@/lib/auth'
 import { formatClubDateTime } from '@/lib/format'
 import { NOTICE_TEXT, noticeFromQuery } from './box-actions'
 import { milestoneText } from './form'
-import { EXTRAS_STOP_SHARE, PRESS_SEEN_MAX_MS, loadOverview } from './overview-data'
+import { PRESS_SEEN_MAX_MS, loadOverview } from './overview-data'
 import { runTestScrumAction, setBackgroundQuestionsAction, setHeatAction } from './actions'
 
 const LABEL = 'font-condensed text-[11px] font-semibold uppercase tracking-[0.2em] text-fg-4'
@@ -94,7 +95,7 @@ export default async function PressBoxOverviewPage({
   const on = REPORTER_IDS.length - d.disabled.length
   const seen = d.settings.pressSeenAt
   const alive = seen !== null && now.getTime() - seen.getTime() < PRESS_SEEN_MAX_MS
-  const stopAt = d.limit * EXTRAS_STOP_SHARE
+  const stopAt = extrasStopUsd(d.limit, new Date())
   const pct = Math.min(100, (d.spent / d.limit) * 100)
   const lastRequest = d.requests[0]
   const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(now)
@@ -184,15 +185,17 @@ export default async function PressBoxOverviewPage({
           <div
             className="relative h-1.5 bg-border-subtle"
             role="img"
-            aria-label={`${pct.toFixed(0)} percent of the monthly limit; scrums and interviews stop at 80 percent`}
+            aria-label={`${pct.toFixed(0)} percent of the monthly limit; scrums and interviews stop first when money runs low`}
           >
             <div className="h-1.5 bg-accent" style={{ width: `${pct}%` }} />
             <div
               className="absolute -top-1 h-3.5 w-px bg-fg-3"
-              style={{ left: `${EXTRAS_STOP_SHARE * 100}%` }}
+              style={{ left: `${d.limit > 0 ? (stopAt / d.limit) * 100 : 0}%` }}
             />
           </div>
-          <p className="text-xs text-fg-4">scrums and interviews stop at ${stopAt.toFixed(0)}</p>
+          <p className="text-xs text-fg-4">
+            scrums and interviews stop at ${stopAt.toFixed(0)} today; this rises every day
+          </p>
         </div>
       </section>
 

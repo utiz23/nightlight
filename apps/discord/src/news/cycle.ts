@@ -60,12 +60,14 @@ import {
   type Activity,
   type ActivityKind,
 } from './assign.ts'
+import { creditCycle } from '@eanhl/db/news'
 import { NEWS_RULES_VERSION } from './rules-version.ts'
 import { costUsd } from './cost.ts'
 import {
   checkArticleFacts,
   checkFeatureFacts,
   checkGamePosts,
+  isSoftStyleProblem,
   type CheckResult,
 } from './fact-check.ts'
 import {
@@ -699,7 +701,7 @@ type Step = 'go' | 'end'
  *  1. Discord deletions of deleted items (always, also when off or out of money).
  *  2. The on/off switch.  3. The money limit (logged once a month).
  *  4. Retry of undelivered items.  5. Game posts.  6. Night articles.
- *  6b. Fan follow-ups (below 80% of the money limit).  7. The week piece.
+ *  6b. Fan follow-ups (while the extras budget lasts).  7. The week piece.
  * Rules (as in cycle-unlocks.ts): fetch the facts first, then claim the job, then
  * write; a claimed job is never claimed again unless it is marked failed (3 tries).
  * A send that may have reached Discord is never re-sent. HTTP 429 stops sending
@@ -734,11 +736,11 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
     const now = deps.now()
     const spent = await store.monthNewsSpendUsd(now)
     if (budgetLeft(spent, opts.monthlyLimitUsd)) return true
-    const month = now.toISOString().slice(0, 7)
+    const month = creditCycle(now).start.toISOString().slice(0, 10)
     if (state.budgetLoggedMonth !== month) {
       state.budgetLoggedMonth = month
       log(
-        `monthly money limit reached (${spent.toFixed(2)} of ${opts.monthlyLimitUsd.toFixed(2)} USD) — writing nothing new until next month`,
+        `monthly money limit reached (${spent.toFixed(2)} of ${opts.monthlyLimitUsd.toFixed(2)} USD) — writing nothing new until the credits renew`,
       )
     }
     return false
@@ -855,6 +857,7 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
     try {
       const r = await writeChecked({
         call: deps.writer,
+        soft: isSoftStyleProblem,
         system: systemPrompt(),
         ...args,
         record: (purpose, model, usage) =>
@@ -1693,14 +1696,14 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
   /**
    * An item whose fans reacted (the press counts, press/reactions.ts) gets one
    * reply post by another reporter, written from a fresh fact sheet: the
-   * game's for a game item, else the night's. Only below 80% of the money
+   * game's for a game item, else the night's. Only below the extras stop of the money
    * limit; a trigger runs only in the mode it was made in (`is_test` = dry run).
    * A fetch failure leaves the trigger for the next pass. Never a reply to a
    * correction or to another follow-up.
    */
   async function reactionPass(): Promise<Step> {
     const extrasLeft = async () =>
-      extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), opts.monthlyLimitUsd)
+      extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), opts.monthlyLimitUsd, deps.now())
     if (!(await extrasLeft())) return 'go'
     const triggers = (
       await store.listReactionTriggersWithoutJob(opts.dryRun, REACTION_LIMIT)

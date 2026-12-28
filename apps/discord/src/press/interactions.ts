@@ -97,7 +97,7 @@ export const TEXT = {
   noGame: 'No game with the press in the last 6 hours.',
   inThread: "The reporter's question is in the scrum thread.",
   nobody: 'Nobody else can be asked about this game.',
-  pressOff: 'The press is off until next month.',
+  pressOff: 'The press is off for now, to save the AI budget.',
 } as const
 
 const say = (text: string): Reply => ({ kind: 'ephemeral', text })
@@ -111,9 +111,13 @@ function cut(text: string, max: number): string {
   return chars.length <= max ? text : `${chars.slice(0, max - 1).join('')}…`
 }
 
-/** The extras budget is spent (80% of the month): scrums stop until next month. */
+/** The extras budget is spent (`extrasBudgetLeft`): scrums stop until the money covers them again. */
 async function pressOff(deps: PressDeps, config: PressConfig): Promise<boolean> {
-  return !extrasBudgetLeft(await deps.store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)
+  return !extrasBudgetLeft(
+    await deps.store.monthNewsSpendUsd(deps.now()),
+    config.monthlyLimitUsd,
+    deps.now(),
+  )
 }
 
 /** The refusal for a user who may not act for this person, or null. */
@@ -489,7 +493,13 @@ async function judge(
     return closed
   }
   try {
-    if (!extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+    if (
+      !extrasBudgetLeft(
+        await store.monthNewsSpendUsd(deps.now()),
+        config.monthlyLimitUsd,
+        deps.now(),
+      )
+    ) {
       why('extras budget spent')
       return closed
     }

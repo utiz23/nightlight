@@ -124,7 +124,7 @@ void test('startScrumQuestion: earlier answers go in as history (unusable ones a
 void test('startScrumQuestion: budget spent → fallback question, no model call, logged once a month', async () => {
   const t = setup()
   const personId = await scrumWithPerson(t)
-  t.store.spend = 16
+  t.store.spend = 19.8
   await startScrumQuestion(t.deps, config('live'), personId)
   assert.equal(t.modelCalls.length, 0)
   const first = t.sent.at(-1)!.msg.content

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { REPORTER_IDS, type NewsTopFact, type ReporterId } from '@eanhl/db/news'
 import { oct12Facts } from '../news/test-fixtures.ts'
 import {
-  EXTRAS_BUDGET_SHARE,
   PANEL_SIZE,
   PRESS_ACCEPT_MS,
   PRESS_ANSWER_MS,
@@ -48,7 +47,6 @@ void test('constants hold the planned values', () => {
   assert.equal(PRESS_NIGHT_WAIT_MS, 1_800_000)
   assert.equal(PRESS_PING_LIMIT, 2)
   assert.equal(PRESS_COMMAND_LIMIT, 2)
-  assert.equal(EXTRAS_BUDGET_SHARE, 0.8)
 })
 
 void test('scrumCandidates: people with a Discord ID, with star and points', () => {
@@ -309,10 +307,12 @@ void test('followUpAllowed: at most one follow-up per question, capped by the ro
   assert.equal(f(0, 0, 'picked'), false)
 })
 
-void test('extrasBudgetLeft: spent must stay under 80% of the limit', () => {
-  assert.equal(extrasBudgetLeft(16, 20), false)
-  assert.equal(extrasBudgetLeft(15.99, 20), true)
-  assert.equal(extrasBudgetLeft(0, 0), false)
+void test('extrasBudgetLeft: the money left must cover the core work of the days left', () => {
+  const at = (day: string) => new Date(`${day}T20:00:00Z`)
+  assert.equal(extrasBudgetLeft(62, 100, at('2026-12-28')), false)
+  assert.equal(extrasBudgetLeft(61.99, 100, at('2026-12-28')), true)
+  assert.equal(extrasBudgetLeft(90, 100, at('2027-01-14')), true)
+  assert.equal(extrasBudgetLeft(0, 0, at('2026-12-28')), false)
 })
 
 // ── Panel scrums: the panel, the target total, the follow-up plan ──────────

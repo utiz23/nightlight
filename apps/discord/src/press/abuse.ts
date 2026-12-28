@@ -114,7 +114,9 @@ export async function maybeCondemnationWire(
   const l = ledgerOf(deps)
   if (l.written.has(key)) return skip('one a night per member')
   try {
-    if (!extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+    if (
+      !extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+    ) {
       return skip('the extras budget is spent')
     }
     // Claimed before the write: one at a time, and a second tier-3 message cannot start another.

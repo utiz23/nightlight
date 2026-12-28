@@ -72,7 +72,7 @@ void test('the third trigger of a night is not created (test and live count toge
   )
 })
 
-void test('no follow-up to a correction, to a follow-up, to an item older than 24 h, or after 80% spend', async () => {
+void test('no follow-up to a correction, to a follow-up, to an item older than 24 h, or after the extras budget stop', async () => {
   const t = setup()
   t.store.items.push(
     itemRow({ id: 10, isCorrection: true }),
@@ -82,7 +82,7 @@ void test('no follow-up to a correction, to a follow-up, to an item older than 2
   )
   t.store.jobKinds.set(7, 'reaction')
   for (const id of [10, 11, 12]) await react(t, `msg-${String(id)}`, USERS)
-  t.store.spend = 16 // 80% of the 20 USD limit
+  t.store.spend = 19.8
   await react(t, 'msg-13', USERS)
   assert.equal(t.store.triggers.length, 0)
 })

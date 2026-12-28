@@ -130,11 +130,11 @@ void test('unlinked user: told to link their Discord', async () => {
 
 // ── Extras budget ──────────────────────────────────────────────────────────
 
-void test('budget out (80%): Talk, Accept and /scrum say the press is off, and change nothing', async () => {
+void test('budget out: Talk, Accept and /scrum say the press is off, and change nothing', async () => {
   const t = setup()
   const personId = await scrumWithPerson(t)
-  t.store.spend = 16 // 80% of the 20 USD limit
-  const off = ephemeral('The press is off until next month.')
+  t.store.spend = 19.8
+  const off = ephemeral('The press is off for now, to save the AI budget.')
   const live = config('live')
   const before = JSON.stringify(t.store.people)
   assert.deepEqual(await onTalk(t.deps, live, 10, USER_B), off)
@@ -572,7 +572,7 @@ void test('onAnswerSubmit: a closing line that cannot be posted (a locked thread
 
 void test('onAnswerSubmit: extras budget spent → stored unusable, fallback closing, no model call', async () => {
   const t = setup()
-  t.store.spend = 16
+  t.store.spend = 19.8
   const personId = await scrumWithPerson(t)
   asking(t, personId, 'Why?')
   assert.deepEqual(await submit(t, config('live'), personId, USER_A, 'We pushed hard.'), {

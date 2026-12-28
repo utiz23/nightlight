@@ -579,7 +579,7 @@ void test('answer step: nothing from a joke, an unusable, a crude, a test or an 
   {
     const m = bgModel({ facts: [['Skater A plays the slot.']] })
     const t = bgSetup({ model: m.call })
-    t.store.spend = 19
+    t.store.spend = 19.8
     await withAsk(t)
     await finish(t, m)
     assert.equal(m.kinds().proposers, 0)

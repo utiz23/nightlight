@@ -59,7 +59,7 @@ import { extrasBudgetLeft } from './rules.ts'
  * - about half of the replies get an answer (`WIRE_REPLY_CHANCE`, seeded on
  *   the post and the person, so one person's chance on one post never
  *   changes); one answer per person per post; at most `WIRE_REPLY_NIGHT_LIMIT`
- *   answers a night; none after the 80% budget stop;
+ *   answers a night; none after the extras budget stop;
  * - the reply text goes to the AI as fenced untrusted data and is never
  *   stored; the answer is stored (`news_wire_replies`) and follows the
  *   writing rules: hockey only, no quotes, no facts beyond the sheet.
@@ -536,7 +536,9 @@ async function handleWireReply(
   const gated = gate(deps, item)
   if (gated !== null) return skip(gated)
   const night = item.night!
-  if (!extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+  if (
+    !extrasBudgetLeft(await st.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+  ) {
     return skip('the extras budget is spent')
   }
 

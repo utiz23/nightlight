@@ -170,7 +170,7 @@ export async function finishClaimsForAnswer(
       return null
     }
     const now = deps.now()
-    if (!extrasBudgetLeft(await deps.store.monthNewsSpendUsd(now), deps.monthlyLimitUsd)) {
+    if (!extrasBudgetLeft(await deps.store.monthNewsSpendUsd(now), deps.monthlyLimitUsd, now)) {
       deps.log('[memory] claims: extras budget spent, no claim extracted')
       return null
     }

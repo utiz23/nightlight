@@ -12,6 +12,7 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm'
+import { creditCycle } from '../news/credit-cycle.js'
 import { db } from '../client.js'
 import {
   NIGHT_CALL_MIN_AFTER_GAME_MS,
@@ -906,10 +907,9 @@ export async function recordNewsUsage(row: NewNewsUsage): Promise<void> {
   await db.insert(newsAiUsage).values({ ...row, costUsd: row.costUsd.toFixed(6) })
 }
 
-/** Money spent in the UTC calendar month that contains `now`. */
+/** Money spent in the credit month (`creditCycle`) that contains `now`. */
 export async function monthNewsSpendUsd(now: Date): Promise<number> {
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+  const { start, end } = creditCycle(now)
   const rows = await db.execute<{ total: string | number | null }>(sql`
     select coalesce(sum(u.cost_usd), 0) as total
     from news_ai_usage u

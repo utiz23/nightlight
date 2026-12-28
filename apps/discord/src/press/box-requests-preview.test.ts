@@ -95,15 +95,15 @@ void test('a failed line is a short private reason, still one call and still cou
   assert.equal(t.sent.length, 0)
 })
 
-void test('past the monthly 80% stop: no call at all', async () => {
+void test('past the extras budget stop: no call at all', async () => {
   const requests: Request[] = [
     { id: 3, kind: 'preview', reporter: 'voss', status: 'pending', result: null },
   ]
   const t = previewSetup(requests, { line: 'Fine.' })
-  t.store.spend = 19
+  t.store.spend = 19.8
   await runBoxRequests(t.deps, live)
   assert.equal(requests[0]!.status, 'failed')
-  assert.match(requests[0]!.result ?? '', /80% stop/)
+  assert.match(requests[0]!.result ?? '', /running low/)
   assert.equal(t.calls.length, 0)
 })
 

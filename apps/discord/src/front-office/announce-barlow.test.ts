@@ -246,7 +246,7 @@ void test('the review can reject: a rewrite, then the template', async () => {
   })
   assert.equal(out.source, 'template')
   assert.equal(reqs.length, 4)
-  assert.match(reqs[2]?.user ?? '', /Your previous attempt was rejected/)
+  assert.match(reqs[2]?.user ?? '', /It was rejected for the problems below/)
 })
 
 void test('a spend stop gives the template with no model call', async () => {

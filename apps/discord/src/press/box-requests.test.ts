@@ -272,7 +272,7 @@ void test('a profile request for Leave me out: failed, no model call, nothing st
   assert.equal(t.saved.length, 0)
 })
 
-void test('a profile request past the 80% stop makes no model call; a Go easy request never offers the critical take', async () => {
+void test('a profile request past the extras budget stop makes no model call; a Go easy request never offers the critical take', async () => {
   const requests: Request[] = [
     {
       id: 12,
@@ -287,7 +287,7 @@ void test('a profile request past the 80% stop makes no model call; a Go easy re
   t.store.spend = 1000
   await runBoxRequests(t.deps, live)
   assert.equal(requests[0]!.status, 'failed')
-  assert.match(requests[0]!.result ?? '', /80% stop/)
+  assert.match(requests[0]!.result ?? '', /running low/)
   assert.equal(t.calls.length, 0)
 
   const easyRequests: Request[] = [

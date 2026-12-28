@@ -10,7 +10,7 @@ import { extrasBudgetLeft } from './rules.ts'
  * A Press Box `preview` request (task press-box-l4): one sample line from one reporter, as the
  * reporter's character reads now (the code definition with the admin's saved overrides). ONE model
  * call (`writeSampleLine`), counted in the monthly spend through `pressRecorder`. The extras budget
- * stop (80% of the month) applies, like a profile. The result is the sample line for the page, or a
+ * stop (`extrasBudgetLeft`) applies, like a profile. The result is the sample line for the page, or a
  * short private reason; it is never posted anywhere and never stored as a news item.
  */
 
@@ -26,10 +26,16 @@ export async function runPreviewRequest(
   const reporter = REPORTER_IDS.find((r) => r === req.reporter)
   if (reporter === undefined) return { status: 'failed', result: 'The request names no reporter.' }
   try {
-    if (!extrasBudgetLeft(await deps.store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+    if (
+      !extrasBudgetLeft(
+        await deps.store.monthNewsSpendUsd(deps.now()),
+        config.monthlyLimitUsd,
+        deps.now(),
+      )
+    ) {
       return {
         status: 'failed',
-        result: 'The monthly budget is past the 80% stop: no sample line until next month.',
+        result: 'The AI budget is running low: no sample line for now.',
       }
     }
     const out = await writeSampleLine(deps.call, reporter, pressRecorder(deps.store))

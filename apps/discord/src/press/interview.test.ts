@@ -239,9 +239,9 @@ void test('/gm interview: only the GM; never a "Leave me out" player, an unlinke
   assert.deepEqual(await ask(GM), ephemeral('Skater A already has an interview open.'))
 })
 
-void test('the 80% budget stop covers interviews', async () => {
+void test('the extras budget stop covers interviews', async () => {
   const t = interviewSetup()
-  t.store.spend = 16 // 80% of the 20 USD test limit
+  t.store.spend = 19.8
   assert.deepEqual(
     await onGmInterview(t.deps, config('live'), GM, {
       player: USER_A,

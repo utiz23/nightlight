@@ -126,9 +126,13 @@ export function interviewStore(deps: PressDeps): (PressStore & InterviewStore) |
   return interviewStoreOf(deps.store)
 }
 
-/** The extras budget is spent (80% of the month): no new interview step costs money. */
+/** The extras budget is spent (`extrasBudgetLeft`): no new interview step costs money. */
 async function pressOff(deps: PressDeps, config: PressConfig): Promise<boolean> {
-  return !extrasBudgetLeft(await deps.store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)
+  return !extrasBudgetLeft(
+    await deps.store.monthNewsSpendUsd(deps.now()),
+    config.monthlyLimitUsd,
+    deps.now(),
+  )
 }
 
 /** Earlier answers as asker history: an unusable answer goes in as no answer. */

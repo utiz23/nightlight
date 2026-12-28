@@ -410,7 +410,7 @@ export async function finishBackgroundAnswer(
     const now = deps.now()
     if (!(await bs.completeBackgroundAsk(ask.id, args.answerId, now))) return null
     if (args.usability !== 'usable' || ask.isTest || crudeHit(args.answer)) return { proposed: 0 }
-    if (!extrasBudgetLeft(await bs.monthNewsSpendUsd(now), config.monthlyLimitUsd)) {
+    if (!extrasBudgetLeft(await bs.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) {
       deps.log('[press] background: extras budget spent, no fact proposed')
       return { proposed: 0 }
     }

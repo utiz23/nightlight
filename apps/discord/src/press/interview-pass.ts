@@ -85,7 +85,7 @@ export async function runInterviewPass(
   // ── The automatic offer: a night with a milestone or a Historic game ───────
   await part('automatic offer', async () => {
     const now = deps.now()
-    if (!extrasBudgetLeft(await st.monthNewsSpendUsd(now), config.monthlyLimitUsd)) return
+    if (!extrasBudgetLeft(await st.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) return
     const night = await st.nightForAutoInterview(
       new Date(now.getTime() - INTERVIEW_AUTO_SOURCE_MS),
       trial,
@@ -232,7 +232,7 @@ async function writeArticle(
   const answers = (await st.listInterviewAnswers(iv.id)).filter((a) => a.aboutTeammate !== true)
   if (!articleAllowed(answers)) return skip('fewer than 3 usable answers')
   const now = deps.now()
-  if (!extrasBudgetLeft(await st.monthNewsSpendUsd(now), config.monthlyLimitUsd)) {
+  if (!extrasBudgetLeft(await st.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) {
     return skip('extras budget spent')
   }
   const res = await deps.fetchFacts('night', iv.night)

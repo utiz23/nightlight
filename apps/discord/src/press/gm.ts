@@ -351,8 +351,10 @@ async function joinScrum(
   playerId: number,
 ): Promise<string | null> {
   const { store } = deps
-  if (!extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
-    return 'the press is off until next month'
+  if (
+    !extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+  ) {
+    return 'the press is off for now, to save the AI budget'
   }
   const discordUserId = await store.getPlayerDiscordUserId(playerId)
   if (discordUserId === null) return 'no linked Discord'
@@ -414,7 +416,9 @@ async function analyseNote(
   roster: readonly PressRosterEntry[],
 ): Promise<{ parsed: NoteParse | null; noAi: string | null }> {
   const { store, log } = deps
-  if (!extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+  if (
+    !extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+  ) {
     return { parsed: null, noAi: TEXT.noBudget }
   }
   let parsed: NoteParse | null = null
@@ -536,7 +540,7 @@ const ASK_TEXT = {
   noPlayer: 'That user has no linked player.',
   badReporter: 'That is not one of the scrum reporters.',
   named: 'The question names a player who must not be named — not used.',
-  budget: 'the press is off until next month',
+  budget: 'the press is off for now, to save the AI budget',
 } as const
 
 /**
@@ -639,7 +643,9 @@ export async function onGmAsk(
   const named = outPlayerNamed(question, roster)
   if (named !== null) return refuse(outText(named.name))
   if (res.forbiddenNames.some((n) => containsName(question, n))) return refuse(ASK_TEXT.named)
-  if (!extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd)) {
+  if (
+    !extrasBudgetLeft(await store.monthNewsSpendUsd(deps.now()), config.monthlyLimitUsd, deps.now())
+  ) {
     return refuse(`${escapeMarkdown(name)} cannot be asked: ${ASK_TEXT.budget}.`)
   }
   if (pressLevel === 'easy') {

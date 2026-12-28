@@ -273,9 +273,9 @@ void test(`wire reply: at most ${String(WIRE_REPLY_NIGHT_LIMIT)} answers a night
   )
 })
 
-void test('wire reply: none after the 80% budget stop', async () => {
+void test('wire reply: none after the extras budget stop', async () => {
   const w = world()
-  w.t.store.spend = 16
+  w.t.store.spend = 19.8
   await reply(w, post(w.t, postFor(USER_A)))
   assert.equal(w.m.reqs.length, 0)
   assert.equal(w.rows.length, 0)

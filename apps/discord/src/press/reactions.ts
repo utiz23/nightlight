@@ -43,7 +43,7 @@ export async function onReaction(
   if (now.getTime() - item.createdAt.getTime() > REACTION_MAX_AGE_MS) return
   if ((await store.countReactionPeople(item.id)) < REACTION_PEOPLE) return
   if ((await store.countReactionTriggersTonight(item.night)) >= REACTION_NIGHT_LIMIT) return
-  if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd)) return
+  if (!extrasBudgetLeft(await store.monthNewsSpendUsd(now), config.monthlyLimitUsd, now)) return
 
   if (config.mode === 'trial' && !item.isTest) {
     // The news desk is live (webhook): a test must not write a real follow-up.

@@ -615,10 +615,10 @@ void test('addressed: one answer per member per post (the store claim), shared w
   assert.ok(w.t.logs.some((l) => l.endsWith('no answer (already answered on this post)')))
 })
 
-void test('addressed: none after the 80% budget stop', async () => {
+void test('addressed: none after the extras budget stop', async () => {
   const w = world()
   post(w, 'voss')
-  w.t.store.spend = 16
+  w.t.store.spend = 19.8
   await say(w, 'Talia ur the goat')
   assert.equal(w.m.reqs.length, 0)
   assert.equal(w.t.screened.length, 0)

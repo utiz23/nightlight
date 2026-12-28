@@ -8,7 +8,12 @@ import {
   usableChatQuotes,
 } from './crude.ts'
 import type { Usage } from './cost.ts'
-import { checkGamePosts, type CheckResult, type GamePostsContext } from './fact-check.ts'
+import {
+  FORBIDDEN_NAME_PROBLEM,
+  checkGamePosts,
+  type CheckResult,
+  type GamePostsContext,
+} from './fact-check.ts'
 import {
   GAME_POSTS_REVIEW_RULES,
   REVIEW_SYSTEM_PROMPT,
@@ -46,6 +51,8 @@ export interface ModelCall {
      * number above 0 counts; anything else is the default. A cut-off answer has `json` null.
      */
     maxTokens?: number
+    /** The start of `user` that a rewrite sends again: kept in the prompt cache. */
+    cachedPrefix?: string
   }): Promise<{ json: unknown; refused: boolean; model: string; usage: Usage }>
 }
 
@@ -80,7 +87,7 @@ export const MAX_WRITES = 3
 
 /** `json` is null when the answer has no text block, was cut off, or is not JSON. */
 export function anthropicModelCall(client: Anthropic, model: string): ModelCall {
-  return async ({ system, user, schema, effort, model: own, maxTokens }) => {
+  return async ({ system, user, schema, effort, model: own, maxTokens, cachedPrefix }) => {
     let res
     try {
       res = await client.beta.messages.create({
@@ -92,7 +99,7 @@ export function anthropicModelCall(client: Anthropic, model: string): ModelCall 
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-        messages: [{ role: 'user', content: user }],
+        messages: [{ role: 'user', content: userContent(user, cachedPrefix) }],
         output_config: {
           effort,
           format: { type: 'json_schema', schema: schema as Record<string, unknown> },
@@ -124,6 +131,21 @@ export function anthropicModelCall(client: Anthropic, model: string): ModelCall 
   }
 }
 
+/** `user` as one block, or as a cached block and the rest when it starts with `cachedPrefix`. */
+export function userContent(
+  user: string,
+  cachedPrefix: string | undefined,
+): string | Anthropic.Beta.BetaTextBlockParam[] {
+  if (cachedPrefix === undefined || cachedPrefix === '' || !user.startsWith(cachedPrefix)) {
+    return user
+  }
+  const rest = user.slice(cachedPrefix.length)
+  return [
+    { type: 'text', text: cachedPrefix, cache_control: { type: 'ephemeral' } },
+    ...(rest === '' ? [] : [{ type: 'text' as const, text: rest }]),
+  ]
+}
+
 /** Typed SDK errors, most specific first. The message never carries the key. */
 function mapSdkError(e: unknown): Error {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
@@ -145,7 +167,7 @@ function mapSdkError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e))
 }
 
-/** The desk writes nothing new once this month's spend is within 0.50 USD of the limit. */
+/** The desk writes nothing new once the credit month's spend is within 0.50 USD of the limit. */
 export function budgetLeft(spent: number, limitUsd: number): boolean {
   return spent < limitUsd - 0.5
 }
@@ -157,6 +179,11 @@ export async function writeChecked<T>(args: {
   schema: object
   parse: (v: unknown) => T
   check: (out: T) => { ok: true } | { ok: false; problems: string[] }
+  /**
+   * Small problems that cost one rewrite and then no longer stop the text (articles:
+   * `isSoftStyleProblem`). Absent: every problem stops it.
+   */
+  soft?: (problem: string) => boolean
   textForReview: (out: T) => string
   /** The people the output lists as criticised harshly (shown to the review). */
   criticizedForReview?: (out: T) => string[]
@@ -181,12 +208,15 @@ export async function writeChecked<T>(args: {
   record: (purpose: 'write' | 'review', model: string, usage: Usage) => Promise<void>
 }): Promise<{ ok: true; out: T } | { ok: false; reason: string }> {
   let problems: string[] = []
+  /** The rejected answer, for the rewrite to correct. */
+  let draft: string | undefined
   const maxWrites = args.maxWrites ?? MAX_WRITES
   // empty and punctuation-only lines are dropped first: they can be no quote
   const chatQuotes = usableChatQuotes(args.chatQuotes ?? [])
 
   for (let attempt = 0; attempt < maxWrites; attempt++) {
-    const user = attempt === 0 ? args.user : buildRewritePrompt(args.user, problems)
+    const user = attempt === 0 ? args.user : buildRewritePrompt(args.user, problems, draft)
+    draft = undefined
 
     const written = await args.call({
       purpose: 'write',
@@ -194,6 +224,7 @@ export async function writeChecked<T>(args: {
       user,
       schema: args.schema,
       effort: 'medium',
+      cachedPrefix: args.user,
     })
     await args.record('write', written.model, written.usage)
     if (written.refused) return { ok: false, reason: 'refused' }
@@ -202,6 +233,7 @@ export async function writeChecked<T>(args: {
       continue
     }
 
+    const answer = JSON.stringify(written.json)
     let out: T
     try {
       out = args.parse(written.json)
@@ -211,8 +243,12 @@ export async function writeChecked<T>(args: {
     }
 
     const checked = args.check(out)
-    if (!checked.ok) {
+    // The first write must fix its small problems; after that they do not stop the text.
+    const soft = args.soft
+    if (!checked.ok && !(attempt > 0 && soft && checked.problems.every((p) => soft(p)))) {
       problems = checked.problems
+      // A name or word that must never appear is not sent back to the model.
+      if (!problems.includes(FORBIDDEN_NAME_PROBLEM)) draft = answer
       continue
     }
     // Rule C (T5): no desk text ever carries a swear word, a slur or a crude line, so a quoted
@@ -262,6 +298,7 @@ export async function writeChecked<T>(args: {
     }
     if (!verdict.ok) {
       problems = verdict.problems.length > 0 ? verdict.problems : ['The review rejected the text.']
+      draft = answer
       continue
     }
     return { ok: true, out }

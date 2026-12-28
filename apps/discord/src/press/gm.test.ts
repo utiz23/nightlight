@@ -349,12 +349,12 @@ void test('a correction while the extras budget is out: Ask: no — the press is
   // Asked with no scrum yet: yes, the pass reads the note later.
   const first = await onGmNote(t.deps, config('live'), GM, 'Skater A, ask him', null)
   assert.match(first.kind === 'ephemeral' ? first.text : '', /Ask: yes\.$/)
-  t.store.spend = 16
+  t.store.spend = 19.8
   scrumOn(t)
   assert.deepEqual(
     await onGmNoteCorrect(t.deps, config('live'), GM, 1, 1),
     ephemeral(
-      'Got it: Skater A — game 2 vs WestKent Creamers. Ask: no — the press is off until next month.',
+      'Got it: Skater A — game 2 vs WestKent Creamers. Ask: no — the press is off for now, to save the AI budget.',
     ),
   )
   assert.equal(t.store.people.length, 0)
@@ -389,7 +389,7 @@ void test('a second GM ping for the same player tonight says so (joined scrum pe
 
 void test('the extras budget is out: no AI call, name-only match, no flags, and the GM is told', async () => {
   const t = gmSetup(parse({ nickname: 'Skater A', asksPlayer: true, critical: true, theme: true }))
-  t.store.spend = 16 // 80% of the 20 USD limit
+  t.store.spend = 19.8
   const r = await onGmNote(t.deps, config('live'), GM, 'skatera99 was awful, ask him', null)
   assert.equal(t.reqs.length, 0)
   const note = t.store.noteRows[0]!
@@ -560,7 +560,7 @@ const EASY_NO_AI = 'Skater B is on Go easy — without the AI check the note is 
 
 void test("no analysis (budget out): a note about a 'Go easy' player is refused", async () => {
   const t = gmSetup(parse())
-  t.store.spend = 16
+  t.store.spend = 19.8
   const r = await onGmNote(t.deps, config('live'), GM, 'skaterb77 was fine', null)
   assert.deepEqual(r, ephemeral(EASY_NO_AI))
   assert.equal(t.reqs.length, 0)
@@ -916,10 +916,10 @@ void test('/gm ask: Go easy + the AI check unavailable (fails closed): refused',
   // The extras budget is spent: no AI, so refused too; a full-level player is refused by the budget.
   const spent = gmSetup(critical(false))
   scrumOn(spent)
-  spent.store.spend = 16
+  spent.store.spend = 19.8
   assert.deepEqual(
     await ask(spent, { player: USER_B }),
-    ephemeral('Skater B cannot be asked: the press is off until next month.'),
+    ephemeral('Skater B cannot be asked: the press is off for now, to save the AI budget.'),
   )
   assert.equal(spent.reqs.length, 0)
   assert.equal(spent.store.people.length, 0)

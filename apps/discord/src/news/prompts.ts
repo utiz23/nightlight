@@ -947,8 +947,17 @@ export const REVIEW_SYSTEM_PROMPT =
   'You are the second check of a news desk. You find invented quotes, invented events and personal criticism in short news texts. Answer only in the JSON format you are given.'
 
 /** The user prompt of a rewrite: the first prompt plus the problems of the rejected attempt. */
-export function buildRewritePrompt(user: string, problems: readonly string[]): string {
-  return `${user}\n\nYour previous attempt was rejected for these problems. Write it again and fix all of them:\n${problems.map((p) => `- ${p}`).join('\n')}`
+export function buildRewritePrompt(
+  user: string,
+  problems: readonly string[],
+  /** The rejected answer: the rewrite then corrects it instead of starting again. */
+  draft?: string,
+): string {
+  const list = problems.map((p) => `- ${p}`).join('\n')
+  if (draft === undefined) {
+    return `${user}\n\nYour previous attempt was rejected for these problems. Write it again and fix all of them:\n${list}`
+  }
+  return `${user}\n\nYour previous attempt was:\n${draft}\n\nIt was rejected for the problems below. Fix all of them, keep every other sentence as it is, and give the whole answer again:\n${list}`
 }
 
 /** A game post as the review and a post rewrite show it: "Post 3 (Dex Mercer)". */

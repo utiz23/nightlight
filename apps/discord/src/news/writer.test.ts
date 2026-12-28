@@ -12,13 +12,14 @@ import {
   checkGamePost,
   postsNamed,
   problemsPerPost,
+  userContent,
   writeChecked,
   writePostsChecked,
   type ModelCall,
 } from './writer.ts'
 import { oct12Facts } from './test-fixtures.ts'
 import { costUsd, type Usage } from './cost.ts'
-import { checkGamePosts } from './fact-check.ts'
+import { FORBIDDEN_NAME_PROBLEM, checkGamePosts, isSoftStyleProblem } from './fact-check.ts'
 
 const USAGE: Usage = { input_tokens: 10, output_tokens: 5 }
 const MODEL = 'claude-opus-5-5'
@@ -773,4 +774,71 @@ void test('a refusal ends at once', async () => {
       usage: { input_tokens: 1, output_tokens: 1 },
     })
   assert.deepEqual(await writePostsChecked(postsArgs(call).a), { ok: false, reason: 'refused' })
+})
+
+// ── The news budget (task 2026-12-28) ──────────────────────────────────────
+
+const SOFT = '"One, two, three, four." has 4 numbers. Use at most 3 in a sentence.'
+const FACT = 'The number "ten" (10) is not on the fact sheet.'
+const checkWith = (problems: string[]) => (o: { text: string }) =>
+  o.text.includes('BAD') ? { ok: false as const, problems } : { ok: true as const }
+
+void test('a small style problem costs one rewrite, then the text goes to the review', async () => {
+  const { call } = fakeCall([
+    { json: { text: 'BAD one' } },
+    { json: { text: 'BAD two' } },
+    REVIEW_OK,
+  ])
+  const h = harness()
+  const a = { ...args(call, h), check: checkWith([SOFT]), soft: isSoftStyleProblem }
+  assert.deepEqual(await writeChecked(a), { ok: true, out: { text: 'BAD two' } })
+  assert.deepEqual(h.recorded, ['write', 'write', 'review'])
+})
+
+void test('a fact problem next to a style problem still stops the text', async () => {
+  const { call } = fakeCall([1, 2, 3].map(() => ({ json: { text: 'BAD' } })))
+  const h = harness()
+  const a = { ...args(call, h), check: checkWith([SOFT, FACT]), soft: isSoftStyleProblem }
+  assert.equal((await writeChecked(a)).ok, false)
+  assert.deepEqual(h.recorded, ['write', 'write', 'write'])
+})
+
+void test('isSoftStyleProblem: style only, never facts, names or language', () => {
+  for (const p of [
+    SOFT,
+    'The text has 2 "not X ... Y" contrasts. Use at most 1.',
+    'The article has 3 clock times. Use at most 2.',
+  ])
+    assert.equal(isSoftStyleProblem(p), true, p)
+  for (const p of [
+    FACT,
+    FORBIDDEN_NAME_PROBLEM,
+    '"63 goals on 274 shots" is not a goals-and-shots pair on the fact sheet.',
+    'The text uses a word the desk never prints. Keep the language clean.',
+    'invented quote',
+  ])
+    assert.equal(isSoftStyleProblem(p), false, p)
+})
+
+void test('a rewrite corrects its own draft; a forbidden name is not sent back', async () => {
+  const run = async (problems: string[]) => {
+    const { call, reqs } = fakeCall([
+      { json: { text: 'BAD draft' } },
+      { json: { text: 'good' } },
+      REVIEW_OK,
+    ])
+    await writeChecked({ ...args(call, harness()), check: checkWith(problems) })
+    return reqs[1]!.user
+  }
+  assert.ok((await run([FACT])).includes('BAD draft'))
+  assert.ok(!(await run([FORBIDDEN_NAME_PROBLEM])).includes('BAD draft'))
+})
+
+void test('userContent caches the part a rewrite sends again', () => {
+  assert.equal(userContent('USER', undefined), 'USER')
+  assert.equal(userContent('OTHER', 'USER'), 'OTHER')
+  assert.deepEqual(userContent('USER more', 'USER'), [
+    { type: 'text', text: 'USER', cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: ' more' },
+  ])
 })
