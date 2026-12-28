@@ -29,6 +29,7 @@ import { RecentGamesStrip } from '@/components/home/recent-games-strip'
 import { TitleRecordsTable } from '@/components/home/title-records-table'
 import { cardFromRosterRow } from '@/components/cards/card-adapters'
 import { loadCardOveralls } from '@/lib/overall/load-card-overalls'
+import { scoringSkaters } from '@/lib/scoring-skaters'
 import { loadPublicContracts } from '@/lib/contracts/load'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Panel } from '@/components/ui/panel'
@@ -200,11 +201,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
       contract: deals.find((d) => d.playerId === p.playerId),
     }),
   )
-  // Filter skaters by position, not by wins === null.
-  // The aggregate worker writes wins = 0 (not null) for all skaters, so wins === null
-  // is always false and would produce an empty array. Position-based detection matches
-  // how the rest of the codebase (player-card, roster-table) identifies goalies.
-  const skaters = roster.filter((r) => r.position !== 'goalie')
+  const skaters = scoringSkaters(roster)
   const pointsLeaders = skaters.slice(0, 10)
   const goalsLeaders = [...skaters]
     .sort((a, b) => b.goals - a.goals || b.points - a.points)
