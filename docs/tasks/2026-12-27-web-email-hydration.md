@@ -27,7 +27,8 @@ error cannot come back if Cloudflare ignores the markers. A test fails when any 
 ## Report
 
 - **How it was checked:** the new test failed on the 4 old places and passes now; web 1375 tests, typecheck, build. The built site with a
-  Cloudflare stand-in and its repair script blocked: 7 pages, 0 errors, mail link present; a control change to a normal footer word gives the error.
+  Cloudflare stand-in and no repair script, after React took over: 7 of 7 pages without an error, also with the markers removed. Control
+  (the same change to plain footer text): the error on 7 of 7. A first version of this test looked too early and had a wrong control.
 - **Known failure, not from this change:** `legal-http` test 23 (1 of 38): the data policy page and its draft differ. The earlier notes
   "23 fails" and "`test:http-legal` 23" mean test number 23, one failure.
 - **Not done:** Cloudflare itself can only be tested after the deploy. No Verifier, no WebKit.
