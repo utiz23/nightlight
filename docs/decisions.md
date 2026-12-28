@@ -1,15 +1,16 @@
 # For the operator: what needs you now
 
 Your dashboard. The Lead updates it after every merge, decision, deploy or new task.
-Last update: **2026-12-27 17:57** (Lead6). All tasks: `docs/board.md`.
+Last update: **2026-12-27 18:30** (Lead6). All tasks: `docs/board.md`.
 Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves.
 
 ## 1. Waiting for your answer (max 3)
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question | My advice | Without an answer |
-| --- | -------- | --------- | ----------------- |
+| ID  | Question                                       | My advice                          | Without an answer                      |
+| --- | ---------------------------------------------- | ---------------------------------- | -------------------------------------- |
+| Q24 | Fix for the brief loading error: deploy `web`? | Yes: same look, no database change | The page rebuilds itself on some loads |
 
 ## 2. Right now
 
@@ -71,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-27 18:30 · "yes" (find the cause of the loading error, build a fix, show it first) → cause: Cloudflare rewrites the footer email address before React checks the page. Built on `work/email-hydration`, waits for Q24.
 - 2026-12-27 17:57 · "merge this, back up the live database, change that badge rule, and deploy the worker and the website to Hotel-Echo" → [game-winner mark + Clutch badge](tasks/2026-12-27-web-game-winner-clutch.md) LIVE (0102; rollback `:rollback-he-2026-12-27-pre-clutch`).
 - 2026-12-27 17:30 · "I like number 1, but lets go with your recommandations. Everything else is approved" → the starting Overall is LIVE; game-winner mark + Clutch badge built on `work/clutch`, waits for Q23; [shot map](tasks/2026-12-27-web-game-shot-map.md), [night card lines](tasks/2026-12-27-discord-night-card-extra-lines.md) and [four more ideas](tasks/2026-12-27-shared-ea-reading-ideas.md) wait for 2 or 3 game nights of readings.
 - 2026-12-27 17:15 · "merge both parts." → [game-file stats](tasks/2026-12-27-worker-game-file-stats.md) and [EA total readings](tasks/2026-12-27-worker-ea-total-readings.md) LIVE (0100, 0101, 128 old readings, `worker` + `web`).
