@@ -18,6 +18,7 @@ import {
   ingestionLog,
   rawMatchPayloads,
   matches,
+  matchStatCorrections,
   opponentPlayerMatchStats,
   players,
   playerGamertagHistory,
@@ -39,6 +40,7 @@ import { fetchAndStoreMemberStats, fetchAndStoreSeasonalStats } from './ingest-m
 import { fetchAndStoreOpponentClubs } from './ingest-opponents.js'
 import { fetchAndStoreSeasonRank } from './ingest-season-rank.js'
 import { runQuickCheck, type QuickCheckRequest, type QuickCheckResult } from './quick-check.js'
+import { withCorrections } from './stat-corrections.js'
 import { skillStep, storeGameSkill, updateOveralls } from './skill.js'
 
 type DbConn = Pick<typeof db, 'select' | 'insert' | 'update'>
@@ -402,9 +404,18 @@ export async function persistTransform(result: TransformResult): Promise<void> {
 
     if (!matchRow) throw new Error(`Failed to upsert match ${result.eaMatchId}`)
 
+    // The club's corrections go on top of EA's numbers every time, so a reprocess keeps them (0103).
+    const corrections = await dbConn
+      .select()
+      .from(matchStatCorrections)
+      .where(eq(matchStatCorrections.matchId, matchRow.id))
     for (const { identity, stats } of result.players) {
       const player = await upsertPlayer(identity, dbConn)
-      const statsRow = { ...stats, playerId: player.id, matchId: matchRow.id }
+      const statsRow = {
+        ...withCorrections(stats, player.id, corrections),
+        playerId: player.id,
+        matchId: matchRow.id,
+      }
       await dbConn
         .insert(playerMatchStats)
         .values(statsRow)

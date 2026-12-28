@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import {
   getMatchById,
   getPlayerMatchStats,
+  listMatchStatCorrections,
   getOpponentPlayerMatchStats,
   getOpponentClub,
   getMatchSeasonNumber,
@@ -31,6 +32,7 @@ import {
   type GameSheetMode,
 } from '@/components/matches/game-sheet-mode'
 import { TopPerformers } from '@/components/matches/top-performers'
+import { StatCorrectionNote } from '@/components/matches/stat-correction-note'
 import { ThreeStars } from '@/components/matches/three-stars'
 import { DtwGauge } from '@/components/matches/dtw-gauge'
 import { TeamStats } from '@/components/matches/team-stats'
@@ -131,6 +133,7 @@ export default async function GameDetailPage({ params, searchParams }: Props) {
     lineupProvenance,
     clubFinals,
     gameTitles,
+    statCorrections,
   ] = await Promise.all([
     safe(() => getPlayerMatchStats(m.id), []),
     safe(() => getOpponentPlayerMatchStats(m.id), []),
@@ -153,6 +156,7 @@ export default async function GameDetailPage({ params, searchParams }: Props) {
     // Club Finals round and game (CF1); null for any other game, and when 0083 is not applied.
     safe(() => getClubFinalsBadge(m.id), null),
     safe(() => listAllGameTitles(), []),
+    safe(() => listMatchStatCorrections(m.id), []),
   ])
 
   // Club Finals series panel, footer line (CF3): the round's stored games, up to this one. When
@@ -378,6 +382,8 @@ export default async function GameDetailPage({ params, searchParams }: Props) {
                   unrankedCount={unrankedCount}
                 />
               ) : null}
+
+              <StatCorrectionNote corrections={statCorrections} />
 
               {/* Lineup · Scouting — one roster at a time (BGM|OPP switch), rows
               trail X-Factors or stat columns per the LOADOUTS|STATS mode. Rich
