@@ -1,6 +1,6 @@
 # Task: A goalie line on the night card, and the current card on Discord unlocks
 
-- **State:** Verify (built; waits for the operator, Q24)
+- **State:** Deployed (`web`, 2026-12-27; rollback `:rollback-he-2026-12-27-pre-night-goalie`)
 - **Lane:** Web + Queries
 - **Risk:** low (two Discord pictures; no data change)
 - **Slug:** night-card-goalie (branch `work/night-card-goalie`, worktree `.claude/worktrees/night-card-goalie`)
@@ -22,3 +22,4 @@
 ## Log
 
 - 2026-12-27 21:41 Lead6: built; pictures sent to the operator.
+- 2026-12-27 21:44 Lead6: operator "yes merge both and deploy the website"; merged and deployed. Both pictures drawn by the live site are right.
