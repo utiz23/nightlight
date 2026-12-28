@@ -1,9 +1,11 @@
 import {
+  NIGHT_MAX_GOALIES,
   NIGHT_MAX_MILESTONES,
   NIGHT_MAX_OPPONENT_CHARS,
   NIGHT_MAX_SCORERS,
   nightRecordText,
   type DiscordNightCard,
+  type NightGoalie,
   type NightMilestone,
   type NightPlayer,
   type NightRecord,
@@ -34,6 +36,16 @@ export interface NightCardPlayerInput {
   assists: number
 }
 
+/** One person's night in goal over the counted games (never an AI goalie). */
+export interface NightCardGoalieInput {
+  playerId: number
+  gamertag: string
+  gp: number
+  saves: number
+  shotsAgainst: number
+  goalsAgainst: number
+}
+
 export interface NightCardTotals {
   goals: number
   assists: number
@@ -47,6 +59,7 @@ export interface NightCardInput {
   titleName: string
   games: readonly NightCardGameInput[]
   players: readonly NightCardPlayerInput[]
+  goalies: readonly NightCardGoalieInput[]
   /** The profile (site) names of players that have one. */
   names: ReadonlyMap<number, string>
   /** Team members, present and past (getClubMemberIds). */
@@ -156,6 +169,20 @@ export function buildNightCard(input: NightCardInput): DiscordNightCard | null {
     .sort(byScoring)
     .slice(0, NIGHT_MAX_SCORERS)
 
+  const goalies: NightGoalie[] = [...input.goalies]
+    .sort(
+      (a, b) =>
+        b.gp - a.gp || b.shotsAgainst - a.shotsAgainst || (a.gamertag < b.gamertag ? -1 : 1),
+    )
+    .slice(0, NIGHT_MAX_GOALIES)
+    .map((g) => ({
+      name: displayName(g.playerId, g.gamertag),
+      gp: g.gp,
+      saves: g.saves,
+      shotsAgainst: g.shotsAgainst,
+      goalsAgainst: g.goalsAgainst,
+    }))
+
   const zero: NightCardTotals = { goals: 0, assists: 0, points: 0, games: 0 }
   const milestones: NightMilestone[] = []
   for (const p of people) {
@@ -193,6 +220,7 @@ export function buildNightCard(input: NightCardInput): DiscordNightCard | null {
       scoreAgainst: g.scoreAgainst,
     })),
     scorers,
+    goalies,
     milestones: milestones.slice(0, NIGHT_MAX_MILESTONES),
     title: { name: input.titleName, record: recordOf(input.titleResults) },
     lastGameEndedAt: last.playedAt.toISOString(),

@@ -13,6 +13,8 @@ export type NightMilestoneStat = (typeof NIGHT_MILESTONE_STATS)[number]
 
 /** The most players in the "Top scorers" table. */
 export const NIGHT_MAX_SCORERS = 4
+/** The most goalies in the "In goal" block. */
+export const NIGHT_MAX_GOALIES = 3
 /** The most milestones on the card. */
 export const NIGHT_MAX_MILESTONES = 6
 /** The longest opponent name on the card, ellipsis included. */
@@ -39,6 +41,16 @@ export interface NightPlayer {
   goals: number
   assists: number
   points: number
+}
+
+/** A person in goal (never one of the AI goalies). */
+export interface NightGoalie {
+  name: string
+  /** Counted games in goal. */
+  gp: number
+  saves: number
+  shotsAgainst: number
+  goalsAgainst: number
 }
 
 export interface NightMilestone {
@@ -70,6 +82,8 @@ export interface DiscordNightCard {
   results: NightGame[]
   /** At most NIGHT_MAX_SCORERS players with 1 point or more, best first. The first one is the highlight. */
   scorers: NightPlayer[]
+  /** At most NIGHT_MAX_GOALIES, most games first. Empty on a night with only AI goalies. */
+  goalies: NightGoalie[]
   /** At most NIGHT_MAX_MILESTONES, best first. */
   milestones: NightMilestone[]
   title: { name: string; record: NightRecord }
@@ -146,6 +160,17 @@ function parsePlayer(v: unknown, path: string): NightPlayer {
   }
 }
 
+function parseGoalie(v: unknown, path: string): NightGoalie {
+  const o = obj(v, path)
+  return {
+    name: str(o['name'], `${path}.name`),
+    gp: int(o['gp'], `${path}.gp`),
+    saves: int(o['saves'], `${path}.saves`),
+    shotsAgainst: int(o['shotsAgainst'], `${path}.shotsAgainst`),
+    goalsAgainst: int(o['goalsAgainst'], `${path}.goalsAgainst`),
+  }
+}
+
 function parseMilestone(v: unknown, path: string): NightMilestone {
   const o = obj(v, path)
   const stat = o['stat']
@@ -185,6 +210,10 @@ export function parseDiscordNightCard(value: unknown): DiscordNightCard {
     results: arr(o['results'], 'results', 200).map((g, i) => parseGame(g, `results[${String(i)}]`)),
     scorers: arr(o['scorers'], 'scorers', NIGHT_MAX_SCORERS).map((p, i) =>
       parsePlayer(p, `scorers[${String(i)}]`),
+    ),
+    // Absent from a web image older than 2026-12-27: no goalies.
+    goalies: arr(o['goalies'] ?? [], 'goalies', NIGHT_MAX_GOALIES).map((g, i) =>
+      parseGoalie(g, `goalies[${String(i)}]`),
     ),
     milestones: arr(o['milestones'], 'milestones', NIGHT_MAX_MILESTONES).map((m, i) =>
       parseMilestone(m, `milestones[${String(i)}]`),

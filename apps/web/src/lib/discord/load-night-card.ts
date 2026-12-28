@@ -4,6 +4,7 @@ import {
   listAllGameTitles,
   listNewsProfiles,
   listNightCardGames,
+  listNightCardGoalies,
   listNightCardPlayers,
   listPlayerTitleTotals,
   listTitleResultsUpTo,
@@ -29,8 +30,9 @@ export async function loadDiscordNightCard(
   const first = games[0]!
   const last = games[games.length - 1]!
 
-  const [players, memberIdList, titles, titleResults] = await Promise.all([
+  const [players, goalies, memberIdList, titles, titleResults] = await Promise.all([
     listNightCardPlayers(countedIds),
+    listNightCardGoalies(countedIds),
     getClubMemberIds(),
     listAllGameTitles(),
     listTitleResultsUpTo(titleId, last.id),
@@ -54,6 +56,7 @@ export async function loadDiscordNightCard(
     titleName: titles.find((t) => t.id === titleId)?.name ?? '',
     games,
     players,
+    goalies,
     names,
     memberIds,
     totalsBefore: totals.before as ReadonlyMap<number, NightCardTotals>,

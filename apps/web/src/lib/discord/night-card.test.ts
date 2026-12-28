@@ -56,6 +56,7 @@ function input(over: Partial<NightCardInput> = {}): NightCardInput {
     titleName: 'NHL 27',
     games: [game()],
     players: [],
+    goalies: [],
     names: new Map(),
     memberIds: new Set(),
     totalsBefore: new Map(),
@@ -366,4 +367,34 @@ void test('night param: a real YYYY-MM-DD date, nothing else', () => {
   ]) {
     assert.equal(parseNightParam(bad), null, bad)
   }
+})
+
+void test('goalies: most games first, the site name, at most three; none on an AI-goalie night', () => {
+  const g = (playerId: number, gp: number, saves: number, goalsAgainst: number) => ({
+    playerId,
+    gamertag: `G${String(playerId)}`,
+    gp,
+    saves,
+    shotsAgainst: saves + goalsAgainst,
+    goalsAgainst,
+  })
+  const c = must(
+    input({
+      goalies: [g(1, 1, 20, 1), g(8, 3, 43, 18), g(2, 1, 5, 0), g(3, 1, 0, 0)],
+      names: new Map([[8, 'Samich']]),
+    }),
+  )
+  assert.deepEqual(
+    c.goalies.map((x) => x.name),
+    ['Samich', 'G1', 'G2'],
+  )
+  assert.deepEqual(c.goalies[0], {
+    name: 'Samich',
+    gp: 3,
+    saves: 43,
+    shotsAgainst: 61,
+    goalsAgainst: 18,
+  })
+  assert.deepEqual(parseDiscordNightCard(JSON.parse(JSON.stringify(c))), c)
+  assert.deepEqual(must(input()).goalies, [])
 })

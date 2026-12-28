@@ -164,6 +164,11 @@ void test('card reads: games of the active title in play order; players join eve
   assert.doesNotMatch(players.sql, /ai_goalie_side is null/)
   // No position or match-type filter: every position and both modes count.
   assert.doesNotMatch(players.sql, /position|is_goalie|game_mode/)
+  const goalies = shape(q.listNightCardGoaliesSql([11, 12]))
+  assert.match(
+    goalies.sql,
+    /where pms\.is_goalie and p\.ai_goalie_side is null and pms\.match_id in \(\$1, \$2\)/,
+  )
 })
 
 // ── The migration agrees with the Drizzle table ─────────────────────────────────────────────────

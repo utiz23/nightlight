@@ -32,6 +32,12 @@ function statLine(p: NightPlayer): string {
   ].join(' · ')
 }
 
+/** ".911"; "1.000" for a perfect night; a dash when the goalie faced no shot. */
+export function savePct(saves: number, shotsAgainst: number): string {
+  if (shotsAgainst === 0) return '–'
+  return (saves / shotsAgainst).toFixed(3).replace(/^0/, '')
+}
+
 function ResultRow({ g }: { g: NightGame }) {
   return (
     <div className="ngt-g" data-r={g.result}>
@@ -49,7 +55,7 @@ function ResultRow({ g }: { g: NightGame }) {
  */
 export function NightCardView({ card }: { card: DiscordNightCard }) {
   const star = card.scorers[0] ?? null
-  const hasRight = card.scorers.length > 0 || card.milestones.length > 0
+  const hasRight = card.scorers.length > 0 || card.goalies.length > 0 || card.milestones.length > 0
   const titleName = card.title.name.trim()
   return (
     <div id="discord-night" className="ngt">
@@ -139,9 +145,47 @@ export function NightCardView({ card }: { card: DiscordNightCard }) {
                 </table>
               </>
             )}
+            {card.goalies.length > 0 && (
+              <>
+                <h3 className={`ngt-lab${card.scorers.length > 0 ? ' ngt-mt' : ''}`}>In goal</h3>
+                <table className="ngt-table">
+                  <colgroup>
+                    <col />
+                    <col style={{ width: 30 }} />
+                    <col style={{ width: 36 }} />
+                    <col style={{ width: 34 }} />
+                    <col style={{ width: 58 }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>GP</th>
+                      <th>SV</th>
+                      <th>GA</th>
+                      <th>SV%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {card.goalies.map((g, i) => (
+                      <tr key={i}>
+                        <td>{g.name}</td>
+                        <td>{g.gp}</td>
+                        <td>{g.saves}</td>
+                        <td>{g.goalsAgainst}</td>
+                        <td>{savePct(g.saves, g.shotsAgainst)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
             {card.milestones.length > 0 && (
               <>
-                <h3 className={`ngt-lab${card.scorers.length > 0 ? ' ngt-mt' : ''}`}>Milestones</h3>
+                <h3
+                  className={`ngt-lab${card.scorers.length > 0 || card.goalies.length > 0 ? ' ngt-mt' : ''}`}
+                >
+                  Milestones
+                </h3>
                 {card.milestones.map((m, i) => (
                   <div className="ngt-ms" key={i}>
                     <span>{m.name}</span>

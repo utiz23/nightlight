@@ -21,6 +21,7 @@ const card = (): DiscordNightCard => ({
   shutouts: 3,
   results: [{ result: 'WIN', opponent: 'Cookie Jars', scoreFor: 5, scoreAgainst: 0 }],
   scorers: [{ name: 'Silky', gp: 10, goals: 14, assists: 13, points: 27 }],
+  goalies: [{ name: 'Samich', gp: 3, saves: 43, shotsAgainst: 61, goalsAgainst: 18 }],
   milestones: [{ name: 'Erb', stat: 'goals', value: 100 }],
   title: { name: 'NHL 27', record: { wins: 137, losses: 62, otl: 9 } },
   lastGameEndedAt: '2026-12-19T05:01:00.000Z',
@@ -37,6 +38,11 @@ void test('night contract: a good card round-trips through JSON', () => {
 void test('night contract: a null mode label and empty lists are fine', () => {
   const c = { ...card(), modeLabel: null, scorers: [], milestones: [] }
   assert.deepEqual(parseDiscordNightCard(c), c)
+})
+
+void test('night contract: a card from an older web image has no goalies', () => {
+  const { goalies: _old, ...older } = card()
+  assert.deepEqual(parseDiscordNightCard(older).goalies, [])
 })
 
 void test('night contract: strict about the shape', () => {
@@ -58,6 +64,7 @@ void test('night contract: strict about the shape', () => {
   bad((c) => delete c['shots'])
   bad((c) => (c['results'] = [{ result: 'TIE', opponent: 'x', scoreFor: 1, scoreAgainst: 0 }]))
   bad((c) => (c['scorers'] = [{ name: 'A', gp: 1, goals: 1, assists: 1, points: 3 }]))
+  bad((c) => (c['goalies'] = [{ name: 'A', gp: 1 }]))
   bad((c) => (c['milestones'] = [{ name: 'A', stat: 'hits', value: 100 }]))
   bad((c) => (c['title'] = { name: 'NHL 27' }))
 })

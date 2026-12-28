@@ -224,6 +224,7 @@ const CARD = (night: string, soFar: boolean): DiscordNightCard =>
     shutouts: 3,
     results: [],
     scorers: [],
+    goalies: [],
     milestones: [],
     title: { name: 'NHL 27', record: { wins: 137, losses: 62, otl: 9 } },
     lastGameEndedAt: END.toISOString(),
