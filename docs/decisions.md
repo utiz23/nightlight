@@ -8,8 +8,9 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question | My advice | Without an answer |
-| --- | -------- | --------- | ----------------- |
+| ID  | Question                                            | My advice | Without an answer                      |
+| --- | --------------------------------------------------- | --------- | -------------------------------------- |
+| Q30 | Put the AI goalie's recap quote live (`news` only)? | Yes       | The recap stays without a goalie quote |
 
 ## 2. Right now
 
@@ -71,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-28 18:52 · "yes build the recap quote and show me examples"; "wanger is a little too much on the bus personality thing" → built on `work/goalie-quote`, Wagner rewritten, 12 examples; waits for Q30.
 - 2026-12-28 18:24 · "yes write the character sheets for lehmann and wagner" → [draft sheets](planning/2026-12-28-goalie-characters.md) written; nothing built, the operator reads first.
 - 2026-12-28 18:22 · "Idea: create characters for lehnman and wagner, what do you think" → Lead likes it; proposal given in chat, waits for the operator.
 - 2026-12-28 18:22 · "yes merge the assist correction and deploy it" → LIVE (0103, `worker`, `web`).
