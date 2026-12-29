@@ -71,6 +71,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-28 18:24 · "yes write the character sheets for lehmann and wagner" → [draft sheets](planning/2026-12-28-goalie-characters.md) written; nothing built, the operator reads first.
 - 2026-12-28 18:22 · "Idea: create characters for lehnman and wagner, what do you think" → Lead likes it; proposal given in chat, waits for the operator.
 - 2026-12-28 18:22 · "yes merge the assist correction and deploy it" → LIVE (0103, `worker`, `web`).
 - 2026-12-28 17:14 · "the 3rd goal was unassisted, but should have had the assits I told you." → [stat corrections](tasks/2026-12-28-worker-stat-corrections.md) built, waits for Q25.
