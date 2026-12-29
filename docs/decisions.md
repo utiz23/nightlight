@@ -8,9 +8,8 @@ Tip: open with Markdown preview (Ctrl+Shift+V); it refreshes when the Lead saves
 
 Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-12-23-morning-rollout.md) (Q16/Q17 done).
 
-| ID  | Question                                                            | My advice | Without an answer                   |
-| --- | ------------------------------------------------------------------- | --------- | ----------------------------------- |
-| Q25 | Put the two assists of game 3573 live (new table, `worker`, `web`)? | Yes       | Silky and Erb stay one assist short |
+| ID  | Question | My advice | Without an answer |
+| --- | -------- | --------- | ----------------- |
 
 ## 2. Right now
 
@@ -72,6 +71,8 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2026-12-28 18:22 · "Idea: create characters for lehnman and wagner, what do you think" → Lead likes it; proposal given in chat, waits for the operator.
+- 2026-12-28 18:22 · "yes merge the assist correction and deploy it" → LIVE (0103, `worker`, `web`).
 - 2026-12-28 17:14 · "the 3rd goal was unassisted, but should have had the assits I told you." → [stat corrections](tasks/2026-12-28-worker-stat-corrections.md) built, waits for Q25.
 - 2026-12-28 16:56 · "yes merge the budget rules, deploy, and post both messages" → budget rules LIVE; Rink posted in #chel; Bunk is set for 12-30 19:00.
 - 2026-12-28 13:04 · "Review the api usage budgeting, some nights need less, some need more. figure it out" → [task](tasks/2026-12-28-discord-news-budget.md), built (now live).

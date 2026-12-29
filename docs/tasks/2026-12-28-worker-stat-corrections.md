@@ -1,6 +1,6 @@
 # Task: club corrections on top of EA's numbers
 
-- **State:** Verify (built on `work/stat-corrections`; waits for the operator, Q25)
+- **State:** Deployed 2026-12-28 18:22 (`20fbf4e3`, migration 0103; rollback `:rollback-he-2026-12-28-pre-stat-corrections`, backup `eanhl-pre-0103-2026-12-28.dump`)
 - **Lane:** Worker + Web
 - **Risk:** medium (changes stored stats)
 - **Slug:** stat-corrections
@@ -26,3 +26,4 @@ HenryTheBobJr (secondary) assisted it. "this is something that you need to add t
 - Tests: worker 61, web 1388, db 38; types OK. No Verifier. `with-test-db` suites not run (no Docker on the main PC).
 - Not covered: badges and cards follow in the next worker cycle. The Discord post of the game stays as it is.
 - For later: the EA readings compare must take the deltas off first (noted in the schema).
+- **Live 2026-12-28 18:22:** game 3573 shows Silky 3 A, Erb 2 A and the note. Season totals: only these two lines changed (228 / 392 and 277 / 394).
