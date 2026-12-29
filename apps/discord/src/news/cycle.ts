@@ -62,7 +62,8 @@ import {
 } from './assign.ts'
 import { creditCycle } from '@eanhl/db/news'
 import { NEWS_RULES_VERSION } from './rules-version.ts'
-import { costUsd } from './cost.ts'
+import { costUsd, type Usage } from './cost.ts'
+import { writeGoalieQuote } from './goalie-quote.ts'
 import {
   checkArticleFacts,
   checkFeatureFacts,
@@ -267,6 +268,9 @@ function alreadyGiven(parts: {
   }
 }
 
+/** How many of the goalie's last quotes the writer sees, so it does not repeat them. */
+const GOALIE_RECENT_QUOTES = 8
+
 /** The news queries the cycle uses (packages/db/src/queries/news.ts), plus one lookup. */
 export interface NewsStore {
   listDiscordDeletions(limit: number): Promise<NewsRemoval[]>
@@ -303,6 +307,8 @@ export interface NewsStore {
     limit: number,
     includeTest: boolean,
   ): Promise<OwnPiece[]>
+  /** The AI goalie's last recap quotes, newest first. Optional: a store without it repeats more. */
+  recentGoalieQuotes?(name: string, limit: number, includeTest: boolean): Promise<string[]>
   /** The night's posts, oldest first (the night article's prompt, C3a.3). */
   nightPostsForPrompt(night: string, includeTest: boolean): Promise<NightPost[]>
   /** When each take was last voiced since `since` (C3a.6). */
@@ -837,6 +843,47 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
    * Write with the checked writer; usage is recorded per call against the job.
    * Returns the output, or 'failed' (job marked failed), or 'end' (pass over).
    */
+  const recordUsage = (
+    jobId: number,
+    purpose: 'write' | 'review',
+    model: string,
+    usage: Usage,
+  ): Promise<void> =>
+    store.recordNewsUsage({
+      jobId,
+      purpose,
+      model,
+      inputTokens: usage.input_tokens,
+      outputTokens: usage.output_tokens,
+      cacheReadTokens: usage.cache_read_input_tokens ?? 0,
+      cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
+      costUsd: costUsd(model, usage),
+    })
+
+  /** The night recap's goalie quote. Flavour: whatever goes wrong, the recap is stored without it. */
+  async function goalieQuoteFor(
+    jobId: number,
+    facts: NewsFacts,
+    forbiddenNames: readonly string[],
+    tag: string,
+  ): Promise<string | null> {
+    try {
+      const r = await writeGoalieQuote({
+        call: deps.writer,
+        facts,
+        forbiddenNames,
+        recent: async (name) =>
+          (await store.recentGoalieQuotes?.(name, GOALIE_RECENT_QUOTES, opts.dryRun)) ?? [],
+        record: (purpose, model, usage) => recordUsage(jobId, purpose, model, usage),
+      })
+      if (r.paragraph === null) log(`${tag}: no goalie quote (${r.reason})`)
+      return r.paragraph
+    } catch (err: unknown) {
+      log(`${tag}: no goalie quote (${message(err)})`)
+      return null
+    }
+  }
+
   async function write<T>(
     jobId: number,
     tag: string,
@@ -860,17 +907,7 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
         soft: isSoftStyleProblem,
         system: systemPrompt(),
         ...args,
-        record: (purpose, model, usage) =>
-          store.recordNewsUsage({
-            jobId,
-            purpose,
-            model,
-            inputTokens: usage.input_tokens,
-            outputTokens: usage.output_tokens,
-            cacheReadTokens: usage.cache_read_input_tokens ?? 0,
-            cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
-            costUsd: costUsd(model, usage),
-          }),
+        record: (purpose, model, usage) => recordUsage(jobId, purpose, model, usage),
       })
       if (r.ok) return { out: r.out }
       await failJob(jobId, tag, r.reason)
@@ -905,17 +942,7 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
         call: deps.writer,
         system: systemPrompt(),
         ...args,
-        record: (purpose, model, usage) =>
-          store.recordNewsUsage({
-            jobId,
-            purpose,
-            model,
-            inputTokens: usage.input_tokens,
-            outputTokens: usage.output_tokens,
-            cacheReadTokens: usage.cache_read_input_tokens ?? 0,
-            cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
-            costUsd: costUsd(model, usage),
-          }),
+        record: (purpose, model, usage) => recordUsage(jobId, purpose, model, usage),
       })
       if (r.ok) return { out: r.out }
       await failJob(jobId, tag, r.reason)
@@ -2023,6 +2050,8 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
     const reporter = REPORTERS[reporterId]
 
     let a: Article
+    /** The AI goalie's quote: the recap's last paragraph, or null (task goalie-quote). */
+    let crease: string | null = null
     let closing: {
       prediction: string
       receipt: string
@@ -2066,6 +2095,7 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
       if (written === 'failed') return 'go'
       await noteMemoryOffers(memory, 'night', tag)
       a = written.out
+      crease = await goalieQuoteFor(jobId, facts, forbiddenNames, tag)
     } else {
       const rules = feature
       const featureTrusted = [...relationshipTrusted(rels), ...memoryTrusted(memory)]
@@ -2118,7 +2148,10 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
         slug,
         headline: a.headline,
         dek: a.dek,
-        body: closing === null ? a.paragraphs.join('\n\n') : featureBody(a, closing),
+        body:
+          closing === null
+            ? [...a.paragraphs, ...(crease === null ? [] : [crease])].join('\n\n')
+            : featureBody(a, closing),
         summary: a.summary,
         mentions: mentionsOf(a.mentions, facts),
         criticized: criticizedAsOnSheet(a.criticized, facts),

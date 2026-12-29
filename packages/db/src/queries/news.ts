@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm'
 import { creditCycle } from '../news/credit-cycle.js'
 import { db } from '../client.js'
+import { goalieQuoteOf } from '../news/goalie-line.js'
 import {
   NIGHT_CALL_MIN_AFTER_GAME_MS,
   NIGHT_QUIET_LATE_MS,
@@ -1330,6 +1331,29 @@ export async function recentReporterPieces(
     night: string | Date | null
   }>(recentReporterPiecesSql(reporter, limit, includeTest))
   return rows.map(rowToOwnPiece)
+}
+
+/** The AI goalie's last quotes from the night recaps, newest first (task goalie-quote). */
+export function recentGoalieRecapsSql(name: string, limit: number, includeTest: boolean): SQL {
+  return sql`
+    select n.body
+    from news_items n
+    where n.kind = 'article'
+      and n.night is not null
+      and n.deleted_at is null
+      and (n.is_test = false or ${includeTest})
+      and strpos(n.body, ${`From the crease: AI goalie ${name} `}) > 0
+    order by n.id desc
+    limit ${limit}`
+}
+
+export async function recentGoalieQuotes(
+  name: string,
+  limit: number,
+  includeTest: boolean,
+): Promise<string[]> {
+  const rows = await db.execute<{ body: string }>(recentGoalieRecapsSql(name, limit, includeTest))
+  return rows.flatMap((r) => goalieQuoteOf(r.body, name) ?? [])
 }
 
 /**

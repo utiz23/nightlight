@@ -21,6 +21,7 @@ import {
   monthNewsSpendUsd,
   nightCriticized,
   recentReporterPieces,
+  recentGoalieQuotes,
   nightPostsForPrompt,
   takesUsedSince,
   listGameArticleRetries,
@@ -136,6 +137,7 @@ export const newsDbStore: NewsStore = {
         : [],
     ),
   recentReporterPieces,
+  recentGoalieQuotes,
   nightPostsForPrompt: async (night, includeTest) =>
     (await nightPostsForPrompt(night, includeTest)).map((p) => ({
       reporter: p.reporter,

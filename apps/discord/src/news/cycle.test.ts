@@ -8,6 +8,7 @@ import type {
   NewsItemRow,
   NewsJobKind,
 } from '@eanhl/db/queries'
+import { GOALIE_PICK_SCHEMA, GOALIE_QUOTES_SCHEMA } from './goalie-quote.ts'
 import {
   REPORTER_IDS,
   nightQuietMs,
@@ -881,6 +882,47 @@ void test('night: ended 61 min ago ⇒ one article; Discord content ends with th
   assert.equal(h.jobs.get('night:2026-10-12')?.status, 'done')
   assert.equal(a.discordStatus, 'posted')
   assert.equal(s.posted, 1)
+})
+
+void test('night: with an AI goalie in net the recap ends with his quote; a failing quote never stops it', async () => {
+  for (const works of [true, false]) {
+    const h = harness({
+      deps: {
+        fetchFacts: (kind, key) => {
+          const r = oct12Response(kind)
+          const aiGoalie = {
+            name: 'Jonas Wagner',
+            saves: 9,
+            shotsAgainst: 10,
+            goalsAgainst: 1,
+            savePct: 90,
+            label: null,
+          }
+          const games = r.facts.games.map((g) => ({ ...g, aiGoalieInNet: true, aiGoalie }))
+          return Promise.resolve({ ...r, facts: { ...r.facts, key, games } })
+        },
+        writer: async (req) => {
+          const quote = req.schema === GOALIE_QUOTES_SCHEMA
+          if (!quote && req.schema !== GOALIE_PICK_SCHEMA) return goodWriter(req)
+          if (!works) throw new Error('down')
+          return {
+            json: quote ? { lines: ['It went well.'] } : { pick: 1 },
+            refused: false,
+            model: 'claude-opus-5-5',
+            usage: { input_tokens: 1, output_tokens: 1 },
+          }
+        },
+      },
+    })
+    h.state.nights = [{ night: '2026-10-12', lastEnd: new Date(NOW.getTime() - 61 * MIN) }]
+    h.state.nightGames['2026-10-12'] = 2
+    await runNewsCycle(h.deps, h.opts)
+    const body = h.items.get(1)!.body
+    if (works)
+      assert.match(body, /\n\nFrom the crease: AI goalie Jonas Wagner .* "It went well\."$/)
+    else assert.equal(body, FILLER)
+    assert.equal(h.jobs.get('night:2026-10-12')?.status, 'done')
+  }
 })
 
 void test('night: a night with no counted game (all DNF) is claimed and skipped, never written', async () => {
