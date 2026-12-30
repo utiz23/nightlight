@@ -1,6 +1,6 @@
 # Task: the AI goalie's quote in the night recap
 
-- **State:** Verify (built on `work/goalie-quote`; waits for the operator, Q30)
+- **State:** Deployed 2026-12-29 19:59 (`c8e35a25`, `news`; rollback `:rollback-he-2026-12-29-pre-goalie-quote`). First quote not seen yet: the AI account is at its limit.
 - **Lane:** Discord (+ one query in `packages/db`)
 - **Risk:** low (the recap is stored without a quote when anything fails)
 - **Slug:** goalie-quote

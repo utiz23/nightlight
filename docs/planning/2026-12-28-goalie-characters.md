@@ -1,6 +1,6 @@
 # Character sheets: Matteo Lehmann and Jonas Wagner
 
-**Status:** draft for the operator. The recap quote is built ([task](../tasks/2026-12-28-discord-goalie-quote.md)), not live. The sample lines are examples and are not posted.
+**Status:** draft for the operator. The recap quote is live since 2026-12-29 ([task](../tasks/2026-12-28-discord-goalie-quote.md)). The sample lines are examples and are not posted.
 
 Everything about their personality is invented. Every number is real (live data, NHL 27 club games, to 2026-12-28).
 
