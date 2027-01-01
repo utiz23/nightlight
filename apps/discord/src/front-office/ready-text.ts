@@ -58,6 +58,8 @@ export interface PingFacts {
   ymd: string
   /** The live win streak (DNF games skipped); null when the read failed. Opener 4 needs >= 3. */
   streak: number | null
+  /** The team was already asked this day: the post says so. */
+  again?: boolean
 }
 
 export interface BuiltMessage {
@@ -88,6 +90,17 @@ export const BUNK_OPENERS: readonly string[] = [
 /** The index in `BUNK_OPENERS` that needs a win streak of `STREAK_OPENER_MIN` or more. */
 export const STREAK_OPENER = 3
 export const STREAK_OPENER_MIN = 3
+
+/** Bunk's opener on a holiday (`MM-DD`); it takes the place of the rotation that day. */
+export const BUNK_HOLIDAY_OPENERS: Readonly<Record<string, string>> = {
+  '01-01': "New Year's Day. I don't care how late you were up. Who's dressing?",
+  '10-31': "Halloween. The only costume I want to see is a Boogeymen sweater. Who's in?",
+  '12-26': "Boxing Day. Leftovers are not an excuse. Who's dressing?",
+  '12-31': "New Year's Eve. Play first, party after. Who's in?",
+}
+/** Bunk's opener when the team was already asked that day (answers on the earlier post count). */
+export const BUNK_AGAIN_OPENER =
+  "Asking again. If you answered on the first post, you're counted. Everybody else: who's in?"
 
 export const BUNK_CLOSERS: readonly string[] = [
   `${READY_YES} you're in. ${READY_NO} you're out. No answer is an answer. Five yeses and the lineup goes up.`,
@@ -182,8 +195,12 @@ export function buildPing(f: PingFacts): BuiltMessage {
     closer = `${READY_YES} if you're in, ${READY_NO} if you're not. Coach posts the lineup at five.`
   } else {
     const pick = pickBunkPair(f.ymd, f.streak)
+    const opener =
+      f.again === true
+        ? BUNK_AGAIN_OPENER
+        : (BUNK_HOLIDAY_OPENERS[f.ymd.slice(5)] ?? (BUNK_OPENERS[pick.opener] as string))
     lines.push(
-      fill(BUNK_OPENERS[pick.opener] as string, {
+      fill(opener, {
         Day: day,
         time: startTimeText(f.weekday),
         streak: String(f.streak ?? 0),

@@ -338,3 +338,77 @@ void test('a member ping waits 3 hours after any ping; the GM has no limit', asy
   assert.match(await ping.postNow({ cooldown: true }), / posted by /)
   assert.equal(f.sent.length, 3)
 })
+
+void test('asked by hand before 16:30: no scheduled ping that day (2027-01-01)', async () => {
+  const { f, ping, at } = setup('live', '2027-01-01T23:15:00Z')
+  await ping.postNow()
+  at('2027-01-01T23:30:00Z')
+  await ping.pass()
+  assert.equal(f.sent.length, 1)
+  assert.ok(f.sent[0]?.content.startsWith("New Year's Day."))
+  // The next day is asked as usual.
+  at('2027-01-02T23:30:00Z')
+  await ping.pass()
+  assert.equal(f.sent.length, 2)
+})
+
+void test('asked twice in a day: answers of both posts count once, one card, the second post says so', async () => {
+  const { f, ping, at } = setup('live', FRI_POST)
+  await ping.pass()
+  at('2026-12-11T23:40:00Z')
+  await ping.postNow()
+  assert.ok(f.sent[1]?.content.startsWith('Asking again.'))
+  const [a, b] = f.sent.map((m) => m.id) as [string, string]
+  f.byPost.set(a, { yes: [IDS.silky, IDS.stick, IDS.henry, IDS.joey], no: [] })
+  // Silky answers twice (one player); Joey changed his mind on the second post.
+  f.byPost.set(b, { yes: [IDS.silky, IDS.sam], no: [IDS.joey] })
+  await ping.pass()
+  assert.equal(f.sent.length, 2)
+  f.byPost.set(b, { yes: [IDS.silky, IDS.sam, IDS.cam], no: [IDS.joey] })
+  await ping.pass()
+  assert.equal(f.sent.length, 3)
+  assert.equal(f.sent[2]?.replyTo, b)
+  assert.deepEqual(f.renders[0]?.playerIds, [3, 2, 1, 8, 6])
+  // Nothing more, also at the start time.
+  at('2026-12-12T02:00:00Z')
+  await ping.pass()
+  assert.equal(f.sent.length, 3)
+})
+
+void test('too few on two posts: both close, no card', async () => {
+  const { f, ping, at } = setup('live', FRI_POST)
+  await ping.pass()
+  at('2026-12-11T23:40:00Z')
+  await ping.postNow()
+  f.reactions.yes = [IDS.silky]
+  at('2026-12-12T01:30:00Z')
+  await ping.pass()
+  await ping.pass()
+  assert.equal(f.sent.length, 2)
+  assert.deepEqual(
+    f.audit.filter((r) => r.kind === 'fo_ready_end').map((r) => r.summary),
+    ['reason=merged', 'reason=too_few in=1'],
+  )
+})
+
+void test('Christmas Eve and Christmas Day: no scheduled ping, /ready still works', async () => {
+  const { f, ping, at } = setup('live', '2026-12-25T23:30:00Z')
+  await ping.pass()
+  assert.equal(f.sent.length, 0)
+  await ping.postNow()
+  assert.equal(f.sent.length, 1)
+  at('2027-12-24T23:30:00Z') // a Friday
+  await ping.pass()
+  assert.equal(f.sent.length, 1)
+})
+
+void test('a /ready that failed to send does not stop the scheduled ping', async () => {
+  const { f, ping, at } = setup('live', '2026-12-11T23:15:00Z')
+  f.state.failSend = true
+  assert.match(await ping.postNow(), /^Failed/)
+  f.state.failSend = false
+  at(FRI_POST)
+  await ping.pass()
+  assert.equal(f.sent.length, 1)
+  assert.ok(!f.sent[0]?.content.startsWith('Asking again.'))
+})

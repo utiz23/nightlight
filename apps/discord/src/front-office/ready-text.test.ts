@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createReadyPing } from './ready.ts'
 import { IDS, MEMBERS, makeFakes } from './ready-testkit.ts'
+import { READY_QUIET_DAYS } from './ready-time.ts'
 import {
+  BUNK_HOLIDAY_OPENERS,
   BUNK_CLOSERS,
   BUNK_OPENERS,
   CARD_LINES_FULL,
@@ -242,7 +244,13 @@ async function postedContent(ymd: string, streak: number | 'fail'): Promise<stri
 
 // The Friday whose slot is the streak opener (found by the date, so the test needs no clock).
 const streakFriday = (): string => {
-  const n = nights().find((x) => x.weekday === 5 && pickBunkPair(x.ymd, 3).opener === STREAK_OPENER)
+  const n = nights().find(
+    (x) =>
+      x.weekday === 5 &&
+      pickBunkPair(x.ymd, 3).opener === STREAK_OPENER &&
+      !READY_QUIET_DAYS.includes(x.ymd.slice(5)) &&
+      BUNK_HOLIDAY_OPENERS[x.ymd.slice(5)] === undefined,
+  )
   assert.ok(n)
   return n.ymd
 }

@@ -1,6 +1,6 @@
 # /ready and /recap for everyone with the Chel role
 
-Status: Verify (waits for the operator's OK to deploy) · Branch `work/chel-commands` · 2027-01-01 16:19
+Status: Merged and live 2027-01-01 (`press`, `frontoffice`; rollback `:rollback-he-2027-01-01-pre-chel-commands`) · 2027-01-01 16:19
 
 **Ask (operator):** "Other users cannot used ready or recap commands in dc".
 

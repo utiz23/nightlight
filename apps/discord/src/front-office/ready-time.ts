@@ -18,6 +18,12 @@ export const READY_NIGHTS: Readonly<Record<number, { name: string; startMin: num
 export const READY_POST_MIN = 16 * 60 + 30
 export const READY_WINDOW_END_MIN = 17 * 60
 
+/**
+ * Days (`MM-DD`) without a scheduled ping: nobody is asked to play on Christmas Eve or Christmas Day
+ * (2026-12-25: 7 tagged, 0 in). `/ready` still works on them.
+ */
+export const READY_QUIET_DAYS: readonly string[] = ['12-24', '12-25']
+
 /** Players in at once that send the lineup card without waiting for the start time. */
 export const READY_ENOUGH = 5
 /** Players in at the start time that still send the card. */
@@ -94,6 +100,7 @@ export const hhmm = (minutes: number): string =>
 export function scheduledNight(now: Date): { ymd: string; weekday: number } | null {
   const p = localParts(now)
   if (READY_NIGHTS[p.weekday] === undefined) return null
+  if (READY_QUIET_DAYS.includes(p.ymd.slice(5))) return null
   if (p.minutes < READY_POST_MIN || p.minutes >= READY_WINDOW_END_MIN) return null
   return { ymd: p.ymd, weekday: p.weekday }
 }

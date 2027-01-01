@@ -207,7 +207,7 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
     return next
   }
 
-  async function post(key: string, weekday: number, now: Date): Promise<string> {
+  async function post(key: string, weekday: number, now: Date, again = false): Promise<string> {
     const titleId = await store.activeTitleId()
     if (titleId === null) return 'no active game title'
     const members = (await store.members(titleId)).filter((m) => m.discordUserId !== null)
@@ -231,6 +231,7 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
       enough: READY_ENOUGH,
       ymd: localParts(now).ymd,
       streak,
+      again,
     })
     // Claim first: from here on this key is never posted again, whatever happens next.
     await store.write(
@@ -260,9 +261,12 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
     return `${key} posted by ${bot}: ${String(members.length)} members${deps.mode === 'live' ? ' tagged' : ' named (trial: nobody pinged)'}`
   }
 
-  async function poll(s: PingState, now: Date): Promise<void> {
-    if (s.posted === null || s.ended !== null || s.cardClaimed) return
-    if (s.mode !== deps.mode) return
+  /**
+   * One step of the open ping `s`. `earlier` = the other open pings of the same day: their answers
+   * count too, and they close together with `s`, so a day asked twice gets one count and one card.
+   */
+  async function poll(s: PingState, now: Date, earlier: readonly PingState[]): Promise<void> {
+    if (s.posted === null) return
     const { messageId, at: postedAt } = s.posted
     // A ping lives for its own evening: after local midnight no card goes out any more.
     if (localParts(now).ymd > localParts(postedAt).ymd) {
@@ -272,13 +276,19 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
       return
     }
     const members = await store.members(s.titleId)
-    const [yes, no] = await Promise.all([
-      rest.reactors(s.bot, messageId, READY_YES),
-      rest.reactors(s.bot, messageId, READY_NO),
-    ])
+    const posts = [s, ...earlier].flatMap((p) =>
+      p.posted === null ? [] : [{ bot: p.bot, id: p.posted.messageId }],
+    )
+    const reactors = async (emoji: string): Promise<string[]> =>
+      (await Promise.all(posts.map((p) => rest.reactors(p.bot, p.id, emoji)))).flat()
+    const [yes, no] = await Promise.all([reactors(READY_YES), reactors(READY_NO)])
     const ins = membersIn(members, yes, no)
     const decision = cardDecision(ins.length, now, postedAt)
     if (decision === 'wait') return
+    for (const p of earlier) {
+      await store.write({ kind: AUDIT.end, target: p.key, summary: 'reason=merged' }, now)
+      p.ended = 'merged'
+    }
     if (decision === 'too_few') {
       await store.write(
         { kind: AUDIT.end, target: s.key, summary: `reason=too_few in=${String(ins.length)}` },
@@ -331,6 +341,12 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
     log(tag(`${s.key}: lineup card posted with ${String(ins.length)} in`))
   }
 
+  /** Did a ping of this mode go out on this local date, by hand or on schedule? */
+  const askedOn = (states: ReadonlyMap<string, PingState>, ymd: string): boolean =>
+    [...states.values()].some(
+      (s) => s.mode === deps.mode && s.posted !== null && s.key.startsWith(`${ymd}:`),
+    )
+
   async function runPass(): Promise<void> {
     const now = deps.now()
     let states: Map<string, PingState>
@@ -343,7 +359,8 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
     const night = scheduledNight(now)
     if (night !== null) {
       const key = keyOf(night.ymd, deps.mode)
-      if (!states.has(key)) {
+      // Asked by hand earlier today (`/ready`): the scheduled ping would only ask the same again.
+      if (!states.has(key) && !askedOn(states, night.ymd)) {
         try {
           log(tag(await post(key, night.weekday, now)))
         } catch (err: unknown) {
@@ -357,10 +374,16 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
         }
       }
     }
-    for (const s of states.values()) {
-      if (s.mode !== deps.mode) continue
+    const open = [...states.values()].filter(
+      (s) => s.mode === deps.mode && s.posted !== null && s.ended === null && !s.cardClaimed,
+    )
+    const dayOf = (s: PingState): string => s.key.split(':')[0] ?? ''
+    for (const [i, s] of open.entries()) {
+      // The newest open ping of a day leads; the earlier ones are read with it.
+      if (open.slice(i + 1).some((o) => dayOf(o) === dayOf(s))) continue
+      const earlier = open.slice(0, i).filter((o) => dayOf(o) === dayOf(s))
       try {
-        await poll(s, deps.now())
+        await poll(s, deps.now(), earlier)
       } catch (err: unknown) {
         log(tag(`${s.key}: poll failed: ${reason(err)}`))
       }
@@ -380,7 +403,12 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
             // A claim counts too: a failed post is the GM's to repeat.
             if ([...states.values()].some((s) => s.mode === deps.mode)) return READY_COOLDOWN_TEXT
           }
-          return await post(key, p.weekday, now)
+          // Only the words depend on this: an unreadable state never stops the GM's ping.
+          const before = await store
+            .audit(new Date(now.getTime() - STATE_WINDOW_MS))
+            .then(stateFromAudit)
+            .catch(() => new Map<string, PingState>())
+          return await post(key, p.weekday, now, askedOn(before, p.ymd))
         } catch (err: unknown) {
           log(tag(`${key}: post failed (not retried): ${reason(err)}`))
           return `Failed: ${reason(err)}`

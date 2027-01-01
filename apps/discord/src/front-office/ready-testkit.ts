@@ -46,6 +46,8 @@ export function makeFakes(opts?: {
   const audit: ReadyAuditRow[] = []
   const sent: SentMessage[] = []
   const reactions = { yes: [] as string[], no: [] as string[] }
+  /** Reactions of one post only; a post without an entry shows `reactions`. */
+  const byPost = new Map<string, { yes: string[]; no: string[] }>()
   const added: string[] = []
   const state = {
     finals: opts?.finals ?? null,
@@ -86,8 +88,10 @@ export function makeFakes(opts?: {
       added.push(emoji)
       return Promise.resolve()
     },
-    reactors: (_bot, _id, emoji) =>
-      Promise.resolve(emoji === '✅' ? [...reactions.yes] : [...reactions.no]),
+    reactors: (_bot, id, emoji) => {
+      const r = byPost.get(id) ?? reactions
+      return Promise.resolve(emoji === '✅' ? [...r.yes] : [...r.no])
+    },
   }
   const renders: { titleId: number; playerIds: number[] }[] = []
   const render = (titleId: number, playerIds: readonly number[]): Promise<Uint8Array> => {
@@ -95,5 +99,5 @@ export function makeFakes(opts?: {
     return Promise.resolve(new Uint8Array([137, 80, 78, 71]))
   }
   const logs: string[] = []
-  return { audit, sent, reactions, added, state, store, rest, render, renders, logs }
+  return { audit, sent, reactions, byPost, added, state, store, rest, render, renders, logs }
 }
