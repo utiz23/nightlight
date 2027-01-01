@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createReadyPing, finalsTonight, membersIn, parseSummary } from './ready.ts'
+import {
+  READY_COOLDOWN_TEXT,
+  createReadyPing,
+  finalsTonight,
+  membersIn,
+  parseSummary,
+} from './ready.ts'
 import { IDS, MEMBERS, makeFakes } from './ready-testkit.ts'
 import { MENTION_RE } from './ready-text.ts'
 
@@ -319,4 +325,16 @@ void test('no active game title: no post', async () => {
   const { f, ping } = setup('live', SAT_POST, { titleId: null })
   await ping.pass()
   assert.equal(f.sent.length, 0)
+})
+
+void test('a member ping waits 3 hours after any ping; the GM has no limit', async () => {
+  const { f, ping, at } = setup('trial', '2026-12-09T20:15:00Z')
+  assert.match(await ping.postNow({ cooldown: true }), / posted by /)
+  at('2026-12-09T23:14:00Z')
+  assert.equal(await ping.postNow({ cooldown: true }), READY_COOLDOWN_TEXT)
+  assert.equal(f.sent.length, 1)
+  assert.match(await ping.postNow(), / posted by /)
+  at('2026-12-10T02:15:00Z')
+  assert.match(await ping.postNow({ cooldown: true }), / posted by /)
+  assert.equal(f.sent.length, 3)
 })

@@ -83,6 +83,11 @@ export const FINALS_OPEN_DAYS = 14
 
 const STATE_WINDOW_MS = 30 * 3_600_000
 
+/** A member's `/ready` pings the whole team, so it needs a quiet stretch first. The GM has no limit. */
+export const COOLDOWN_MS = 3 * 60 * 60_000
+export const READY_COOLDOWN_TEXT =
+  'The team was already asked in the last 3 hours. Answer on that post.'
+
 export const AUDIT = {
   claim: 'fo_ready_claim',
   post: 'fo_ready_post',
@@ -185,7 +190,8 @@ export interface ReadyPing {
   /** One poll: the scheduled post when due, then every open ping's reactions. Never throws. */
   pass(): Promise<void>
   /** Post a ping now (the GM's on-demand command). Returns one line for the GM. */
-  postNow(): Promise<string>
+  /** `cooldown`: a member asks (not the GM), so a ping of the last 3 hours stops it. */
+  postNow(opts?: { cooldown?: boolean }): Promise<string>
 }
 
 export function createReadyPing(deps: ReadyDeps): ReadyPing {
@@ -363,12 +369,17 @@ export function createReadyPing(deps: ReadyDeps): ReadyPing {
 
   return {
     pass: () => serial(runPass),
-    postNow: () =>
+    postNow: (opts) =>
       serial(async () => {
         const now = deps.now()
         const p = localParts(now)
         const key = keyOf(p.ymd, deps.mode, hhmm(p.minutes))
         try {
+          if (opts?.cooldown === true) {
+            const states = stateFromAudit(await store.audit(new Date(now.getTime() - COOLDOWN_MS)))
+            // A claim counts too: a failed post is the GM's to repeat.
+            if ([...states.values()].some((s) => s.mode === deps.mode)) return READY_COOLDOWN_TEXT
+          }
           return await post(key, p.weekday, now)
         } catch (err: unknown) {
           log(tag(`${key}: post failed (not retried): ${reason(err)}`))

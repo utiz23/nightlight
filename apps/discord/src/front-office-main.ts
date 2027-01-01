@@ -269,6 +269,7 @@ runFoService({
       attachReadyCommand(bunk, {
         guildId: config.guildId,
         gmUserId: config.gmUserId,
+        chelRoleId: config.chelRoleId,
         runtime: ready,
         log,
       })

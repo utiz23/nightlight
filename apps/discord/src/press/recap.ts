@@ -1,14 +1,14 @@
 import { type RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js'
 import { RECAP_TEXT, decideRecap, type RecapSnapshotInput } from '../night-rules.ts'
-import type { PressConfig } from './config.ts'
+import { CHEL_ROLE_ID, type PressConfig } from './config.ts'
 import type { InteractionInput } from './gateway.ts'
-import { TEXT, type Reply } from './interactions.ts'
+import type { Reply } from './interactions.ts'
 
 /**
  * `/recap`: ask for the night card on demand. The press process only WRITES a request row; the
  * `discord` service posts the card, so it always comes from Sped Bot (the webhook), never from a
- * reporter. Same people as `/scrum`: the GM and every member whose Discord is linked on the site. The
- * answer is private (ephemeral). Registered only while the night card switch is on
+ * reporter. Who may ask: the GM, everyone with the "Chel" role, and every member whose Discord is
+ * linked on the site (operator 2027-01-01). The answer is private (ephemeral). Registered only while the night card switch is on
  * (`DISCORD_NIGHT_CARD=1`).
  */
 
@@ -19,6 +19,8 @@ export interface RecapPort {
   /** Writes the manual request; null when one is already open (the unique index said no). */
   request(night: string, requestedBy: string): Promise<number | null>
 }
+
+export const RECAP_DENIED_TEXT = 'This is for the team: you need the Chel role.'
 
 const say = (text: string): Reply => ({ kind: 'ephemeral', text })
 
@@ -42,13 +44,16 @@ export function withRecapCommand(
 
 export async function onRecapCommand(
   port: RecapPort,
-  config: Pick<PressConfig, 'gmUserId'>,
+  config: Pick<PressConfig, 'gmUserId' | 'benchRoleId'>,
   userId: string,
   now: Date,
+  roleIds: readonly string[] = [],
 ): Promise<Reply> {
-  if (userId !== config.gmUserId && (await port.getPlayerForDiscordUser(userId)) === null) {
-    return say(TEXT.link)
-  }
+  const allowed =
+    userId === config.gmUserId ||
+    roleIds.includes(config.benchRoleId ?? CHEL_ROLE_ID) ||
+    (await port.getPlayerForDiscordUser(userId)) !== null
+  if (!allowed) return say(RECAP_DENIED_TEXT)
   const decision = decideRecap(await port.snapshot(), now)
   if (!decision.ok) return say(decision.text)
   const id = await port.request(decision.night, userId)
@@ -69,7 +74,7 @@ export interface RecapPlan {
  */
 export function recapPlan(
   input: InteractionInput,
-  config: Pick<PressConfig, 'gmUserId' | 'nightCard'>,
+  config: Pick<PressConfig, 'gmUserId' | 'benchRoleId' | 'nightCard'>,
   port: RecapPort | undefined,
   now: () => Date,
 ): RecapPlan | null {
@@ -78,6 +83,6 @@ export function recapPlan(
   return {
     kind: 'recap',
     open: 'reply',
-    run: () => onRecapCommand(port, config, input.userId, now()),
+    run: () => onRecapCommand(port, config, input.userId, now(), input.roleIds),
   }
 }

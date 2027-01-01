@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { FoConfig } from './config.ts'
-import { createReadyRuntime, readyChannel, readyMode, readyStep } from './ready-wire.ts'
+import {
+  READY_DENIED_TEXT,
+  READY_MEMBER_OK_TEXT,
+  answerReady,
+  createReadyRuntime,
+  readyChannel,
+  readyMode,
+  readyStep,
+} from './ready-wire.ts'
 import { makeFakes } from './ready-testkit.ts'
 
 const TEST_CH = '300000000000000001'
@@ -91,4 +99,24 @@ void test('trial runtime posts through the step; READY_PING_MODE=live with FO_MO
   })
   assert.equal(bad, null)
   assert.ok(logs.some((l) => l.includes('READY_PING_MODE=live needs FO_MODE=live')))
+})
+
+void test('/ready: the GM without a limit, a Chel member with it, nobody else and no other server', async () => {
+  const calls: unknown[] = []
+  const ping = {
+    postNow: (o?: { cooldown?: boolean }) => (
+      calls.push(o?.cooldown === true),
+      Promise.resolve('k posted by bunk: 7 members tagged')
+    ),
+  }
+  const opts = { guildId: '1', gmUserId: '2', chelRoleId: '3' }
+  const ask = (guildId: string | null, userId: string, roleIds: string[]) =>
+    answerReady({ guildId, userId, roleIds }, opts, ping)
+  assert.match(await ask('1', '2', []), /posted by/)
+  assert.equal(await ask('1', '9', ['3']), READY_MEMBER_OK_TEXT)
+  assert.deepEqual(calls, [false, true])
+  assert.equal(await ask('1', '9', ['4']), READY_DENIED_TEXT)
+  assert.equal(await ask('5', '2', ['3']), READY_DENIED_TEXT)
+  assert.equal(await ask(null, '2', []), READY_DENIED_TEXT)
+  assert.equal(calls.length, 2)
 })

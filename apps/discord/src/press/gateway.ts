@@ -313,6 +313,8 @@ export type InteractionInput =
       options: Record<string, string | number | boolean>
       /** The guild the command ran in (null: a DM). Absent: not known (only `/gm testscrum` needs it). */
       guildId?: string | null
+      /** The roles of the user in that guild (`/recap`). Absent: not known. */
+      roleIds?: readonly string[]
     }
 
 /** The responses the router uses. Every reply is private (ephemeral). */
@@ -817,6 +819,7 @@ function adapt(i: Interaction): { input: InteractionInput; port: InteractionPort
     }
     input = { type: 'modal', customId: i.customId, userId, text }
   } else {
+    const roles = i.member?.roles
     input = {
       type: 'command',
       name: i.commandName,
@@ -824,6 +827,7 @@ function adapt(i: Interaction): { input: InteractionInput; port: InteractionPort
       userId,
       options: flatOptions(i.options.data),
       guildId: i.guildId,
+      roleIds: Array.isArray(roles) ? roles : roles === undefined ? [] : [...roles.cache.keys()],
     }
   }
 

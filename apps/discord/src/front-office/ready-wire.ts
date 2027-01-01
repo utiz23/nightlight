@@ -129,23 +129,43 @@ export function readyStep(get: () => ReadyRuntime | null): FoPassStep {
   }
 }
 
-/** The `/ready` command: the GM posts the ping on demand (a test or an odd night). */
+/** The `/ready` command: the GM or a "Chel" member posts the ping on demand. */
 export const READY_COMMAND = {
   name: 'ready',
-  description: "Post the who's-ready-to-play ping now (GM only)",
+  description: "Post the who's-ready-to-play ping now",
 }
 
-export const READY_DENIED_TEXT = 'Only the GM can use this.'
+export const READY_DENIED_TEXT = 'This is for the team: you need the Chel role.'
+export const READY_MEMBER_OK_TEXT = 'Done. The team has been asked.'
+
+/** Answers one `/ready`: the GM always; a "Chel" member with the 3 hour limit; nobody else. */
+export async function answerReady(
+  who: { guildId: string | null; userId: string; roleIds: readonly string[] },
+  opts: { guildId: string; gmUserId: string; chelRoleId: string },
+  ping: Pick<ReadyPing, 'postNow'>,
+): Promise<string> {
+  if (who.guildId !== opts.guildId) return READY_DENIED_TEXT
+  if (who.userId === opts.gmUserId) return ping.postNow()
+  if (!who.roleIds.includes(opts.chelRoleId)) return READY_DENIED_TEXT
+  const text = await ping.postNow({ cooldown: true })
+  return text.includes(' posted by ') ? READY_MEMBER_OK_TEXT : text
+}
 
 /**
  * Registers `/ready` on Bunk's own application (Ray's `/deal` set is not touched) and answers it.
- * Only the GM (`gmUserId`) in the club's server may use it; the answer is private.
+ * The GM and everyone with the "Chel" role may use it (operator 2027-01-01); the answer is private.
  */
 export function attachReadyCommand(
   bunk: Client,
-  opts: { guildId: string; gmUserId: string; runtime: ReadyRuntime; log: (m: string) => void },
+  opts: {
+    guildId: string
+    gmUserId: string
+    chelRoleId: string
+    runtime: ReadyRuntime
+    log: (m: string) => void
+  },
 ): void {
-  const { guildId, gmUserId, runtime, log } = opts
+  const { guildId, runtime, log } = opts
   const put = (c: Client<true>): void => {
     c.application.commands.set([READY_COMMAND], guildId).then(
       () => log('[frontoffice] ready: /ready registered on Bunk'),
@@ -162,8 +182,17 @@ export function attachReadyCommand(
     void (async () => {
       try {
         await i.deferReply({ flags: MessageFlags.Ephemeral })
-        const allowed = i.guildId === guildId && i.user.id === gmUserId
-        const text = allowed ? await runtime.ping.postNow() : READY_DENIED_TEXT
+        const roles = i.member?.roles
+        const roleIds = Array.isArray(roles)
+          ? roles
+          : roles === undefined
+            ? []
+            : [...roles.cache.keys()]
+        const text = await answerReady(
+          { guildId: i.guildId, userId: i.user.id, roleIds },
+          opts,
+          runtime.ping,
+        )
         await i.editReply({ content: text, allowedMentions: { parse: [] } })
       } catch (err: unknown) {
         log(

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRouter, type InteractionInput, type InteractionPort } from './gateway.ts'
-import { loadPressConfig } from './config.ts'
-import { TEXT } from './interactions.ts'
+import { CHEL_ROLE_ID, loadPressConfig } from './config.ts'
 import {
+  RECAP_DENIED_TEXT,
   onRecapCommand,
   recapCommand,
   recapPlan,
@@ -44,13 +44,32 @@ void test('a linked member gets the private answer and one request row for the l
   assert.deepEqual(requests, [['2026-12-18', USER_A]])
 })
 
-void test('the GM may ask without a linked player; an outsider may not (the same people as /scrum)', async () => {
+void test('the GM may ask without a linked player; an outsider may not', async () => {
   const a = port()
   const gm = await onRecapCommand(a.p, cfg(true), GM, NOW)
   assert.deepEqual(gm, { kind: 'ephemeral', text: RECAP_TEXT.ok })
   const b = port()
   const out = await onRecapCommand(b.p, cfg(true), OUTSIDER, NOW)
-  assert.deepEqual(out, { kind: 'ephemeral', text: TEXT.link })
+  assert.deepEqual(out, { kind: 'ephemeral', text: RECAP_DENIED_TEXT })
+  assert.deepEqual(b.requests, [])
+})
+
+void test('a Chel member without a linked player may ask, also through the router plan; another role may not', async () => {
+  const a = port()
+  const input: InteractionInput = {
+    type: 'command',
+    name: 'recap',
+    subcommand: null,
+    userId: OUTSIDER,
+    options: {},
+    roleIds: ['1', CHEL_ROLE_ID],
+  }
+  const plan = recapPlan(input, cfg(true), a.p, () => NOW)
+  assert.deepEqual(await plan?.run(), { kind: 'ephemeral', text: RECAP_TEXT.ok })
+  assert.deepEqual(a.requests, [['2026-12-18', OUTSIDER]])
+  const b = port()
+  const no = recapPlan({ ...input, roleIds: ['1'] }, cfg(true), b.p, () => NOW)
+  assert.deepEqual(await no?.run(), { kind: 'ephemeral', text: RECAP_DENIED_TEXT })
   assert.deepEqual(b.requests, [])
 })
 
@@ -246,7 +265,7 @@ void test('router: /recap defers privately, then edits in the answer; a refusal 
   assert.equal(requests.length, 1)
   const b = fakeInteraction()
   await route({ ...input, userId: OUTSIDER }, b.ip)
-  assert.deepEqual(b.calls, [['deferReply'], ['editReply', { content: TEXT.link }]])
+  assert.deepEqual(b.calls, [['deferReply'], ['editReply', { content: RECAP_DENIED_TEXT }]])
   assert.equal(requests.length, 1)
 })
 
