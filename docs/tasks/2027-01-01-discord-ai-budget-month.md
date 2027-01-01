@@ -1,6 +1,6 @@
 # AI budget: calendar month, test runs included
 
-Status: Verify (waits for the operator's OK to deploy) · Branch `work/ai-budget-month` · 2027-01-01
+Status: Merged and live 2027-01-01 16:59 (`a8605758`; news, press, frontoffice, web; rollback `:rollback-he-2027-01-01-pre-budget-month`)
 
 **Ask (operator):** "yes build the AI budget fix and show me".
 

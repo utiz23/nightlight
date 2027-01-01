@@ -10,7 +10,6 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 | ID  | Question                                                                                                   | My advice              | Without an answer                  |
 | --- | ---------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------- |
-| Q31 | Raise the workspace's monthly limit in the Claude Console? The reporters are off since 12-28, about 20:30. | Yes, before the finals | They stay silent until 12-31 18:00 |
 
 ## 2. Right now
 
@@ -72,6 +71,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2027-01-01 17:01 · "yes post mercers reply, merge and deploy the budget fix" → [budget month](tasks/2027-01-01-discord-ai-budget-month.md) LIVE. Q31 closed: the AI account works again since 12-31 18:00. "build theanswers to a reporter's question get picked up automatically" → open questions built on `work/open-questions`, waits for the deploy OK
 - 2027-01-01 16:36 · "yes merge, deploy, and post both bunk replies" → [ready fixes](tasks/2027-01-01-discord-ready-holiday.md) LIVE; earlier "yes merge, deploy, and post all six messages" → [/ready and /recap for the Chel role](tasks/2027-01-01-discord-chel-commands.md) LIVE, finals media run started.
 - 2026-12-29 20:03 · "yes post all five and then gords questions"; "Silky pulled the goalie when we were up 4-3 ... then again when up 6-5"; "yes post all five and then gords new question" → two sets of hand-written posts running in #chel. After the AI is back: `/gm interview` for Silky and Stick Menace.
 - 2026-12-29 19:59 · "yes merge the goalie quote and deploy the news service" → LIVE. "Start story by gord pettibone about internal issues on the team ... Then offer interviews to both" → drafts shown, waits for Q31/Q32.
