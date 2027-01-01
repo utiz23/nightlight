@@ -60,7 +60,7 @@ import {
   type Activity,
   type ActivityKind,
 } from './assign.ts'
-import { creditCycle } from '@eanhl/db/news'
+import { budgetMonth } from '@eanhl/db/news'
 import { NEWS_RULES_VERSION } from './rules-version.ts'
 import { costUsd, type Usage } from './cost.ts'
 import { writeGoalieQuote } from './goalie-quote.ts'
@@ -742,11 +742,11 @@ export async function runNewsCycle(deps: NewsDeps, opts: NewsCycleOptions): Prom
     const now = deps.now()
     const spent = await store.monthNewsSpendUsd(now)
     if (budgetLeft(spent, opts.monthlyLimitUsd)) return true
-    const month = creditCycle(now).start.toISOString().slice(0, 10)
+    const month = budgetMonth(now).start.toISOString().slice(0, 10)
     if (state.budgetLoggedMonth !== month) {
       state.budgetLoggedMonth = month
       log(
-        `monthly money limit reached (${spent.toFixed(2)} of ${opts.monthlyLimitUsd.toFixed(2)} USD) — writing nothing new until the credits renew`,
+        `monthly money limit reached (${spent.toFixed(2)} of ${opts.monthlyLimitUsd.toFixed(2)} USD) — writing nothing new until the 1st (UTC)`,
       )
     }
     return false

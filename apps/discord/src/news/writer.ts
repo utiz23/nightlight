@@ -8,6 +8,7 @@ import {
   usableChatQuotes,
 } from './crude.ts'
 import type { Usage } from './cost.ts'
+import { noteTestSpend } from './test-spend.ts'
 import {
   FORBIDDEN_NAME_PROBLEM,
   checkGamePosts,
@@ -115,6 +116,8 @@ export function anthropicModelCall(client: Anthropic, model: string): ModelCall 
       cache_read_input_tokens: res.usage.cache_read_input_tokens,
       cache_creation_input_tokens: res.usage.cache_creation_input_tokens,
     }
+    // Only on the operator's PC (test runs); in the containers the caller stores the usage.
+    noteTestSpend(res.model, usage)
     const refused = res.stop_reason === 'refusal'
     let json: unknown = null
     if (!refused && res.stop_reason !== 'max_tokens') {
@@ -167,7 +170,7 @@ function mapSdkError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e))
 }
 
-/** The desk writes nothing new once the credit month's spend is within 0.50 USD of the limit. */
+/** The desk writes nothing new once the month's spend is within 0.50 USD of the limit. */
 export function budgetLeft(spent: number, limitUsd: number): boolean {
   return spent < limitUsd - 0.5
 }

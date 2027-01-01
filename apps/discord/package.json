@@ -13,6 +13,7 @@
     "memory:dryrun": "node dist/memory/dryrun-cli.js",
     "story-dryrun": "node dist/memory/editor/dryrun-cli.js",
     "cast-dryrun": "node dist/news/cast-dryrun-cli.js",
+    "test-spend": "node src/news/test-spend-cli.ts",
     "claims": "node dist/memory/claims-cli.js",
     "avatars": "node dist/press/avatars-cli.js",
     "fo:sim": "node dist/front-office/sim/cli.js",

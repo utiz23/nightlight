@@ -309,9 +309,10 @@ void test('followUpAllowed: at most one follow-up per question, capped by the ro
 
 void test('extrasBudgetLeft: the money left must cover the core work of the days left', () => {
   const at = (day: string) => new Date(`${day}T20:00:00Z`)
-  assert.equal(extrasBudgetLeft(62, 100, at('2026-12-28')), false)
-  assert.equal(extrasBudgetLeft(61.99, 100, at('2026-12-28')), true)
-  assert.equal(extrasBudgetLeft(90, 100, at('2027-01-14')), true)
+  assert.equal(extrasBudgetLeft(92, 100, at('2026-12-28')), false)
+  assert.equal(extrasBudgetLeft(91.99, 100, at('2026-12-28')), true)
+  assert.equal(extrasBudgetLeft(64, 100, at('2027-01-14')), false)
+  assert.equal(extrasBudgetLeft(63.99, 100, at('2027-01-14')), true)
   assert.equal(extrasBudgetLeft(0, 0, at('2026-12-28')), false)
 })
 

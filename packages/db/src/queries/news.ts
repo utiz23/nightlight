@@ -12,7 +12,7 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm'
-import { creditCycle } from '../news/credit-cycle.js'
+import { budgetMonth } from '../news/budget-month.js'
 import { db } from '../client.js'
 import { goalieQuoteOf } from '../news/goalie-line.js'
 import {
@@ -908,9 +908,9 @@ export async function recordNewsUsage(row: NewNewsUsage): Promise<void> {
   await db.insert(newsAiUsage).values({ ...row, costUsd: row.costUsd.toFixed(6) })
 }
 
-/** Money spent in the credit month (`creditCycle`) that contains `now`. */
+/** Money spent in the budget month (`budgetMonth`) that contains `now`. */
 export async function monthNewsSpendUsd(now: Date): Promise<number> {
-  const { start, end } = creditCycle(now)
+  const { start, end } = budgetMonth(now)
   const rows = await db.execute<{ total: string | number | null }>(sql`
     select coalesce(sum(u.cost_usd), 0) as total
     from news_ai_usage u

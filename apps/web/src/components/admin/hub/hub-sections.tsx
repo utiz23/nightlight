@@ -77,7 +77,7 @@ export function StatusPanel({
   return (
     <AdminSection
       title="Status"
-      description="What is switched on, what the bots cost this credit month (from the 16th), and the last game. To change a switch, open its page."
+      description="What is switched on, what the bots cost this month, and the last game. To change a switch, open its page."
     >
       <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         {switches.map((s) => (
@@ -96,7 +96,7 @@ export function StatusPanel({
       <dl className="grid gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <dt className="font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-fg-4">
-            AI spend since the 16th
+            AI spend this month
           </dt>
           <dd className="text-sm text-fg-1">{spend.text}</dd>
           {spend.pct !== null && (
@@ -107,7 +107,7 @@ export function StatusPanel({
               />
             </div>
           )}
-          <dd className="text-xs text-fg-4">News, press and front office together.</dd>
+          <dd className="text-xs text-fg-4">News, press, front office and test runs together.</dd>
         </div>
         <div className="flex flex-col gap-1.5">
           <dt className="font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-fg-4">

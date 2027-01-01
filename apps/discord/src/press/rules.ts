@@ -280,7 +280,7 @@ export function followUpAllowed(p: {
 
 /**
  * Extras may run while the money left covers the core work (game posts, recaps, columns) of the
- * days left in the credit month. So a busy night may use what quiet nights saved, and the extras
+ * days left in the budget month. So a busy night may use what quiet nights saved, and the extras
  * stop first when the month runs ahead of its money.
  */
 export function extrasBudgetLeft(spent: number, limitUsd: number, now: Date): boolean {

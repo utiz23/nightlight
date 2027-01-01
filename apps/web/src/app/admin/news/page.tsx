@@ -139,11 +139,11 @@ export default async function AdminNewsPage() {
         </ul>
       </AdminSection>
 
-      <AdminSection title="This credit month">
+      <AdminSection title="AI spend this month">
         <p className="text-sm text-fg-2">
           Spent <strong className="text-fg-1">${spent.toFixed(2)}</strong> of ${limit.toFixed(2)}{' '}
-          since the credits last renewed (the 16th, UTC). The desk stops writing about 50 cents
-          before the limit.
+          since the 1st (UTC), test runs included. The desk stops writing about 50 cents before the
+          limit.
         </p>
         {testWaiting > 0 && (
           <p className="text-sm text-fg-2">

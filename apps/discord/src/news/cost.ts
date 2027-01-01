@@ -1,4 +1,4 @@
-/** USD per 1M tokens. Cached 2026-10-06 from the claude-api skill. */
+/** USD per 1M tokens. Checked 2027-01-01 against the pricing page of the Claude docs. */
 interface PriceRow {
   input: number
   output: number
@@ -10,7 +10,7 @@ const OPUS_5_5: PriceRow = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5
 
 const PRICES: Readonly<Record<string, PriceRow>> = {
   'claude-opus-5-5': OPUS_5_5,
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
+  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
 }
 

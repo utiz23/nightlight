@@ -2512,10 +2512,10 @@ void test('reactions: never the original reporter, never rink, never a switched-
   }
 })
 
-void test('reactions: at 80% of the monthly limit the pass does nothing', async () => {
+void test('reactions: with the extras money spent the pass does nothing', async () => {
   const h = harness()
   reacted(h, 500)
-  h.state.spend = 8 // of 10
+  h.state.spend = 9.3 // of 10: the core work may still run (9.5)
   await runNewsCycle(h.deps, h.opts)
   assert.ok(!h.events.some((e) => e.startsWith('claim:reaction') || e.startsWith('fetch:')))
   assert.deepEqual(h.writerCalls, [])

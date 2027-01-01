@@ -244,7 +244,7 @@ void test('switch off: no call, no marker', async () => {
 })
 
 void test('budget spent: no call, no marker, logged', async () => {
-  const r = rig({ spend: 9 })
+  const r = rig({ spend: 9.99 })
   assert.equal(await finishClaimsForAnswer(r.deps, ANSWER), null)
   assert.equal(r.calls, 0)
   assert.equal(r.markers.length, 0)

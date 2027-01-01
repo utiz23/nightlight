@@ -18,7 +18,7 @@ void test('cache tokens are priced; null and missing count as zero', () => {
     cache_creation_input_tokens: 1_000_000,
   }
   assert.equal(costUsd('claude-opus-5-5', u), 5.2)
-  assert.equal(costUsd('claude-sonnet-5-5', u), 2.7)
+  assert.equal(costUsd('claude-sonnet-5-5', u), 2.6)
   assert.equal(costUsd('claude-haiku-5-5', u), 0.135)
   assert.equal(
     costUsd('claude-opus-5-5', {
