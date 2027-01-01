@@ -1,6 +1,6 @@
 # Bunk's ready ping: one ask a day, one count, holidays
 
-Status: Verify (waits for the operator's OK to deploy) · Branch `work/ready-holiday` · 2027-01-01 16:35
+Status: Merged and live 2027-01-01 16:37 (`frontoffice` at `a7e763cd`; rollback `:rollback-he-2027-01-01-pre-ready-holiday`)
 
 **Ask (operator):** "look at some bunk ready issues, holiday and the interaction today".
 
@@ -12,7 +12,7 @@ Status: Verify (waits for the operator's OK to deploy) · Branch `work/ready-hol
 - All open pings of a day are counted together (one player counts once; a cross on any post means out) and give one lineup card.
 - A second `/ready` on a day says "Asking again".
 - No scheduled ping on December 24 and 25; `/ready` still works.
-- Own openers on January 1, October 31, December 26 and 31 (words wait for the operator's OK).
+- Own openers on January 1, October 31, December 26 and 31 (approved 2027-01-01).
 
 **Deploy.** `frontoffice` only. No database change.
 

@@ -72,6 +72,7 @@ Steps for the story editor rollout: [2026-12-23 morning rollout](planning/2026-1
 
 ## 7. Decided (newest first, your words)
 
+- 2027-01-01 16:36 · "yes merge, deploy, and post both bunk replies" → [ready fixes](tasks/2027-01-01-discord-ready-holiday.md) LIVE; earlier "yes merge, deploy, and post all six messages" → [/ready and /recap for the Chel role](tasks/2027-01-01-discord-chel-commands.md) LIVE, finals media run started.
 - 2026-12-29 20:03 · "yes post all five and then gords questions"; "Silky pulled the goalie when we were up 4-3 ... then again when up 6-5"; "yes post all five and then gords new question" → two sets of hand-written posts running in #chel. After the AI is back: `/gm interview` for Silky and Stick Menace.
 - 2026-12-29 19:59 · "yes merge the goalie quote and deploy the news service" → LIVE. "Start story by gord pettibone about internal issues on the team ... Then offer interviews to both" → drafts shown, waits for Q31/Q32.
 - 2026-12-28 18:52 · "yes build the recap quote and show me examples"; "wanger is a little too much on the bus personality thing" → built on `work/goalie-quote`, Wagner rewritten, 12 examples; waits for Q30.
