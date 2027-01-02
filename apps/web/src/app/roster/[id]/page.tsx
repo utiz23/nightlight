@@ -9,6 +9,8 @@ import {
   countPlayerGameLog,
   getPlayerEASeasonStats,
   getAllEASeasonStatsForGameTitle,
+  fightStreakText,
+  getFightStreaks,
   getTeamAverageShotLocations,
   getTeamAverageGoalieShotLocations,
   getPlayerBuilds,
@@ -251,6 +253,17 @@ export default async function PlayerPage({ params, searchParams }: Props) {
     teamGoalieAverage = null
   }
 
+  // Fights won in a row, club games only; nothing below 2.
+  let fightStreak: string | undefined
+  try {
+    if (focalEaRow?.clubOnly === true) {
+      const s = (await getFightStreaks(focalEaRow.gameTitleId, [id])).get(id)
+      if (s !== undefined && s.wins >= 2) fightStreak = fightStreakText(s)
+    }
+  } catch {
+    fightStreak = undefined
+  }
+
   let teammates: Awaited<ReturnType<typeof getAllEASeasonStatsForGameTitle>> = []
   try {
     if (focalEaRow !== undefined) {
@@ -474,6 +487,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
               gamertag={overview.player.gamertag}
               teammates={teammates}
               role={selectedRole}
+              {...(fightStreak === undefined ? {} : { fightStreak })}
             />
           </div>
         )}

@@ -396,3 +396,31 @@ void test('goalies: most games first, the site name, at most three; none on an A
   assert.deepEqual(parseDiscordNightCard(JSON.parse(JSON.stringify(c))), c)
   assert.deepEqual(must(input()).goalies, [])
 })
+
+void test('fight streaks: three or more, grown on this night, longest first, at most two', () => {
+  const at = new Date(Date.UTC(2026, 11, 19, 3, 0, 0))
+  const old = new Date(Date.UTC(2026, 11, 18, 3, 0, 0))
+  const s = (wins: number, lastGameAt: Date | null = at, atLeast = false) => ({
+    wins,
+    atLeast,
+    lastGameAt,
+  })
+  const c = must(
+    input({
+      games: [game({ playedAt: at })],
+      players: [1, 2, 3, 4, 5].map((id) => player(id, `G${String(id)}`)),
+      fightStreaks: new Map([
+        [1, s(3)],
+        [2, s(2)],
+        [3, s(8, old)],
+        [4, s(9, at, true)],
+        [5, s(4)],
+      ]),
+    }),
+  )
+  assert.deepEqual(c.fightStreaks, [
+    { name: 'G4', wins: 9, atLeast: true },
+    { name: 'G5', wins: 4, atLeast: false },
+  ])
+  assert.deepEqual(parseDiscordNightCard(JSON.parse(JSON.stringify(c))), c)
+})

@@ -55,7 +55,12 @@ function ResultRow({ g }: { g: NightGame }) {
  */
 export function NightCardView({ card }: { card: DiscordNightCard }) {
   const star = card.scorers[0] ?? null
-  const hasRight = card.scorers.length > 0 || card.goalies.length > 0 || card.milestones.length > 0
+  const fights = card.fightStreaks ?? []
+  const hasRight =
+    card.scorers.length > 0 ||
+    card.goalies.length > 0 ||
+    fights.length > 0 ||
+    card.milestones.length > 0
   const titleName = card.title.name.trim()
   return (
     <div id="discord-night" className="ngt">
@@ -176,10 +181,25 @@ export function NightCardView({ card }: { card: DiscordNightCard }) {
                 </table>
               </>
             )}
-            {card.milestones.length > 0 && (
+            {fights.length > 0 && (
               <>
                 <h3
                   className={`ngt-lab${card.scorers.length > 0 || card.goalies.length > 0 ? ' ngt-mt' : ''}`}
+                >
+                  Fights won in a row
+                </h3>
+                {fights.map((f, i) => (
+                  <div className="ngt-ms" key={i}>
+                    <span>{f.name}</span>
+                    <b>{`${String(f.wins)}${f.atLeast ? '+' : ''}`}</b>
+                  </div>
+                ))}
+              </>
+            )}
+            {card.milestones.length > 0 && (
+              <>
+                <h3
+                  className={`ngt-lab${card.scorers.length > 0 || card.goalies.length > 0 || fights.length > 0 ? ' ngt-mt' : ''}`}
                 >
                   Milestones
                 </h3>

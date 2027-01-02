@@ -1,10 +1,14 @@
+import type { FightStreak } from '@eanhl/db/queries'
 import {
+  NIGHT_MAX_FIGHT_STREAKS,
   NIGHT_MAX_GOALIES,
   NIGHT_MAX_MILESTONES,
   NIGHT_MAX_OPPONENT_CHARS,
   NIGHT_MAX_SCORERS,
+  NIGHT_MIN_FIGHT_STREAK,
   nightRecordText,
   type DiscordNightCard,
+  type NightFightStreak,
   type NightGoalie,
   type NightMilestone,
   type NightPlayer,
@@ -59,6 +63,8 @@ export interface NightCardInput {
   games: readonly NightCardGameInput[]
   players: readonly NightCardPlayerInput[]
   goalies: readonly NightCardGoalieInput[]
+  /** Current fight streaks at the end of the night, by player. */
+  fightStreaks?: ReadonlyMap<number, FightStreak>
   /** The profile (site) names of players that have one. */
   names: ReadonlyMap<number, string>
   /** Team members, present and past (getClubMemberIds). */
@@ -181,6 +187,21 @@ export function buildNightCard(input: NightCardInput): DiscordNightCard | null {
       shotsAgainst: g.shotsAgainst,
     }))
 
+  // Only a streak that grew on this night: its last win is in one of the night's games.
+  const nightStart = all[0]!.playedAt.getTime()
+  const fightStreaks: NightFightStreak[] = people
+    .flatMap((p) => {
+      const s = input.fightStreaks?.get(p.playerId)
+      return s !== undefined &&
+        s.wins >= NIGHT_MIN_FIGHT_STREAK &&
+        s.lastGameAt !== null &&
+        s.lastGameAt.getTime() >= nightStart
+        ? [{ name: displayName(p.playerId, p.gamertag), wins: s.wins, atLeast: s.atLeast }]
+        : []
+    })
+    .sort((a, b) => b.wins - a.wins || (a.name < b.name ? -1 : 1))
+    .slice(0, NIGHT_MAX_FIGHT_STREAKS)
+
   const zero: NightCardTotals = { goals: 0, assists: 0, points: 0, games: 0 }
   const milestones: NightMilestone[] = []
   for (const p of people) {
@@ -219,6 +240,7 @@ export function buildNightCard(input: NightCardInput): DiscordNightCard | null {
     })),
     scorers,
     goalies,
+    fightStreaks,
     milestones: milestones.slice(0, NIGHT_MAX_MILESTONES),
     title: { name: input.titleName, record: recordOf(input.titleResults) },
     lastGameEndedAt: last.playedAt.toISOString(),

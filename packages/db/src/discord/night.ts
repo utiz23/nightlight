@@ -15,6 +15,9 @@ export type NightMilestoneStat = (typeof NIGHT_MILESTONE_STATS)[number]
 export const NIGHT_MAX_SCORERS = 4
 /** The most goalies in the "In goal" block. */
 export const NIGHT_MAX_GOALIES = 3
+/** The most fight streaks on the card, and the shortest one shown. */
+export const NIGHT_MAX_FIGHT_STREAKS = 2
+export const NIGHT_MIN_FIGHT_STREAK = 3
 /** The most milestones on the card. */
 export const NIGHT_MAX_MILESTONES = 6
 /** The longest opponent name on the card, ellipsis included. */
@@ -52,6 +55,14 @@ export interface NightGoalie {
   shotsAgainst: number
 }
 
+/** Fights won in a row in club games, the last one on this night. */
+export interface NightFightStreak {
+  name: string
+  wins: number
+  /** The real streak may be longer: shown as "9+". */
+  atLeast: boolean
+}
+
 export interface NightMilestone {
   name: string
   stat: NightMilestoneStat
@@ -83,6 +94,8 @@ export interface DiscordNightCard {
   scorers: NightPlayer[]
   /** At most NIGHT_MAX_GOALIES, most games first. Empty on a night with only AI goalies. */
   goalies: NightGoalie[]
+  /** At most NIGHT_MAX_FIGHT_STREAKS, longest first. Absent = none (an older web image). */
+  fightStreaks?: NightFightStreak[]
   /** At most NIGHT_MAX_MILESTONES, best first. */
   milestones: NightMilestone[]
   title: { name: string; record: NightRecord }
@@ -169,6 +182,13 @@ function parseGoalie(v: unknown, path: string): NightGoalie {
   }
 }
 
+function parseFightStreak(v: unknown, path: string): NightFightStreak {
+  const o = obj(v, path)
+  const atLeast = o['atLeast']
+  if (typeof atLeast !== 'boolean') fail(`${path}.atLeast`, 'is not a boolean')
+  return { name: str(o['name'], `${path}.name`), wins: int(o['wins'], `${path}.wins`), atLeast }
+}
+
 function parseMilestone(v: unknown, path: string): NightMilestone {
   const o = obj(v, path)
   const stat = o['stat']
@@ -213,6 +233,13 @@ export function parseDiscordNightCard(value: unknown): DiscordNightCard {
     goalies: arr(o['goalies'] ?? [], 'goalies', NIGHT_MAX_GOALIES).map((g, i) =>
       parseGoalie(g, `goalies[${String(i)}]`),
     ),
+    ...(o['fightStreaks'] === undefined
+      ? {}
+      : {
+          fightStreaks: arr(o['fightStreaks'], 'fightStreaks', NIGHT_MAX_FIGHT_STREAKS).map(
+            (f, k) => parseFightStreak(f, `fightStreaks[${String(k)}]`),
+          ),
+        }),
     milestones: arr(o['milestones'], 'milestones', NIGHT_MAX_MILESTONES).map((m, i) =>
       parseMilestone(m, `milestones[${String(i)}]`),
     ),

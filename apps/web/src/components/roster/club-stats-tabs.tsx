@@ -242,8 +242,11 @@ export function ClubStatsTabs({
   updatedDate,
   teammates,
   role = 'skater',
+  fightStreak,
 }: {
   season: SeasonRow
+  /** Fights won in a row in club games ("9+" = at least 9); absent = not known or none. */
+  fightStreak?: string | undefined
   gamertag?: string | undefined
   updatedDate?: string | undefined
   teammates?: TeammateRow[] | undefined
@@ -261,7 +264,7 @@ export function ClubStatsTabs({
     ? content.subsections
         .map((sub) => ({
           ...sub,
-          cells: sub.cells
+          cells: withFightStreak(sub.cells, fightStreak)
             .filter((c) => !EA_ONLY_LABELS.has(c.label))
             .map((c) =>
               EA_COUNTED_LABELS.has(c.label)
@@ -370,12 +373,29 @@ export function ClubStatsTabs({
         <span>
           Source <b>EA NHL · Boogeymen</b>
           {season.clubOnly && role === 'skater' ? ' · † includes drop-in games' : null}
+          {season.clubOnly &&
+          role === 'skater' &&
+          active === 'defense' &&
+          fightStreak?.endsWith('+')
+            ? ' · + at least this many'
+            : null}
         </span>
         <span className="center">— Player Stats · {gamertag ?? 'BGM'} —</span>
         <span className="right" aria-hidden />
       </footer>
     </section>
   )
+}
+
+/** Puts the streak after "Fights Won". */
+function withFightStreak(cells: CellSpec[], streak: string | undefined): CellSpec[] {
+  const at = cells.findIndex((c) => c.label === 'Fights Won')
+  if (at < 0 || streak === undefined) return cells
+  return [
+    ...cells.slice(0, at + 1),
+    { label: 'Fights Won in a Row', value: streak },
+    ...cells.slice(at + 1),
+  ]
 }
 
 // ─── Marquee renderer ───────────────────────────────────────────────────────

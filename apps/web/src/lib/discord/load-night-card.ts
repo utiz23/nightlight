@@ -1,6 +1,7 @@
 import type { DiscordNightCard } from '@eanhl/db/discord'
 import {
   getClubMemberIds,
+  getFightStreaks,
   listAllGameTitles,
   listNewsProfiles,
   listNightCardGames,
@@ -39,7 +40,7 @@ export async function loadDiscordNightCard(
   ])
   const memberIds = new Set(memberIdList)
   const humanIds = players.filter((p) => !p.aiGoalie).map((p) => p.playerId)
-  const [profiles, totals] = await Promise.all([
+  const [profiles, totals, fightStreaks] = await Promise.all([
     listNewsProfiles(humanIds),
     listPlayerTitleTotals({
       gameTitleId: titleId,
@@ -47,6 +48,10 @@ export async function loadDiscordNightCard(
       firstMatchId: first.id,
       lastMatchId: last.id,
     }),
+    // EA's totals follow a game within minutes; the card must not fail without this line.
+    getFightStreaks(titleId, humanIds, new Date(last.playedAt.getTime() + 60 * 60_000)).catch(
+      () => undefined,
+    ),
   ])
   const names = new Map<number, string>()
   for (const [id, profile] of profiles) if (profile.name !== null) names.set(id, profile.name)
@@ -57,6 +62,7 @@ export async function loadDiscordNightCard(
     games,
     players,
     goalies,
+    ...(fightStreaks === undefined ? {} : { fightStreaks }),
     names,
     memberIds,
     totalsBefore: totals.before as ReadonlyMap<number, NightCardTotals>,
