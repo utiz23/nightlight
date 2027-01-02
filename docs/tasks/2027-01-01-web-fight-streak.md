@@ -1,6 +1,6 @@
 # Fights won in a row, club games only
 
-Status: Verify (waits for the operator's deploy OK) — 2027-01-01 22:59
+Status: Merged and live 2027-01-01 23:02 (`d28cf2ef`, web; rollback `:rollback-he-2027-01-01-pre-fight-streak`)
 Branch: `work/fight-streak`. May edit: `packages/db/src`, `apps/web/src`, this file. Operator, 2027-01-01: "yes build the fight streak".
 
 ## What it does
