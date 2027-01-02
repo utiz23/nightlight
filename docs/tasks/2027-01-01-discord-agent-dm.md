@@ -1,6 +1,6 @@
 # Private messages with Sully, on and off the record
 
-Status: Verify (waits for the operator)
+Status: Merged, live since 2027-01-01
 Lane: discord, db
 Branch: work/sully-dm
 
@@ -31,3 +31,4 @@ packages/db/src/news/memory/claim-types.ts, docker-compose.yml, this file.
   too often (the contract-talk checks were too strict); fixed in dmProblems.
 - Not done: not tried in a real Discord DM; no second reviewer; the data policy page does not
   mention DMs yet.
+- 2027-01-01 23:31 Lead6: operator OK. Merged, frontoffice deployed, `FO_DM_MODE=live` in the server .env. Rollback image `:rollback-he-2027-01-01-pre-sully-dm`; off switch: empty the variable and restart. First real DM still to be checked.
