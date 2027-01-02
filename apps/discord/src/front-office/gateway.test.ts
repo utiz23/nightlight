@@ -159,7 +159,11 @@ void test('one command, /deal, with no options; intents: Ray reads messages, the
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
   ])
-  for (const id of ['dot', 'bunk', 'hal', 'sully'] as const) {
+  assert.deepEqual(foClientIntents('sully'), [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.DirectMessages,
+  ])
+  for (const id of ['dot', 'bunk', 'hal'] as const) {
     assert.deepEqual(foClientIntents(id), [GatewayIntentBits.Guilds], id)
   }
 })

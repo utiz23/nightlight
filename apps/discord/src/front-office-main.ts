@@ -15,6 +15,8 @@
  * write-ups; without it Ray and Hal still post and Barlow is skipped with one log line).
  * Media scenes (task press-fo-media): FO_MEDIA_MODE (`off` unless `trial` or `live`; live needs
  * FO_MODE=live) and the reporters' PRESS_TOKEN_* (a reporter without a token never asks).
+ * Private messages with Sully (front-office/agent-dm.ts): FO_DM_MODE (off unless `trial` = the
+ * operator only, or `live` = every linked player).
  * Story editor (plan Task 7): STORY_EDITOR (`on` only: post the front-office drafts and DM the GM
  * the waiting drafts with Post and Skip; `off` and `log` send nothing). Runs while talks are ON.
  */
@@ -272,6 +274,21 @@ runFoService({
         chelRoleId: config.chelRoleId,
         runtime: ready,
         log,
+      })
+    }
+    const sully = clients.get('sully')
+    if (sully !== undefined) {
+      const { startAgentDm } = await import('./front-office/agent-dm-wire.ts')
+      // A problem here never stops the rest of the front office from starting.
+      await startAgentDm(sully, process.env, {
+        config,
+        store,
+        call,
+        fastCall: flowDeps.fastCall,
+        log,
+        now: deps.now,
+      }).catch((err: unknown) => {
+        log(`[frontoffice] sully dm: not running: ${reason(err)}`)
       })
     }
     const ray = clients.get('ray')

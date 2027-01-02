@@ -300,6 +300,8 @@ services:
       # pings the members; needs FO_MODE=live). Runs while the talks switch is ON. Runbook:
       # docs/operations/runbooks/whos-ready-ping.md
       READY_PING_MODE: ${READY_PING_MODE:-}
+      # Private messages with Sully: off unless exactly `trial` (the operator only) or `live`.
+      FO_DM_MODE: ${FO_DM_MODE:-}
       # Media scenes (runbook docs/operations/runbooks/front-office-media.md): off | trial | live.
       # Unset = off. The reporters post their questions over REST with the press bots' tokens.
       FO_MEDIA_MODE: ${FO_MEDIA_MODE:-}

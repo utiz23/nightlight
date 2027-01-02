@@ -7,9 +7,10 @@ export const CLAIM_SOURCE_KINDS = ['scrum', 'interview', 'reply'] as const
 export type ClaimSourceKind = (typeof CLAIM_SOURCE_KINDS)[number]
 /**
  * Where a stored claim came from: a press answer, or a member's line in the #chel chat (story
- * editor, source `chel_chat`). Not a claim-run source: CLAIM_SOURCE_KINDS (a CHECK list) stays.
+ * editor, source `chel_chat`), or a private message to Sully that the player put on the record
+ * (`dm`). Neither is a claim-run source: CLAIM_SOURCE_KINDS (a CHECK list) stays.
  */
-export type ClaimDataSourceKind = ClaimSourceKind | 'chat'
+export type ClaimDataSourceKind = ClaimSourceKind | 'chat' | 'dm'
 
 export const CLAIM_RUN_STATUSES = ['done', 'skipped', 'failed'] as const
 export type ClaimRunStatus = (typeof CLAIM_RUN_STATUSES)[number]
@@ -36,8 +37,8 @@ export interface ClaimData {
   statement: string
   check: ClaimCheckSpec
   sourceKind: ClaimDataSourceKind
-  answerId: number | null // null only for a chat claim (no press answer)
-  index: number | null // 0..2; null only for a chat claim
+  answerId: number | null // null only for a chat or dm claim (no press answer)
+  index: number | null // 0..2; null only for a chat or dm claim
   reporter: ReporterId | null
   result: ClaimResult
   checkedAt: string | null // ISO
@@ -138,11 +139,12 @@ export function claimDataOf(e: { kind: string; data: Record<string, unknown> }):
   if (typeof d.statement !== 'string') return null
   const check = parseCheck(d.check)
   if (!check) return null
-  const chat = d.sourceKind === 'chat'
+  const direct = d.sourceKind === 'chat' || d.sourceKind === 'dm' ? d.sourceKind : null
+  const chat = direct !== null
   let answerId: number | null = null
   let index: number | null = null
   if (chat) {
-    // a chat claim has no press answer: no answer id or index
+    // a chat or dm claim has no press answer: no answer id or index
     if (d.answerId !== undefined && d.answerId !== null) return null
     if (d.index !== undefined && d.index !== null) return null
   } else {
@@ -170,7 +172,7 @@ export function claimDataOf(e: { kind: string; data: Record<string, unknown> }):
   const out: ClaimData = {
     statement: d.statement,
     check,
-    sourceKind: chat ? 'chat' : (d.sourceKind as ClaimSourceKind),
+    sourceKind: direct ?? (d.sourceKind as ClaimSourceKind),
     answerId,
     index,
     reporter,

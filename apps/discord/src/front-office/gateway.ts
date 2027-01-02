@@ -32,8 +32,8 @@ import { watchFoThreads } from './threads.ts'
  * `createFoRouter`, `createFoMessageRouter`) is tested; the discord.js glue under it only
  * converts. Messages go out over REST (discord-ops.ts); the clients receive.
  *
- * Only Ray reads messages (Guilds, GuildMessages, Message Content). The other four have Guilds
- * only. Discord allows 3 seconds for a first response, so every handler is run after a private
+ * Only Ray reads server messages (Guilds, GuildMessages, Message Content). Sully gets his own private
+ * messages (agent-dm.ts). The others have Guilds only. Discord allows 3 seconds for a first response, so every handler is run after a private
  * "thinking" reply. No error leaves a router: it is logged (`[frontoffice] ...`) and the user gets
  * FAILED_TEXT. Nothing in this file logs message text.
  */
@@ -551,11 +551,16 @@ export function createFoMessageRouter(args: {
 const EPHEMERAL = MessageFlags.Ephemeral
 const NO_MENTIONS = { parse: [] as never[] }
 
-/** The gateway intents of one bot's client: Ray reads messages (privileged), the others only Guilds. */
+/**
+ * The gateway intents of one bot's client: Ray reads server messages (privileged); Sully gets the
+ * private messages sent to him (not privileged: no server message); the others only Guilds.
+ */
 export function foClientIntents(id: FoBotId): GatewayIntentBits[] {
   return id === 'ray'
     ? [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
-    : [GatewayIntentBits.Guilds]
+    : id === 'sully'
+      ? [GatewayIntentBits.Guilds, GatewayIntentBits.DirectMessages]
+      : [GatewayIntentBits.Guilds]
 }
 
 /** A discord.js interaction as router input and port; null = not ours. */
