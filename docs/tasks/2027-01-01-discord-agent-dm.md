@@ -5,14 +5,17 @@ Lane: discord, db
 Branch: work/sully-dm
 
 ## Goal
+
 A linked player writes to Sully in a Discord DM and Sully answers. Off the record by default. The
 player can put one message of his own on the record with a button, and take it back.
 
 ## May edit
-apps/discord/src/front-office*, packages/db/src/queries/agent-dm.ts (+ index),
+
+apps/discord/src/front-office\*, packages/db/src/queries/agent-dm.ts (+ index),
 packages/db/src/news/memory/claim-types.ts, docker-compose.yml, this file.
 
 ## Rules
+
 - Sully only. Linked players only; a stranger gets one fixed line a day.
 - The text is never stored or logged. The chat is read back from Discord (12 messages, 24 hours).
 - 10 answers per player per day; the front office budget and the extras stop apply.
@@ -22,6 +25,7 @@ packages/db/src/news/memory/claim-types.ts, docker-compose.yml, this file.
 - FO_DM_MODE: empty = off, trial = operator only (needs a linked operator), live = linked players.
 
 ## Report
+
 - 2027-01-01 23:28 Lead6: built. No migration. Front office, press, news and db news tests pass; 17 new tests.
   Example chats ran on the real AI with read-only live facts. The first runs answered "in a meeting"
   too often (the contract-talk checks were too strict); fixed in dmProblems.
